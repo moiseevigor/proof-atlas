@@ -1,0 +1,146 @@
+{
+  "title": "Can the two extremes occur together?",
+  "context": "These readings are simulated. Use signed error equal to reading minus true temperature. Unless a question changes a limit, keep the stated assumptions. Show your calculation and explain what the evidence permits.",
+  "passages": [
+    {
+      "key": "0-0",
+      "html": "c448e68613137b9b983a89da0bc3a9af8fd4cbdbef3c8797e52b3e83cbd99b28",
+      "quote": "In this simulated run, one probe reads 20.0 °C at noon and 20.6 °C ten minutes later."
+    },
+    {
+      "key": "0-3",
+      "html": "4774d89ae2c5eade323b331b167bbb969e4bb4992e459c80e237420965ca8e3a",
+      "quote": "Each reading equals the true value plus a signed error of magnitude at most 0.3 °C."
+    },
+    {
+      "key": "0-3",
+      "html": "4774d89ae2c5eade323b331b167bbb969e4bb4992e459c80e237420965ca8e3a",
+      "quote": "The two signed errors differ by at most 0.1 °C. All pairs meeting both limits are allowed."
+    },
+    {
+      "key": "0-3",
+      "html": "4774d89ae2c5eade323b331b167bbb969e4bb4992e459c80e237420965ca8e3a",
+      "quote": "The true change is the observed change minus the change in signed error. The error can increase by at most the smaller of 0.6 and 0.1 °C. The minimum change is 0.5 °C. Pair 1 (20.3, 20.8) has the largest first value. Pair 2 (19.8, 20.3) has the smallest second value. Both pairs attain the minimum change."
+    },
+    {
+      "key": "0-2",
+      "html": "4162e039791fb9b9914668bd4f5a94ecd8fbddede27021e3c0370d8b56c7a194",
+      "quote": "This additional limit needs evidence about stability across the two measurements."
+    }
+  ],
+  "formal": [
+    {
+      "index": 0,
+      "key": "0-3",
+      "sha": "79c2406af388752721004ac80066e45450b0fcb86dffc4df325b390873ffb875",
+      "focus": [
+        {
+          "span": "x + e = 20",
+          "route": "type/body/body/body/body/body/body/body/fn/arg/body/body/body/body/domain",
+          "node": 80
+        },
+        {
+          "span": "y + f = 103/5",
+          "route": "type/body/body/body/body/body/body/body/fn/arg/body/body/body/body/body/domain",
+          "node": 124
+        },
+        {
+          "span": "(-3/10) ≤ e ∧ e ≤ 3/10",
+          "route": "type/body/body/body/body/body/body/body/fn/arg/body/body/body/body/body/body/domain",
+          "node": 173
+        },
+        {
+          "span": "(-3/10) ≤ f ∧ f ≤ 3/10",
+          "route": "type/body/body/body/body/body/body/body/fn/arg/body/body/body/body/body/body/body/domain",
+          "node": 216
+        },
+        {
+          "span": "(-1/10) ≤ f - e ∧ f - e ≤ 1/10",
+          "route": "type/body/body/body/body/body/body/body/fn/arg/body/body/body/body/body/body/body/body/domain",
+          "node": 273
+        },
+        {
+          "span": "1/2 ≤ y - x",
+          "route": "type/body/body/body/body/body/body/body/fn/arg/body/body/body/body/body/body/body/body/body/fn/arg",
+          "node": 316
+        },
+        {
+          "span": "v - u = 1/2",
+          "route": "type/body/body/body/body/body/body/body/arg/fn/arg/arg/body/arg/body/arg/body/arg/body/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 443
+        },
+        {
+          "span": "u ≤ 101/5",
+          "route": "type/body/body/body/body/body/body/body/arg/fn/arg/arg/body/arg/body/arg/body/arg/body/arg/arg/arg/arg/arg/arg/arg/arg/arg",
+          "node": 453
+        },
+        {
+          "span": "x < y",
+          "route": "type/body/body/body/body/body/body/body/fn/arg/body/body/body/body/body/body/body/body/body/arg",
+          "node": 322
+        },
+        {
+          "span": "q - p = 1/2",
+          "route": "type/body/body/body/body/body/body/body/arg/arg/arg/body/arg/body/arg/body/arg/body/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 443
+        },
+        {
+          "span": "102/5 ≤ q",
+          "route": "type/body/body/body/body/body/body/body/arg/arg/arg/body/arg/body/arg/body/arg/body/arg/arg/arg/arg/arg/arg/arg/arg/arg",
+          "node": 489
+        }
+      ],
+      "require_trace": true
+    }
+  ],
+  "tasks": [
+    {
+      "claim": "Both true temperatures could be 20.3 °C in this experiment. Cite the passage limiting how the errors can change.",
+      "expected": "unsupported",
+      "citations": [
+        2
+      ],
+      "quantity": {
+        "prompt": "Required second error minus first error (°C)",
+        "value": "0.6"
+      },
+      "rubric": "Compute signed errors −0.3 and +0.3. Their difference 0.6 exceeds 0.1 even though each error meets the individual bound. Reject this pair under the stated model."
+    },
+    {
+      "claim": "The first true temperature can exceed 20.2 °C while the sample warms by exactly the minimum amount. Cite the passage giving attaining pairs.",
+      "expected": "supported",
+      "citations": [
+        3
+      ],
+      "quantity": {
+        "prompt": "Second true temperature when the first is 20.3 °C and the rise is minimal (°C)",
+        "value": "20.8"
+      },
+      "rubric": "Use (20.3, 20.8) with errors −0.3 and −0.2. Verify both limits and the rise of 0.5. This is a feasible pair, not evidence that these were the actual temperatures."
+    },
+    {
+      "claim": "If the limit on the change in signed error were raised to 0.45 °C, the readings would still guarantee a rise of at least 0.2 °C. Cite the passage explaining how to minimize the rise.",
+      "expected": "unsupported",
+      "citations": [
+        3
+      ],
+      "quantity": {
+        "prompt": "Minimum rise under the revised limit (°C)",
+        "value": "0.15"
+      },
+      "rubric": "Subtract 0.45 from 0.6. Exhibit feasible errors such as −0.3 and +0.15 or explicitly justify attainability within ±0.3. Explain why the original guarantee cannot simply be reused."
+    },
+    {
+      "claim": "If both errors are the same unknown offset, the true rise equals the observed rise even without knowing that offset. Cite the passage defining how a signed error enters a reading.",
+      "expected": "supported",
+      "citations": [
+        1
+      ],
+      "quantity": {
+        "prompt": "True rise with a shared offset (°C)",
+        "value": "0.6"
+      },
+      "rubric": "Subtract the two observation equations. Equal errors cancel and the difference is 0.6. The individual temperatures remain uncertain and a shared offset is an additional assumption."
+    }
+  ]
+}

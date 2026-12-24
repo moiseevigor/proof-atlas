@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "pdfjs-dist": "^4.10.38"
+  },
+  "devDependencies": {
+    "cheerio": "^1.0.0",
+    "katex": "^0.16.22",
+    "postcss": "^8.5.35",
+    "postcss-modules": "^9.1.4",
+    "sass": "^1.109.0"
+  },
+  "scripts": {
+    "build": "node build.cjs"
+  }
+}

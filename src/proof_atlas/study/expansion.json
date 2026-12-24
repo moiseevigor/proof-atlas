@@ -1,0 +1,136 @@
+{
+  "title": "Two estimates of cosmic expansion",
+  "context": "Let x0 and x1 range over the Planck and SH0ES intervals respectively. The gap is x1 − x0 in km/s/Mpc. Use the displayed decimals as exact. Multiply only the half-widths when widening. Passage 5 uses four times the original half-widths. All other passages use the original widths.",
+  "passages": [
+    {
+      "key": "0-0",
+      "html": "7dd51500f9289e8239da66478197f96425d52400399808a2d5dfd0c106ac1b77",
+      "quote": "Input x0 uses 67.4 ± 0.5 km/s/Mpc."
+    },
+    {
+      "key": "0-1",
+      "html": "8a96046b0c9bc37e542a7d8eed05adc1031db4d15a29da7695e102ed15bdc764",
+      "quote": "Input x1 uses 73.04 ± 1.04 km/s/Mpc."
+    },
+    {
+      "key": "0-2",
+      "html": "256f16f908ece31d32fe5984dfb0dfdb30e623a6560da1b16a9d21b12e16640a",
+      "quote": "Each coordinate may take any value in its closed interval. No additional relations between coordinates are imposed."
+    },
+    {
+      "key": "0-3",
+      "html": "9d0a184dec24522818bc0ea6ae5317660aae5db0a570913abdc4d133f160c137",
+      "quote": "For the minimum, use the lower endpoint for positive weights and the upper endpoint for negative weights. Taking x0 = 67.9, x1 = 72 gives a minimum of 4.1 km/s/Mpc."
+    },
+    {
+      "key": "0-4",
+      "html": "d38d02e8f062d4b009009c4917b4e7a50d32827b6c2ace7064dc9c2e6b184e4b",
+      "quote": "Taking x0 = 69.4, x1 = 68.88 gives a minimum of -0.52 km/s/Mpc."
+    }
+  ],
+  "formal": [
+    {
+      "index": 0,
+      "key": "0-2",
+      "sha": "72c1d2bd43cb4cd8707c8f31a1102ac24f68f0c6a2d52be70d0a4bed05048f5d",
+      "focus": [
+        {
+          "span": "669/10 ≤ x0 ∧ x0 ≤ 679/10",
+          "route": "type/body/body/body/body/body/body/body/body/body/domain",
+          "node": 93
+        },
+        {
+          "span": "72 ≤ x1 ∧ x1 ≤ 1852/25",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/domain",
+          "node": 133
+        },
+        {
+          "span": "-x0 + x1 ≥ 41/10",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body",
+          "node": 188
+        }
+      ],
+      "require_trace": true
+    },
+    {
+      "index": 1,
+      "key": "0-3",
+      "sha": "f1012f4ee418e7f5fbe10d365394c55f772637b0bdc69305b4a77f81962f499a",
+      "focus": [
+        {
+          "span": "669/10 ≤ x0 ∧ x0 ≤ 679/10",
+          "route": "type/body/body/body/body/body/body/body/arg/body/arg/body/fn/arg",
+          "node": 96
+        },
+        {
+          "span": "72 ≤ x1 ∧ x1 ≤ 1852/25",
+          "route": "type/body/body/body/body/body/body/body/arg/body/arg/body/arg/fn/arg",
+          "node": 117
+        },
+        {
+          "span": "-x0 + x1 > 41/10",
+          "route": "type/body/body/body/body/body/body/body/arg/body/arg/body/arg/arg/arg/arg/arg",
+          "node": 161
+        }
+      ],
+      "require_trace": true
+    },
+    {
+      "index": 2,
+      "key": "0-4",
+      "sha": "0cc7789e46335369bb85c82becdfa171a053219a9dc51d20f3f4e45878ba3f32",
+      "focus": [
+        {
+          "span": "327/5 ≤ x0 ∧ x0 ≤ 347/5",
+          "route": "type/body/body/body/body/body/body/body/arg/body/arg/body/fn/arg",
+          "node": 96
+        },
+        {
+          "span": "1722/25 ≤ x1 ∧ x1 ≤ 386/5",
+          "route": "type/body/body/body/body/body/body/body/arg/body/arg/body/arg/fn/arg",
+          "node": 119
+        },
+        {
+          "span": "-x0 + x1 > 0",
+          "route": "type/body/body/body/body/body/body/body/arg/body/arg/body/arg/arg/arg/arg/arg",
+          "node": 172
+        }
+      ],
+      "require_trace": true
+    }
+  ],
+  "tasks": [
+    {
+      "claim": "If a new constraint removes some allowed pairs but leaves others, every remaining pair still has a gap of at least 4.10. Cite the passage giving the original minimum.",
+      "expected": "supported",
+      "citations": [
+        3
+      ],
+      "rubric": "Explain why a lower bound survives restriction to a subset. Removing the endpoint pair can change whether equality is attained. The original bound alone does not force strictness."
+    },
+    {
+      "claim": "At four times the original half-widths every pair has x1 below x0. Cite the passage giving the widened minimum.",
+      "expected": "unsupported",
+      "citations": [
+        4
+      ],
+      "rubric": "Explain why one negative gap establishes existence only. Give a positive gap from the same widened intervals, for example the two centers. Distinguish the sign of the minimum from the sign of every gap."
+    },
+    {
+      "claim": "The comparison by itself guarantees that the true physical value cannot lie below 66.9. Cite the passage defining which values are allowed in the calculation.",
+      "expected": "unsupported",
+      "citations": [
+        2
+      ],
+      "rubric": "Distinguish a restriction on x0 in the model from guaranteed physical coverage. No premise places a true physical value inside the first interval with certainty."
+    },
+    {
+      "claim": "At three times the original half-widths, every gap is strictly greater than 1.00. Cite the passage giving the endpoint rule.",
+      "expected": "supported",
+      "citations": [
+        3
+      ],
+      "rubric": "Use the upper first endpoint 68.9 and lower second endpoint 69.92. Explain why 1.02 is the minimum and compare it strictly with 1.00. Neither the original nor fourfold conclusion settles the new threshold alone."
+    }
+  ]
+}

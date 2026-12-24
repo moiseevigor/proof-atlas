@@ -1,0 +1,51 @@
+.reader :global {
+  *{box-sizing:border-box}
+  body{margin:0;color:#172e37;background:#fafaf7;font:16px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif;--accent:#00675e;--line:#cbd6d3}
+  header{display:flex;align-items:center;gap:12px;padding:14px 5vw;background:#12343c;color:white;font:22px Georgia,serif}
+  header span,details,small,.hint,#status{font:14px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+  header span{border-left:1px solid #769295;padding-left:14px}
+  header details{margin-left:auto;position:relative}
+  summary{cursor:pointer;padding:9px 0}
+  header p{position:absolute;right:0;top:100%;margin:0;z-index:2;background:white;color:#12343c;border:1px solid var(--line);width:min(310px,86vw);padding:18px}
+  main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(345px,1fr);align-items:start;gap:5vw;margin:44px auto;max-width:1260px;padding:0 4vw}
+  h1,h2{font:normal clamp(30px,3.2vw,46px)/1.12 Georgia,serif;letter-spacing:-.03em;margin:10px 0 18px}
+  h2{font-size:26px;line-height:1.24}
+  small{font-weight:600;letter-spacing:.1em;color:var(--accent);text-transform:uppercase;font-size:12px}
+  .hint{color:#52666d}
+  button,a,textarea{font:inherit;color:inherit;background:white;border:1px solid var(--line);border-radius:8px;cursor:pointer;padding:10px 14px;min-height:44px}
+  button:hover,button[aria-pressed=true],button.active{background:#e5f3ed;border-color:var(--accent);color:var(--accent)}
+  :focus-visible{outline:3px solid #1476ca;outline-offset:3px}
+  :disabled{cursor:default}
+  #passages{border-top:1px solid var(--line)}
+  #passages button{display:grid;grid-template-columns:32px 1fr;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;font:18px/1.55 Georgia,serif;padding:16px 10px}
+  #passages span:first-child{color:var(--accent);font:13px/2 ui-monospace,monospace}
+  #passages button:hover,#passages button[aria-pressed=true]{background:#e5f3ed}
+  #passages button[aria-pressed=true]{box-shadow:inset 3px 0 var(--accent)}
+  aside{position:sticky;top:18px;background:white;border:1px solid var(--line);border-radius:12px;padding:24px}
+  fieldset{margin:0;padding:0;border:none;display:flex;gap:12px;flex-wrap:wrap}
+  legend,label[for]{font-size:14px;font-weight:600;display:block}
+  fieldset label{display:flex;align-items:center;gap:5px;min-height:44px;cursor:pointer}
+  input{accent-color:var(--accent);width:17px;height:17px;margin:0}
+  #citation{color:var(--accent);width:100%;margin:8px 0 20px}
+  textarea{margin-top:8px;width:100%;resize:vertical;cursor:text}
+  .actions{display:flex;justify-content:space-between;margin-top:12px}
+  #back:disabled{visibility:hidden}
+  #next,a{display:inline-block;background:var(--accent);color:white;text-decoration:none}
+  #explanation{white-space:pre-wrap;overflow-wrap:anywhere;font:20px/1.5 Georgia,serif;padding-left:16px;border-left:3px solid var(--accent)}
+  #status{color:#9e3f17;margin-bottom:0}
+  #formal{margin-top:36px}
+  pre,code,#terms button{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 ui-monospace,monospace}
+  pre{background:#edf1ef;padding:14px}
+  mark{background:#ffdf92}
+  #terms button{margin:2px 3px 2px 0;text-align:left;max-width:100%}
+  .diagram{border-left:2px solid var(--accent);margin-top:16px;padding-left:12px;font-size:14px}
+  .branch{border-left:1px solid #84b3a8;padding-left:8px;margin:4px 0}
+  .binder{color:#6847a2}
+  @media(max-width:800px){
+    main{display:block;margin:24px auto}
+    aside{position:static;margin-top:22px;padding:16px}
+    header span{display:none}
+    #passages button{font-size:17px}
+  }
+  @media(max-height:740px){aside{position:static}}
+}

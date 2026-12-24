@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Proof Atlas · Article editor</title><style>$css</style></head>
+<body class="atlas_editor">
+<header><strong>Proof Atlas　/　Article editor</strong><button id="save">Download plan</button></header>
+<main><section>
+<h1>Source</h1>
+<p id="file"></p>
+<label>Manuscript<textarea id="source" readonly spellcheck="false"></textarea></label>
+<div><button id="add">Add selected passage</button> <small id="lines"></small></div>
+<details id="pairs">
+<summary>Compare two visits of equal size</summary>
+<p>Use binary records with one classification per unit per visit. By default every unit is observed twice. Select each count in the manuscript and press its button. Then select the sentence you want to examine.</p>
+<label><input id="replacements" type="checkbox"> Allow replacements between visits</label>
+<div id="picks"></div>
+<p role="status" id="pairPreview"></p>
+<button id="pairAdd" disabled>Add paired comparison for selection</button>
+</details>
+<details id="compare" hidden>
+<summary>Check a count comparison</summary>
+<p>Select a sentence in the manuscript. State the comparison you think it makes. The formula is your interpretation.</p>
+<label>Count table<select id="table"></select></label>
+<label>Compare<select id="target"></select></label>
+<label>Proposed ordering<select id="sign"></select></label>
+<p id="preview" role="status"></p>
+<button id="create">Add comparison for selection</button>
+</details>
+<div id="module" hidden>
+<label>Lean module<select id="files"></select></label>
+<small id="imports"></small>
+<label id="leanLabel" for="lean"></label><textarea id="lean" readonly spellcheck="false"></textarea>
+<small>Select a complete term or named binder. Link it from the claim.</small>
+</div>
+<p class="notice">Private copy · No autosave. Save a draft or download the plan before closing. Source text stays in this file. Lean runs only when you compile the plan separately.</p>
+</section>
+<section>
+<h1>Reading order</h1>
+<label>Article title<input id="name"></label>
+<label>Central question<input id="question"></label>
+<label>Introduction<textarea id="lead" rows="2"></textarea></label>
+<label>Opening passage<select id="start"></select></label>
+<button id="progress">Save unfinished draft</button><p id="count"></p><p id="included"></p>
+<div id="cards"></div>
+</section></main>
+<footer role="status" id="status">Select a passage in the manuscript to begin.</footer>
+<script type="application/json" id="payload">$data</script><script>$js</script></body></html>

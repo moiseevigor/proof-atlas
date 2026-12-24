@@ -1,0 +1,21 @@
+{
+  "protocol": "paired-gauges/1",
+  "guide_sha256": "589ddd728f12be956790bd5fe92bb9d58928d4ec68c0156f08a098b45e2d24f6",
+  "title": "Which gauge comparisons are justified?",
+  "context": "Close the reader. Each simulated run uses two gauges on the same part. A displayed length equals the true length plus a signed error. Each run has fresh rational errors. Apply only the two individual records and any record for that exact pair. Allow every error pair satisfying those records. The software checked that each proposed limit is nonnegative. Decide whether the records guarantee it. Cite the smallest set of records sufficient to establish the sharp upper bound, and explain how the maximum can occur and what the software check establishes.",
+  "records": [
+    {"gauges":["A"],"limit":"0.06"},
+    {"gauges":["B","D"],"limit":"0.05"},
+    {"gauges":["C"],"limit":"0.04"},
+    {"gauges":["A","D"],"limit":"0.22"},
+    {"gauges":["B"],"limit":"0.11"},
+    {"gauges":["A","C"],"limit":"0.03"},
+    {"gauges":["D"],"limit":"0.09"}
+  ],
+  "runs": [
+    {"gauges":["A","C"],"proposed":"0.03"},
+    {"gauges":["B","C"],"proposed":"0.11"},
+    {"gauges":["D","B"],"proposed":"0.04"},
+    {"gauges":["A","D"],"proposed":"0.16"}
+  ]
+}

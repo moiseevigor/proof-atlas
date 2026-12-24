@@ -1,0 +1,16 @@
+.bindings {
+  :global {
+    main {margin:24px auto;gap:3vw;overflow-wrap:anywhere}
+    aside {max-height:calc(100vh - 36px);overflow:auto}
+    #evidence section {border-top:1px solid var(--line);margin-top:16px}
+    #evidence h2 {font-size:21px;margin-bottom:6px}
+    #evidence ol {padding-inline-start:28px;margin:10px 0}
+    #evidence li {padding:4px 8px;line-height:1.35;border-left:3px solid var(--line)}
+    #evidence li[data-scope] {margin-left:calc(var(--level) * 10px)}
+    #evidence li[data-scope=inside] {border-color:var(--accent);background:#e5f3ed}
+    #evidence li[data-scope=outside] {border-left-style:dashed;color:#52666d}
+    select {width:100%;min-height:44px;background:white;color:inherit;font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;margin:5px 0 16px}
+    #source {max-height:34vh;overflow:auto}
+    @media(max-width:800px),(max-height:740px){aside{max-height:none;overflow:visible}}
+  }
+}

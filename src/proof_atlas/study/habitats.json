@@ -1,0 +1,11 @@
+{
+  "protocol":"count-readings/1",
+  "title":"When do two readings disagree?",
+  "context":"Close the survey. Four simulated labs report germination fractions for seeds in two trays. Each lab compares treatments X and Y. In each question the two readings currently give the same yes or no answer. Change one germinated count by a whole number, keeping it between zero and its total. Leave all totals and all other counts fixed. Decide whether the readings can give opposite answers within the stated budget. Even if you answer no, give the minimum absolute change without that budget and cite the tray you would change. Explain a feasible example, why less cannot work, and what this tells you about the actual experiment. Pooled means adding counts and totals before dividing.",
+  "runs":[
+    {"lab":"Juniper","counts":[[8,10,7,10],[9,10,6,10]],"sign":">","other":0,"budget":3},
+    {"lab":"Ash","counts":[[2,10,6,10],[3,10,5,10]],"sign":"<","other":1,"budget":3},
+    {"lab":"Lime","counts":[[4,10,5,10],[3,10,7,10]],"sign":">","other":0,"budget":1},
+    {"lab":"Birch","counts":[[7,10,6,10],[8,10,5,10]],"sign":">","other":"pooled","budget":1}
+  ]
+}

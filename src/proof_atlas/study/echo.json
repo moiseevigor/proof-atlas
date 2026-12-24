@@ -1,0 +1,90 @@
+{
+  "title": "What do the meadow reports establish?",
+  "context": "A fictional field survey. Evaluate the claims using the four passages. For each answer cite the smallest set of passages that supplies the evidence. Treat any additional facts in a question as given for that question alone.",
+  "formal": [],
+  "passages": [
+    {
+      "key": "0-0",
+      "html": "5560bde21cc96e0db62442e7a2ed9f3aeaac4eaef8020546c03aee9e581b59ac",
+      "quote": "This simulated survey used one recording from microphone M, made at dawn. The file contains a single marked interval from 12 to 15 seconds."
+    },
+    {
+      "key": "0-1",
+      "html": "a3c3a79b7639df8c901e7da039e1e6d1737f1381915c2dc498e67d9ee06746f7",
+      "quote": "A listener reported a possible call in the marked interval."
+    },
+    {
+      "key": "0-2",
+      "html": "10b7527ecad290e176e783975fa9024d231dd3167774b422fe16b97f368da522",
+      "quote": "A classifier flagged the marked interval in the same recording."
+    },
+    {
+      "key": "0-3",
+      "html": "5199fedb610c3cb36d12e2e0d71452605c5d8ab99bbadddc54c2e9f4097122e5",
+      "quote": "The two reports were counted as independent field observations of the bird."
+    }
+  ],
+  "edges": [
+    [
+      1,
+      0
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      3,
+      2
+    ]
+  ],
+  "tasks": [
+    {
+      "claim": "The listener and classifier together document two separate field encounters.",
+      "expected": "unsupported",
+      "citations": [
+        0,
+        1,
+        2
+      ],
+      "quantity": {
+        "prompt": "How many distinct recordings supplied these two reports?",
+        "value": "1"
+      },
+      "rubric": "Identify the single interval recorded by M and connect both reports to it. Two methods can report on one event. The number of actual birds or encounters remains unknown."
+    },
+    {
+      "claim": "The field note counted the two reports as independent observations.",
+      "expected": "supported",
+      "citations": [
+        3
+      ],
+      "rubric": "Distinguish what the author counted from what the data justify. The interpretation states the counting rule. The rule alone cannot establish independence."
+    },
+    {
+      "claim": "The classifier flag establishes that the listener was correct about the presence of the bird.",
+      "expected": "unsupported",
+      "citations": [
+        1,
+        2
+      ],
+      "rubric": "The listener reported a possibility and the classifier flagged that interval. Neither report supplies ground truth or a guarantee of accuracy. Sharing the input does not establish the dependence or independence of their errors."
+    },
+    {
+      "claim": "Suppose a second classifier flags that same interval, and a new recorder makes a separate recording the following morning. The added classifier and recorder together increase the number of distinct recordings by exactly one.",
+      "expected": "supported",
+      "citations": [
+        0
+      ],
+      "quantity": {
+        "prompt": "How many distinct recordings are there now?",
+        "value": "2"
+      },
+      "rubric": "Start from one file. Another classification reuses it and the new recording adds one. Distinct files do not guarantee distinct birds or statistical independence."
+    }
+  ]
+}

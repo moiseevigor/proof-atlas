@@ -1,0 +1,22 @@
+{
+  "protocol": "separate-reading/1",
+  "guide_sha256": "855e436ddb01b06dbd7b8499f30b9bdc56f43cbe176eb5e99fd392a18cfcd346",
+  "title": "How much water left the tank?",
+  "context": "The reader should be closed. Each simulated run measures one tank before and after a test. Loss is true volume before minus true volume after. A negative loss means a gain. Displayed volume equals true volume plus signed error. Allow all rational error pairs meeting the specified limits. Cite the applicable calibration record. Give the smallest possible loss and explain why it can actually occur.",
+  "records": [
+    {"name":"North", "r":"0.08", "d":"0.40"},
+    {"name":"South", "r":"0.30", "d":"0.00"},
+    {"name":"East", "r":"0.20", "d":"0.09"},
+    {"name":"West", "r":"0.15", "d":"0.30"}
+  ],
+  "runs": [
+    {"record":"East", "before":"14.46", "after":"14.08", "threshold":"0.27",
+     "rubric":"A displayed drop of 0.38 L and an error difference bounded by 0.09 L give a minimum of 0.29 L. Errors +0.09 and 0 attain it. The limit on the difference is decisive. Explain why 0.27 L follows without identifying the exact loss."},
+    {"record":"North", "before":"10.12", "after":"10.00", "threshold":"0.00",
+     "rubric":"The drop is 0.12 L. Individual bounds allow at most a 0.16 L error drop, tighter than 0.40 L. Errors +0.08 and −0.08 yield a loss of −0.04 L. A gain is possible, not certain."},
+    {"record":"West", "before":"16.50", "after":"16.00", "threshold":"0.21",
+     "rubric":"The displayed drop is 0.50 L. The two limits tie at 0.30 L. Errors +0.15 and −0.15 yield the minimum of 0.20 L, refuting the stronger guarantee even though some loss is certain."},
+    {"record":"South", "before":"11.10", "after":"11.18", "threshold":"-0.08",
+     "rubric":"A zero difference forces the offsets to agree. They cancel in the loss, giving exactly −0.08 L even with unknown absolute errors. Both zero is a witness. This fixes the difference while individual volumes remain uncertain."}
+  ]
+}

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" class="study_reader">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Proof Atlas · Variable scope</title>
+<style>/*STYLE*/</style>
+<body class="study_bindings">
+<header>Proof Atlas <span>Variable scope</span>
+<details><summary>Privacy</summary><p>Work stays in this tab until you download it. Reloading clears your answers. Leave out personal information. Nothing is submitted automatically.</p></details></header>
+<main>
+<section aria-label="Evidence">
+  <small id="phase"></small>
+  <h1 id="title"></h1>
+  <p id="context"></p>
+  <p>A binder introduces a variable. Each list follows one path from the outside in. Read back up the list to resolve #0, the nearest enclosing body, then #1, the next one out, and so on. A binder is in scope only through its body. A domain, type or defining value stays outside that binder.</p>
+  <details><summary>Archived Lean source and packet</summary><code id="pin"></code><pre id="source"></pre></details>
+  <div id="evidence"></div>
+</section>
+<aside aria-label="Predictions">
+<form autocomplete="off">
+  <small id="count"></small>
+  <h2 tabindex="-1" id="question"></h2>
+  <fieldset><legend>Do both uses refer to the same binder?</legend>
+    <label><input type="radio" name="verdict" value="supported" required>Yes</label>
+    <label><input type="radio" name="verdict" value="unsupported">No</label>
+    <label><input type="radio" name="verdict" value="unsure">Unsure</label>
+  </fieldset>
+  <p class="hint">Select the field where each variable enters scope. The numbers refer to rows in its path.</p>
+  <div id="choices"></div>
+  <div id="explain">
+    <label for="reason">How did you identify each binder? Which fields matter, and what can this comparison establish?</label>
+    <textarea id="reason" rows="4"></textarea>
+  </div>
+  <div class="actions"><button id="back" type="button">Back</button><button id="next"></button></div>
+  <p id="status" role="status"></p>
+</form>
+<section id="done" hidden>
+  <h2 tabindex="-1" id="finished">Save your responses</h2>
+  <p>Both passes are locked on this page. Download your answers before closing.</p>
+  <a id="download" download="scope-response.json">Download answers</a>
+</section>
+</aside>
+</main>
+<script type="application/json" id="data">/*DATA*/</script>
+<script type="module">/*SCRIPT*/</script>
+</body></html>

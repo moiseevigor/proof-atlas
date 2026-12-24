@@ -1,0 +1,12 @@
+{
+  "protocol":"menu-transfer/1",
+  "title":"How many samples can the lab process?",
+  "context":"Close the tag reader. Each simulated lab runs two assays. A sample receives either assay A (two minutes) or assay B (one minute). The counts are nonnegative whole numbers. Both use the same instrument, one sample at a time. Any counts within the lab limits and time budget are possible. The preview lists every feasible pair up to a separate display limit on each count. Judge the claim for the full lab, then give the largest combined count in the preview. Cite the lab limits and the matching preview record. Explain how you know both maxima, giving a feasible pair at each and a reason larger totals cannot occur. Say what the preview alone establishes about the claim.",
+  "runs":[
+    {"lab":"Alder","a":4,"b":3,"minutes":7,"cap":4,"threshold":5,"above":false},
+    {"lab":"Elm","a":6,"b":4,"minutes":13,"cap":3,"threshold":7,"above":false},
+    {"lab":"Lime","a":4,"b":5,"minutes":7,"cap":2,"threshold":6,"above":true},
+    {"lab":"Pine","a":6,"b":3,"minutes":15,"cap":4,"threshold":6,"above":true}
+  ],
+  "previews":["Lime","Alder","Pine","Elm"]
+}

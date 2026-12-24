@@ -1,0 +1,77 @@
+{
+  "name": "Mendel’s seven ratios",
+  "key": "mendel-counts-2016",
+  "file": "counts.tex",
+  "question": "Can the reported ratio survive a disagreement in the counts?",
+  "lead": "Read the printed numbers, reconstruct one possible calculation, then test how fragile its last digit is.",
+  "groups": [
+    [0, "Evidence in print", "Compare each total with its two categories."],
+    [1, "Reconstruction", "Separate a numerical match from the choice of calculation."],
+    [2, "Sensitivity", "Change one assumption and find the exact tipping point."]
+  ],
+  "start": 0,
+  "source": {
+    "title": "G. Mendel, Experiments on Plant Hybrids",
+    "edition": "Abbott and Fairbanks translation, Genetics 204 (2016), 407–422 · DOI 10.1534/genetics.116.195198",
+    "url": "https://www.mendelianum.cz/images/files/Mendel-paper-1866-english.pdf",
+    "sha256": "fa61283728a8e01e7869f249e448097f93814a24b73470dbe1a5aefca1e92ea7"
+  },
+  "statements": [
+    {
+      "id": "counts", "kind": "observation", "number": "1", "title": "Ten cases do not reconcile",
+      "text": "The sixth experiment reports 868 cases. The two printed categories contain 651 and 207 cases, which add to 858.",
+      "table": {
+        "caption": "Printed counts. D and R denote the dominant and recessive categories.",
+        "columns": ["Trait", "D", "R", "Total"],
+        "rows": [
+          ["1 · Seed shape",5474,1850,7324],
+          ["2 · Albumen",6022,2001,8023],
+          ["3 · Seed coat",705,224,929],
+          ["4 · Pod shape",882,299,1181],
+          ["5 · Pod colour",428,152,580],
+          ["6 · Flowers",651,207,868],
+          ["7 · Stem",787,277,1064]
+        ]
+      },
+      "locator": "First generation, experiments 1–7, pp. 410–411", "page": 4,
+      "evidence": "The first two rows count seeds. Subsequent rows report plants or cases. These are aggregate counts transcribed from this translation.",
+      "limit": "The discrepancy alone cannot tell us whether any cases were omitted or which printed number might be wrong.",
+      "challenge": "Should the sixth total be silently replaced by 858?",
+      "answer": "No. Keep the printed total separate from the sum. A correction would need separate evidence."
+    },
+    {
+      "id": "pool", "kind": "calculation", "number": "2", "title": "One route to 2.98",
+      "text": "Pooling the printed category counts gives 14,949 divided by 5,010. Rounded to two decimal places, this gives 2.98.",
+      "proof": "For a positive denominator, the rounding interval from 2.975 inclusive to 2.985 exclusive can be checked with integers. Multiply all sides by 200 times the denominator. The endpoint multipliers become 595 and 597.",
+      "rests_on": ["counts"],
+      "locator": "Summary following experiment 7, p. 411", "page": 5,
+      "assumptions": "Use the two category columns as printed. Pooling weights rows by their recessive counts. This is a descriptive calculation across different units.",
+      "scope": "Lean checks the sixth-row gap, both column sums and the rounding inequalities for the transcribed integers.",
+      "alignment": [
+        {"meaning":"Keep the ten-case discrepancy visible","lean":"651 + 207 + 10 = (868 : Nat)"},
+        {"meaning":"The pooled numerator","lean":"5474 + 6022 + 705 + 882 + 428 + 651 + 787 = (14949 : Nat)"},
+        {"meaning":"The pooled denominator","lean":"1850 + 2001 + 224 + 299 + 152 + 207 + 277"},
+        {"meaning":"Exclude the upper rounding boundary","lean":"200 * 14949 < (597 : Nat) * 5010"}
+      ],
+      "limit": "The calculation reproduces the printed summary. It cannot identify the historical averaging procedure or establish a population model.",
+      "challenge": "Does matching 2.98 uniquely identify pooling?",
+      "answer": "No. Giving each of the seven unrounded ratios equal weight gives about 2.98106. Pooling gives about 2.98383. Both round to 2.98."
+    },
+    {
+      "id": "sensitivity", "kind": "conditional", "number": "3", "title": "When does the last digit change?",
+      "text": "If ten additional cases are allocated between the two categories, the pooled ratio rounds to 2.99 exactly when at least nine go to D. Otherwise it rounds to 2.98.",
+      "rests_on": ["counts","pool"],
+      "proof": "Call the added counts d and r. The boundary for 2.99 is 2.985. Substituting r = 10 − d in the cross-multiplied inequality gives 797d ≥ 7,140. Eight falls short and nine suffices. The outer bounds exclude any other rounded value.",
+      "assumptions": "This is a hypothetical stress test. Hold all seven pairs fixed and add ten cases in total. Assume both categories are exhaustive and use nearest-hundredth rounding with half ties upward.",
+      "scope": "Lean checks all nonnegative integer allocations with sum ten. It assumes the totals from the preceding calculation.",
+      "alignment": [
+        {"meaning":"The extra cases are a hypothesis","lean":"allocation : d + r = 10"},
+        {"meaning":"The lower rounding bound after allocation","lean":"595 * (5010 + r) ≤ 200 * (14949 + d)"},
+        {"meaning":"The boundary is crossed exactly from nine onward","lean":"597 * (5010 + r) ≤ 200 * (14949 + d) ↔ 9 ≤ d"}
+      ],
+      "limit": "No allocation is asserted to be historically correct. A misprinted total alone would require no added cases.",
+      "challenge": "If eight cases go to D and two to R, must the displayed ratio change?",
+      "answer": "No. The ratio is 14,957 divided by 5,012, about 2.98424. Moving one more case to D gives about 2.98503."
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+.atlas_editor {
+  margin: 0;
+  color: #1e2833;
+  background: #f6f7fa;
+  font: 16px/1.45 system-ui, sans-serif;
+}
+.atlas_editor * {
+  box-sizing: border-box;
+}
+.atlas_editor header, .atlas_editor footer {
+  background: white;
+  padding: 12px 4vw;
+  z-index: 2;
+}
+.atlas_editor header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #d8dfe6;
+  gap: 8px;
+}
+.atlas_editor footer {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  border-top: 1px solid #d8dfe6;
+  font-size: 14px;
+}
+.atlas_editor main {
+  max-width: 1450px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4vw;
+  padding: 0 4vw 100px;
+}
+.atlas_editor section {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.atlas_editor section:first-child {
+  position: sticky;
+  top: 74px;
+  max-height: calc(100vh - 140px);
+  overflow: auto;
+  align-self: start;
+  padding: 0 5px;
+}
+.atlas_editor h1 {
+  font-size: 21px;
+  letter-spacing: -0.4px;
+  margin: 18px 0 8px;
+}
+.atlas_editor p, .atlas_editor small {
+  color: #465769;
+  font-size: 14px;
+}
+.atlas_editor label {
+  display: block;
+  font-weight: 550;
+  font-size: 14px;
+  margin: 12px 0 4px;
+}
+.atlas_editor button, .atlas_editor input, .atlas_editor select, .atlas_editor textarea {
+  font: inherit;
+  font-weight: 400;
+  background: white;
+  color: inherit;
+  border: 1px solid #bac6d1;
+  border-radius: 8px;
+  padding: 8px;
+}
+.atlas_editor input:not([type=checkbox]), .atlas_editor textarea, .atlas_editor select {
+  width: 100%;
+  display: block;
+  margin: 4px 0;
+  font-size: 16px;
+}
+.atlas_editor textarea {
+  resize: vertical;
+}
+.atlas_editor textarea[readonly], .atlas_editor pre {
+  font: 14px/1.55 ui-monospace, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.atlas_editor textarea[readonly] {
+  height: 29vh;
+  min-height: 150px;
+  padding: 12px;
+}
+.atlas_editor pre {
+  padding: 10px;
+  background: #f3f6fa;
+  border-radius: 6px;
+  max-height: 200px;
+  overflow: auto;
+}
+.atlas_editor button {
+  min-height: 40px;
+  color: #045cb7;
+  cursor: pointer;
+  margin: 3px 0;
+  font-size: 15px;
+}
+.atlas_editor button:hover {
+  background: #e8f3ff;
+}
+.atlas_editor header button, .atlas_editor section > div > button {
+  background: #0564c7;
+  border-color: transparent;
+  color: white;
+}
+.atlas_editor header button:hover, .atlas_editor section > div > button:hover {
+  background: #014fa4;
+}
+.atlas_editor details {
+  padding: 16px;
+  margin: 12px 0;
+  background: white;
+  border: 1px solid #d8dfe6;
+  border-radius: 12px;
+}
+.atlas_editor summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.atlas_editor fieldset {
+  border: 1px solid #d8dfe6;
+  margin: 14px 0;
+  padding: 10px;
+  border-radius: 8px;
+  min-width: 0;
+}
+.atlas_editor legend {
+  font-size: 14px;
+}
+.atlas_editor :focus-visible {
+  outline: 3px solid #4086cb;
+  outline-offset: 1px;
+}
+@media (max-width: 780px) {
+  .atlas_editor main {
+    display: block;
+  }
+  .atlas_editor section:first-child {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+  .atlas_editor header {
+    font-size: 14px;
+  }
+  .atlas_editor header button {
+    flex-shrink: 0;
+  }
+}

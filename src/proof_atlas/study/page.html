@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" class="study_reader">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Proof Atlas · Reading study</title>
+<style>/*STYLE*/</style>
+<body>
+<header>
+  <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M16 4 3 25h26L16 4v21M9 15h14L16 25Z"/><circle cx="16" cy="4" r="2" fill="currentColor"/></svg>
+  Proof Atlas <span>Reading study</span>
+  <details><summary>Privacy</summary><p>This page runs offline. It keeps your work in memory until you leave. Download your answers before closing. Include no names or personal information. Nothing is submitted automatically.</p></details>
+</header>
+<main>
+<section aria-label="Reading material">
+  <small id="condition"></small>
+  <h1 id="title"></h1>
+  <p id="context"></p>
+  <p class="hint">Select one passage to cite for the current question.</p>
+  <div id="passages"></div>
+  <section id="formal" hidden>
+    <h2>Lean evidence</h2>
+    <p class="hint">Archived declarations. The article interpretation requires judgment.</p>
+    <div id="terms"></div>
+  </section>
+</section>
+<aside aria-label="Response">
+  <form>
+    <small id="count"></small>
+    <h2 id="question" tabindex="-1"></h2>
+    <fieldset><legend>Does the evidence support this claim?</legend>
+      <label><input type="radio" name="verdict" value="supported" required>Yes</label>
+      <label><input type="radio" name="verdict" value="unsupported">No</label>
+      <label><input type="radio" name="verdict" value="unsure">Unsure</label>
+    </fieldset>
+    <button id="citation" type="button"></button>
+    <label for="reason">Explain the inference and its limits</label>
+    <textarea id="reason" required rows="5" placeholder="Which assumption matters? What can you conclude?"></textarea>
+    <div class="actions"><button id="back" type="button">Back</button><button id="next"></button></div>
+    <p id="status" role="status"></p>
+  </form>
+  <section hidden id="done">
+    <small>Responses complete</small>
+    <h2 tabindex="-1" id="finished">Save your responses</h2>
+    <p>Your answers are locked on this page. Download the file before you close it.</p>
+    <a download="atlas-response.json" id="download">Download answers</a>
+  </section>
+</aside>
+</main>
+<script type="application/json" id="data">/*DATA*/</script>
+<script type="module">/*SCRIPT*/</script>
+</body></html>

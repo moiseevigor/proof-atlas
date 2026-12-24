@@ -1,0 +1,18 @@
+.steps {
+  :global {
+    aside {max-height:calc(100vh - 36px);overflow:auto}
+    @media(max-width:800px),(max-height:740px){aside{max-height:none;overflow:visible}}
+    #formal pre {max-height:42vh;overflow:auto;scroll-padding:12px}
+    #terms .branch {overflow-wrap:anywhere}
+    #terms .diagram {overflow:auto}
+    #terms section > div:first-of-type {display:flex;flex-wrap:wrap}
+    #terms section > div:first-of-type button {min-width:0;flex:1 1 190px}
+    #terms mark {scroll-margin:12px}
+    #terms button[data-cite] {font:inherit;color:var(--accent)}
+    #steps {gap:6px;margin-bottom:16px}
+    #steps button {font-size:14px;padding:8px}
+    #steps p {width:100%;margin:4px 0}
+    .study_matrix {table-layout:fixed;overflow-wrap:anywhere}
+    .study_matrix button {max-width:100%;overflow-wrap:anywhere}
+  }
+}

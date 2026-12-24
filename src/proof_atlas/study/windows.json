@@ -1,0 +1,12 @@
+{
+  "protocol":"windows-transfer/1",
+  "title":"One exposure, two signals",
+  "context":"Close the temperature reader. Each simulated station takes one continuous exposure starting at a whole minute. The entire exposure must lie within the detector opening and within both signal windows. Starting exactly at opening or ending exactly at closing is allowed. All times use the same clock. Judge whether the proposed start works, then count its possible start minutes. Cite exactly the two records that set the latest opening and earliest closing. Explain how the duration enters, justify the count including endpoints, and distinguish a possible exposure from evidence that one was taken.",
+  "runs":[
+    {"station":"Ridge","start":13,"duration":3,"detector":[5,23],"red":[6,16],"blue":[13,21]},
+    {"station":"Lake","start":10,"duration":2,"detector":[0,20],"red":[3,11],"blue":[10,16]},
+    {"station":"Dune","start":12,"duration":3,"detector":[2,14],"red":[10,23],"blue":[6,17]},
+    {"station":"Grove","start":11,"duration":4,"detector":[9,20],"red":[6,15],"blue":[3,18]}
+  ],
+  "order":["Dune.red","Grove.blue","Lake.detector","Ridge.blue","Grove.detector","Lake.red","Dune.blue","Ridge.detector","Lake.blue","Dune.detector","Ridge.red","Grove.red"]
+}

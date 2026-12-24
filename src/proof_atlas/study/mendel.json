@@ -1,0 +1,103 @@
+{
+  "title": "Mendel’s seven ratios",
+  "passages": [
+    {
+      "key": "0-0",
+      "html": "8029d2e6cbe71ff688bff0b24e105f27e69bbf4fc1c3eead2878aaf93dc9f727",
+      "quote": "The sixth experiment reports 868 cases. The two printed categories contain 651 and 207 cases, which add to 858."
+    },
+    {
+      "key": "0-1",
+      "html": "cce562522d2043e95f06b73f18ab6f55381bc4ee62528785eef13d8c41e9c73d",
+      "quote": "Pooling the printed category counts gives 14,949 divided by 5,010. Rounded to two decimal places, this gives 2.98."
+    },
+    {
+      "key": "0-1",
+      "html": "cce562522d2043e95f06b73f18ab6f55381bc4ee62528785eef13d8c41e9c73d",
+      "quote": "For a positive denominator, the rounding interval from 2.975 inclusive to 2.985 exclusive can be checked with integers. Multiply all sides by 200 times the denominator. The endpoint multipliers become 595 and 597."
+    },
+    {
+      "key": "0-2",
+      "html": "cd39bef6428f14af4402c447eaec2fcaa6ed3c6617de252bce7e0f39b780988e",
+      "quote": "If ten additional cases are allocated between the two categories, the pooled ratio rounds to 2.99 exactly when at least nine go to D. Otherwise it rounds to 2.98."
+    },
+    {
+      "key": "0-2",
+      "html": "cd39bef6428f14af4402c447eaec2fcaa6ed3c6617de252bce7e0f39b780988e",
+      "quote": "Call the added counts d and r. The boundary for 2.99 is 2.985. Substituting r = 10 − d in the cross-multiplied inequality gives 797d ≥ 7,140. Eight falls short and nine suffices. The outer bounds exclude any other rounded value."
+    }
+  ],
+  "formal": [
+    {
+      "index": 0,
+      "key": "0-1",
+      "sha": "90a4c5ddb46836534d773daf7cf64ae98a9fdc5f45530887335fd165e7a66543",
+      "focus": [
+        {
+          "span": "651 + 207 + 10 = (868 : Nat)",
+          "route": "type/fn/arg",
+          "node": 37
+        },
+        {
+          "span": "5474 + 6022 + 705 + 882 + 428 + 651 + 787 = (14949 : Nat)",
+          "route": "type/arg/fn/arg",
+          "node": 80
+        }
+      ],
+      "require_trace": true
+    },
+    {
+      "index": 1,
+      "key": "0-2",
+      "sha": "4a78be4f15f4b4a9683249f9a7e621937ea07f4e277bbceadc4b5ee40e939efa",
+      "focus": [
+        {
+          "span": "allocation : d + r = 10",
+          "route": "type/body/body/domain",
+          "node": 24
+        },
+        {
+          "span": "597 * (5010 + r) ≤ 200 * (14949 + d) ↔ 9 ≤ d",
+          "route": "type/body/body/body/arg",
+          "node": 97
+        }
+      ],
+      "require_trace": true
+    }
+  ],
+  "tasks": [
+    {
+      "claim": "Adding eight cases to D and two to R leaves the rounded pooled value at 2.98. Cite the derivation of the cutoff.",
+      "expected": "supported",
+      "citations": [
+        4
+      ],
+      "rubric": "Use 797 times 8 below 7140 or compute 14957 divided by 5012. Explain why the rounding boundary matters."
+    },
+    {
+      "claim": "The mismatch proves that ten observations were omitted. Cite the passage reporting the original numbers.",
+      "expected": "unsupported",
+      "citations": [
+        0
+      ],
+      "rubric": "Identify the gap between 868 and 858. Give an alternative explanation such as a misprinted total."
+    },
+    {
+      "claim": "Reproducing the printed ratio by pooling establishes that the author used pooling. Cite the reconstructed calculation.",
+      "expected": "unsupported",
+      "citations": [
+        1
+      ],
+      "rubric": "Explain why one matching output cannot identify the procedure. An alternative calculation yielding the same rounded number is sufficient."
+    },
+    {
+      "claim": "The cutoff argument requires the two added counts to sum to ten. Cite the passage that introduces this condition.",
+      "expected": "supported",
+      "citations": [
+        3
+      ],
+      "rubric": "Identify d + r = 10 as a hypothesis. Explain why the substitution for r and the cutoff depend on this fixed sum."
+    }
+  ],
+  "context": "D denotes the dominant category and R the recessive category. The printed summary gives a ratio of 2.98 to 1."
+}

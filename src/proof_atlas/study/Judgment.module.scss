@@ -1,0 +1,17 @@
+.judgment {
+  :global {
+    main {grid-template-columns: minmax(0,1fr) minmax(0,1.15fr);margin:28px auto;gap:3vw;overflow-wrap:anywhere}
+    h1 {font-size:clamp(26px,3vw,38px)}
+    aside {max-height:calc(100vh - 36px);overflow:auto}
+    #rows {display:grid;gap:7px;margin:20px 0}
+    #rows button {text-align:left;overflow-wrap:anywhere;min-width:0}
+    #rows code {display:block;margin-top:5px;max-height:6em;overflow:auto}
+    #expression,#source {max-height:40vh;overflow:auto}
+    #details button {margin:3px}
+    #terms {margin-top:16px}
+    #diagram {overflow:auto}
+    #location {overflow-wrap:anywhere}
+    #back {margin-top:14px}
+    @media(max-width:800px),(max-height:740px){aside{max-height:none;overflow:visible}}
+  }
+}

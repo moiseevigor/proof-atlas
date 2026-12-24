@@ -1,0 +1,88 @@
+.atlas_reading {
+  margin: 0;
+  color: #1b2735;
+  background: #f4f6f9;
+  font: 16px/1.5 system-ui, sans-serif;
+}
+.atlas_reading main {
+  max-width: 740px;
+  margin: auto;
+  padding: 20px 4vw 55px;
+  overflow-wrap: anywhere;
+}
+.atlas_reading h1 {
+  font-size: clamp(23px, 4vw, 32px);
+  line-height: 1.2;
+  letter-spacing: -0.6px;
+}
+.atlas_reading h2 {
+  font-size: 20px;
+  margin-top: 0;
+}
+.atlas_reading h3 {
+  font-size: 17px;
+}
+.atlas_reading section {
+  padding: clamp(14px, 4vw, 24px);
+  background: white;
+  margin: 20px 0;
+  border: 1px solid #d5dce4;
+  border-radius: 12px;
+}
+.atlas_reading span {
+  display: inline-block;
+  padding-right: 14px;
+  font-weight: 600;
+}
+.atlas_reading hr {
+  margin-top: 24px;
+  border: 0;
+  border-top: 1px solid #d5dce4;
+}
+.atlas_reading label {
+  display: block;
+  margin-top: 16px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.atlas_reading input, .atlas_reading textarea, .atlas_reading select, .atlas_reading button {
+  font: 400 16px system-ui;
+  min-height: 44px;
+  background: white;
+  border: 1px solid #abb8c7;
+  border-radius: 8px;
+  padding: 10px;
+}
+.atlas_reading input, .atlas_reading textarea, .atlas_reading select {
+  display: block;
+  width: 100%;
+  margin: 5px 0;
+  box-sizing: border-box;
+}
+.atlas_reading textarea {
+  resize: vertical;
+}
+.atlas_reading textarea[readonly], .atlas_reading blockquote {
+  font: 18px/1.45 Georgia, serif;
+  background: #f2f6fb;
+  white-space: pre-wrap;
+}
+.atlas_reading blockquote {
+  margin: 12px 0;
+  padding: 14px;
+  border-left: 3px solid #4878a6;
+}
+.atlas_reading a, .atlas_reading button, .atlas_reading summary {
+  color: #005ab8;
+  cursor: pointer;
+}
+.atlas_reading main > button {
+  background: #005ab8;
+  color: white;
+  border: 0;
+  padding: 12px 20px;
+}
+.atlas_reading :focus-visible {
+  outline: 3px solid #307ec9;
+  outline-offset: 2px;
+}

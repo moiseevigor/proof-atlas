@@ -1,0 +1,29 @@
+.comparison {
+  max-width:820px;
+  margin:auto;
+  padding:16px;
+  overflow-wrap:anywhere;
+  table {
+    table-layout:fixed;
+    caption {font-size:18px;font-weight:600}
+    a {
+      display:inline-flex;
+      align-items:center;
+      min-height:44px;
+      background:transparent;
+      border:0;
+      color:var(--accent);
+      text-decoration:underline;
+      text-underline-offset:3px;
+      padding:4px;
+    }
+  }
+  section {
+    background:#edf1ef;
+    padding:16px;
+    border-radius:12px;
+    nav {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px}
+    a {display:flex;align-items:center;font-size:15px;line-height:1.35}
+  }
+  footer {display:flex;flex-wrap:wrap;gap:8px;margin:24px 0}
+}

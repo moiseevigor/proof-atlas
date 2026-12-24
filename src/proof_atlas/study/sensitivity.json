@@ -1,0 +1,143 @@
+{
+  "title": "When does the ordering change?",
+  "context": "These are hypothetical changes to the Berkeley admissions table. Compare the female rate with the male rate. In the formal expressions the suffix A denotes the female group and B the male group. Each question starts again from the recorded data.",
+  "passages": [
+    {
+      "key": "0-4",
+      "html": "2ce86c4fd136173715a68ed05223b66d283465845973a054030d2138aadb131f",
+      "quote": "Let n replace the recorded numerator 89 of 108 for Female in A. Compare the Female rate with the Male rate for every integer from 0 to 108."
+    },
+    {
+      "key": "0-4",
+      "html": "2ce86c4fd136173715a68ed05223b66d283465845973a054030d2138aadb131f",
+      "quote": "Only the split between the two outcomes in this cell varies. All denominators and other cells stay fixed. Common weights use the combined row totals."
+    },
+    {
+      "key": "0-4",
+      "html": "2ce86c4fd136173715a68ed05223b66d283465845973a054030d2138aadb131f",
+      "quote": "One additional success raises the selected row rate by 1/108. For the pooled rate the increment is 1/1835. With common weights, multiply the row increment by its share 933/4526 to get 311/162936. Each rate increases with n while the comparison group stays fixed."
+    },
+    {
+      "key": "0-3",
+      "html": "4a9b8b8366176313ec8fecf261aca7720b47eb3439409337a64077b271d697cf",
+      "quote": "The pooled fractions use the department mix observed in each group. Common weights answer a different question about the same recorded rates."
+    },
+    {
+      "key": "0-4",
+      "html": "2ce86c4fd136173715a68ed05223b66d283465845973a054030d2138aadb131f",
+      "quote": "The hypothetical counts describe sensitivity. They supply no evidence of errors in the recorded data."
+    }
+  ],
+  "formal": [
+    {
+      "index": 1,
+      "key": "0-4",
+      "sha": "9d18503e13e982b87c28833448db50801fe83c0c5b8a10173a62eb63b49f77f5",
+      "focus": [
+        {
+          "span": "bound : n ≤ 108",
+          "route": "type/body/domain",
+          "node": 14
+        },
+        {
+          "span": "(withinA < withinB ↔ n ≤ 67)",
+          "route": "type/body/body/body/body/body/body/body/body/fn/arg",
+          "node": 339
+        },
+        {
+          "span": "(withinA = withinB ↔ False)",
+          "route": "type/body/body/body/body/body/body/body/body/arg/fn/arg",
+          "node": 347
+        },
+        {
+          "span": "(withinA > withinB ↔ 68 ≤ n)",
+          "route": "type/body/body/body/body/body/body/body/body/arg/arg/fn/arg",
+          "node": 361
+        },
+        {
+          "span": "(pooledA < pooledB ↔ True)",
+          "route": "type/body/body/body/body/body/body/body/body/arg/arg/arg/fn/arg",
+          "node": 368
+        },
+        {
+          "span": "(pooledA = pooledB ↔ False)",
+          "route": "type/body/body/body/body/body/body/body/body/arg/arg/arg/arg/fn/arg",
+          "node": 373
+        },
+        {
+          "span": "(pooledA > pooledB ↔ False)",
+          "route": "type/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/fn/arg",
+          "node": 378
+        },
+        {
+          "span": "(weightedA < weightedB ↔ n ≤ 66)",
+          "route": "type/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 388
+        },
+        {
+          "span": "(weightedA = weightedB ↔ False)",
+          "route": "type/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 393
+        },
+        {
+          "span": "(weightedA > weightedB ↔ 67 ≤ n)",
+          "route": "type/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg/arg/arg",
+          "node": 400
+        }
+      ],
+      "require_trace": true
+    }
+  ],
+  "table_key": "0-4",
+  "table_caption": "Female rate compared with the male rate. Each range includes both endpoints and gives the possible values of n.",
+  "tasks": [
+    {
+      "claim": "Reclassify 22 recorded female admissions in department A as rejections. The female rate is then lower within A and higher with common weights. Cite the passage giving the recorded count.",
+      "expected": "supported",
+      "citations": [
+        0
+      ],
+      "quantity": {
+        "prompt": "New number of female admissions in A",
+        "value": "67"
+      },
+      "rubric": "Subtract 22 from 89 to obtain 67. It is the last count below the male rate in A and the first above it with common weights. Reclassification preserves all totals."
+    },
+    {
+      "claim": "Reclassifying 22 such admissions is enough to make the common-weight female rate no higher than the male rate. Cite the passage explaining the size of one increment.",
+      "expected": "unsupported",
+      "citations": [
+        2
+      ],
+      "quantity": {
+        "prompt": "Fewest admissions to reclassify to make the common-weight female rate no higher",
+        "value": "23"
+      },
+      "rubric": "The higher range includes 67. There is no tie. The last lower count is 66, reached by 89 minus 23. Fewer reclassifications leave at least 67. Hold denominators fixed."
+    },
+    {
+      "claim": "The pooled female rate stays lower for every feasible integer count, including both endpoints. Cite the passage distinguishing pooled and common weights.",
+      "expected": "supported",
+      "citations": [
+        3
+      ],
+      "quantity": {
+        "prompt": "Number of feasible counts with a lower pooled female rate",
+        "value": "109"
+      },
+      "rubric": "The pooled lower range is 0 through 108 inclusive, giving 109 counts. The common-weight comparison uses a different mix. This is a fixed-denominator statement about rates, not a causal result."
+    },
+    {
+      "claim": "Instead of reclassifying the 22 admitted applicants, remove their records entirely. The original common-weight threshold still applies directly to the remaining records. Cite the passage specifying what must stay fixed.",
+      "expected": "unsupported",
+      "citations": [
+        1
+      ],
+      "quantity": {
+        "prompt": "Remaining female application total in A",
+        "value": "86"
+      },
+      "rubric": "Removing records changes the denominator from 108 to 86 and changes the combined weights. The numerator is still 67, but the original theorem cannot be applied directly. A fresh calculation is necessary."
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+.study_bindings main {
+  margin: 24px auto;
+  gap: 3vw;
+  overflow-wrap: anywhere;
+}
+.study_bindings aside {
+  max-height: calc(100vh - 36px);
+  overflow: auto;
+}
+.study_bindings #evidence section {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+}
+.study_bindings #evidence h2 {
+  font-size: 21px;
+  margin-bottom: 6px;
+}
+.study_bindings #evidence ol {
+  padding-inline-start: 28px;
+  margin: 10px 0;
+}
+.study_bindings #evidence li {
+  padding: 4px 8px;
+  line-height: 1.35;
+  border-left: 3px solid var(--line);
+}
+.study_bindings #evidence li[data-scope] {
+  margin-left: calc(var(--level) * 10px);
+}
+.study_bindings #evidence li[data-scope=inside] {
+  border-color: var(--accent);
+  background: #e5f3ed;
+}
+.study_bindings #evidence li[data-scope=outside] {
+  border-left-style: dashed;
+  color: #52666d;
+}
+.study_bindings select {
+  width: 100%;
+  min-height: 44px;
+  background: white;
+  color: inherit;
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px;
+  margin: 5px 0 16px;
+}
+.study_bindings #source {
+  max-height: 34vh;
+  overflow: auto;
+}
+@media (max-width: 800px), (max-height: 740px) {
+  .study_bindings aside {
+    max-height: none;
+    overflow: visible;
+  }
+}

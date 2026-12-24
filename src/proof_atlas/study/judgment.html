@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" class="study_reader">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Proof Atlas · Checked expressions</title>
+<style>/*STYLE*/</style>
+<body class="study_judgment">
+<header>Proof Atlas <span>Checked expressions</span></header>
+<main>
+<section>
+  <small id="mode"></small>
+  <h1 id="title"></h1>
+  <p id="reading"></p>
+  <p>Each row records a kernel check in the local context of that occurrence. Select a row to see the expression and follow its binder.</p>
+  <div id="rows"></div>
+  <details><summary>Archived Lean source</summary><pre id="source"></pre></details>
+  <details><summary>What was checked?</summary>
+    <p>The imported theorem’s statement and proof graphs matched the archived packet. The checker opened each enclosing body, checked its local declarations and asked Lean for the type at the selected path. At a direct argument it also checked the application and compared the two types by definitional equality.</p>
+    <p>This unsigned report displays saved results. Opening it does not run Lean. Imported dependencies remain trusted. The check does not establish that the interpretation fits the article or that the observations are accurate.</p>
+    <pre id="provenance"></pre>
+  </details>
+</section>
+<aside aria-label="Selected occurrence">
+  <small id="number"></small>
+  <h2 tabindex="-1" id="expression"></h2>
+  <div id="details" aria-live="polite"></div>
+  <div id="terms">
+    <p class="hint" id="location"></p>
+    <div class="diagram" id="diagram"></div>
+  </div>
+  <button id="back">Return to selection</button>
+</aside>
+</main>
+<script type="application/json" id="data">/*DATA*/</script>
+<script type="module">/*SCRIPT*/</script>
+</body></html>

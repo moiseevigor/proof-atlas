@@ -1,0 +1,12 @@
+{
+  "protocol": "rounding-transfer/1",
+  "title": "Which displays are possible?",
+  "context": "Close the reader. Each simulated sensor measures a signed displacement in mm. Its display chooses the nearest multiple of the stated step, using the specified rule for exact ties. The internal readings are exact. No displayed output was recorded. For each proposal decide whether the display is allowed, give the largest allowed displayed value and cite both relevant records. Explain the two distances, how the tie rule applies and what can be inferred about the actual output.",
+  "runs": [
+    {"name":"Birch","value":"2.45","places":1,"rule":"both","proposal":"2.4"},
+    {"name":"Elm","value":"-3.25","places":1,"rule":"even","proposal":"-3.3"},
+    {"name":"Pine","value":"1.2349","places":2,"rule":"even","proposal":"1.24"},
+    {"name":"Ash","value":"6.125","places":2,"rule":"even","proposal":"6.12"}
+  ],
+  "order":["Ash.display","Elm.reading","Birch.display","Pine.reading","Elm.display","Ash.reading","Pine.display","Birch.reading"]
+}

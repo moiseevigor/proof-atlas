@@ -1,0 +1,39 @@
+{
+  "title": "How a record becomes a count",
+  "context": "A parser trims text before converting it to a count. A local definition can use earlier definitions. Consider which occurrence supplies each input.",
+  "binding": {
+    "index": 0,
+    "name": "recordRates2",
+    "sha": "ecd809a407b5d74bc2e0f524b17330bbc91781bcac315969c5865a01174c80ed"
+  },
+  "tasks": [
+    {
+      "routes": [
+        "type/body/body/body/value/body/arg/fn/arg",
+        "type/body/body/body/body/value/body/value/arg/fn"
+      ],
+      "expected": "unsupported"
+    },
+    {
+      "routes": [
+        "type/body/body/value/body/fn/arg/fn/arg",
+        "type/body/body/value/body/arg/fn/arg/arg"
+      ],
+      "expected": "supported"
+    },
+    {
+      "routes": [
+        "type/body/body/body/value/body/arg/arg/arg/arg",
+        "type/body/body/body/body/value/body/value/arg/arg"
+      ],
+      "expected": "unsupported"
+    },
+    {
+      "routes": [
+        "type/body/body/body/body/value/body/value/arg/fn",
+        "type/body/body/body/body/body/body/value/body/fn/arg"
+      ],
+      "expected": "supported"
+    }
+  ]
+}

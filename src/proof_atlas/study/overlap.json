@@ -1,0 +1,12 @@
+{
+  "protocol":"survey-overlap/1",
+  "title":"Which panels could have changed?",
+  "context":"Close the pond reader. Four simulated solar farms tested panels twice. A replacement removes one panel and adds another. All others were tested twice. Among those tested twice, a gain means failing then passing, a loss means passing then failing. Cite both the test log and replacement register for each farm. Decide whether the proposed gains and losses can coexist at the registered replacement count. Then ignore the register and give the smallest number of replacements permitting that same pair, keeping both test totals fixed. Explain a possible history at your minimum, why fewer cannot work, how the register affects your verdict and what the records establish about actual changes.",
+  "runs":[
+    {"farm":"Dune","n":20,"a":14,"b":9,"r":3,"g":2,"l":4},
+    {"farm":"Ridge","n":20,"a":9,"b":12,"r":4,"g":2,"l":4},
+    {"farm":"Vale","n":18,"a":10,"b":8,"r":9,"g":5,"l":5},
+    {"farm":"Cape","n":22,"a":7,"b":13,"r":6,"g":6,"l":1}
+  ],
+  "register":["Vale","Dune","Cape","Ridge"]
+}

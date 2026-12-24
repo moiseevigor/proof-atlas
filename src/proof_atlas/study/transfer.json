@@ -1,0 +1,147 @@
+{
+  "title": "What can a scale tell us about drying?",
+  "context": "Study the simulated probe example. Then apply the same signed error convention to four separate weighing experiments. Each scale reads 8.00 g before drying and 7.65 g after. Loss means true mass before minus true mass after. A negative loss means a gain. Allow every error pair meeting the stated limits. Cite the numbered probe passage requested, show your calculation and explain what the new evidence permits.",
+  "passages": [
+    {
+      "key": "0-0",
+      "html": "c448e68613137b9b983a89da0bc3a9af8fd4cbdbef3c8797e52b3e83cbd99b28",
+      "quote": "In this simulated run, one probe reads 20.0 °C at noon and 20.6 °C ten minutes later."
+    },
+    {
+      "key": "0-3",
+      "html": "4774d89ae2c5eade323b331b167bbb969e4bb4992e459c80e237420965ca8e3a",
+      "quote": "Each reading equals the true value plus a signed error of magnitude at most 0.3 °C."
+    },
+    {
+      "key": "0-3",
+      "html": "4774d89ae2c5eade323b331b167bbb969e4bb4992e459c80e237420965ca8e3a",
+      "quote": "The two signed errors differ by at most 0.1 °C. All pairs meeting both limits are allowed."
+    },
+    {
+      "key": "0-3",
+      "html": "4774d89ae2c5eade323b331b167bbb969e4bb4992e459c80e237420965ca8e3a",
+      "quote": "The true change is the observed change minus the change in signed error. The error can increase by at most the smaller of 0.6 and 0.1 °C. The minimum change is 0.5 °C. Pair 1 (20.3, 20.8) has the largest first value. Pair 2 (19.8, 20.3) has the smallest second value. Both pairs attain the minimum change."
+    },
+    {
+      "key": "0-2",
+      "html": "4162e039791fb9b9914668bd4f5a94ecd8fbddede27021e3c0370d8b56c7a194",
+      "quote": "This additional limit needs evidence about stability across the two measurements."
+    }
+  ],
+  "formal": [
+    {
+      "index": 0,
+      "key": "0-3",
+      "sha": "79c2406af388752721004ac80066e45450b0fcb86dffc4df325b390873ffb875",
+      "focus": [
+        {
+          "span": "x + e = 20",
+          "route": "type/body/body/body/body/body/body/body/fn/arg/body/body/body/body/domain",
+          "node": 80
+        },
+        {
+          "span": "y + f = 103/5",
+          "route": "type/body/body/body/body/body/body/body/fn/arg/body/body/body/body/body/domain",
+          "node": 124
+        },
+        {
+          "span": "(-3/10) ≤ e ∧ e ≤ 3/10",
+          "route": "type/body/body/body/body/body/body/body/fn/arg/body/body/body/body/body/body/domain",
+          "node": 173
+        },
+        {
+          "span": "(-3/10) ≤ f ∧ f ≤ 3/10",
+          "route": "type/body/body/body/body/body/body/body/fn/arg/body/body/body/body/body/body/body/domain",
+          "node": 216
+        },
+        {
+          "span": "(-1/10) ≤ f - e ∧ f - e ≤ 1/10",
+          "route": "type/body/body/body/body/body/body/body/fn/arg/body/body/body/body/body/body/body/body/domain",
+          "node": 273
+        },
+        {
+          "span": "1/2 ≤ y - x",
+          "route": "type/body/body/body/body/body/body/body/fn/arg/body/body/body/body/body/body/body/body/body/fn/arg",
+          "node": 316
+        },
+        {
+          "span": "v - u = 1/2",
+          "route": "type/body/body/body/body/body/body/body/arg/fn/arg/arg/body/arg/body/arg/body/arg/body/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 443
+        },
+        {
+          "span": "u ≤ 101/5",
+          "route": "type/body/body/body/body/body/body/body/arg/fn/arg/arg/body/arg/body/arg/body/arg/body/arg/arg/arg/arg/arg/arg/arg/arg/arg",
+          "node": 453
+        },
+        {
+          "span": "x < y",
+          "route": "type/body/body/body/body/body/body/body/fn/arg/body/body/body/body/body/body/body/body/body/arg",
+          "node": 322
+        },
+        {
+          "span": "q - p = 1/2",
+          "route": "type/body/body/body/body/body/body/body/arg/arg/arg/body/arg/body/arg/body/arg/body/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 443
+        },
+        {
+          "span": "102/5 ≤ q",
+          "route": "type/body/body/body/body/body/body/body/arg/arg/arg/body/arg/body/arg/body/arg/body/arg/arg/arg/arg/arg/arg/arg/arg/arg",
+          "node": 489
+        }
+      ],
+      "require_trace": true
+    }
+  ],
+  "tasks": [
+    {
+      "claim": "Each error is at most 0.25 g in magnitude. The errors differ by at most 0.12 g. The sample must lose at least 0.20 g. Cite the probe passage explaining how to combine two limits.",
+      "expected": "supported",
+      "citations": [
+        3
+      ],
+      "quantity": {
+        "prompt": "Smallest possible mass loss (g)",
+        "value": "0.23"
+      },
+      "rubric": "Subtract the first error and add the second. The greatest possible first minus second error is 0.12 g, attained at 0.12 and 0. A loss of 0.23 g is possible and is the minimum under these limits."
+    },
+    {
+      "claim": "Each error is at most 0.20 g in magnitude. Using the same scale twice guarantees some mass loss even without a stability test. Cite the probe passage about evidence for stability.",
+      "expected": "unsupported",
+      "citations": [
+        4
+      ],
+      "quantity": {
+        "prompt": "Smallest possible mass loss (g)",
+        "value": "-0.05"
+      },
+      "rubric": "The same instrument need not have the same error. Opposite errors of +0.20 and −0.20 allow an error drop of 0.40 g, the largest possible. True masses 7.80 and 7.85 g give a possible gain of 0.05 g."
+    },
+    {
+      "claim": "Each error is at most 0.08 g in magnitude. The errors differ by at most 0.30 g. A loss of exactly 0.10 g is possible. Cite the probe passage stating the individual error model.",
+      "expected": "unsupported",
+      "citations": [
+        1
+      ],
+      "quantity": {
+        "prompt": "Smallest possible mass loss (g)",
+        "value": "0.19"
+      },
+      "rubric": "The separate bounds limit the drop in error to 0.16 g, tighter than 0.30. The minimum loss is 0.19 g, attained by +0.08 and −0.08. A smaller loss is excluded under this model."
+    },
+    {
+      "claim": "An independent check establishes one constant offset of magnitude at most 0.40 g throughout both readings. The loss is determined exactly even if neither true mass is known. Cite the probe passage relating true and observed change.",
+      "expected": "supported",
+      "citations": [
+        3
+      ],
+      "quantity": {
+        "prompt": "Smallest possible mass loss (g)",
+        "value": "0.35"
+      },
+      "rubric": "The common offset cancels, leaving 0.35 g for every allowed offset. For example zero is feasible. Individual masses still depend on the offset, and constancy requires separate evidence."
+    }
+  ],
+  "guide_sha256": "f597d90a6ebbb818b1623a7ffcb3ffd10be799b99983b3db229b2ccb7e937da0"
+}

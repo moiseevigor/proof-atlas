@@ -1,0 +1,33 @@
+.editor {
+  margin:0; color:#1e2833; background:#f6f7fa; font:16px/1.45 system-ui,sans-serif;
+  * { box-sizing:border-box }
+  header,footer {background:white;padding:12px 4vw;z-index:2}
+  header {position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #d8dfe6;gap:8px}
+  footer {position:fixed;bottom:0;width:100%;border-top:1px solid #d8dfe6;font-size:14px}
+  main {max-width:1450px;margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:4vw;padding:0 4vw 100px}
+  section {min-width:0;overflow-wrap:anywhere}
+  section:first-child {position:sticky;top:74px;max-height:calc(100vh - 140px);overflow:auto;align-self:start;padding:0 5px}
+  h1 {font-size:21px;letter-spacing:-.4px;margin:18px 0 8px}
+  p,small {color:#465769;font-size:14px}
+  label {display:block;font-weight:550;font-size:14px;margin:12px 0 4px}
+  button,input,select,textarea {font:inherit;font-weight:400;background:white;color:inherit;border:1px solid #bac6d1;border-radius:8px;padding:8px}
+  input:not([type=checkbox]),textarea,select {width:100%;display:block;margin:4px 0;font-size:16px}
+  textarea {resize:vertical}
+  textarea[readonly],pre {font:14px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+  textarea[readonly] {height:29vh;min-height:150px;padding:12px}
+  pre {padding:10px;background:#f3f6fa;border-radius:6px;max-height:200px;overflow:auto}
+  button {min-height:40px;color:#045cb7;cursor:pointer;margin:3px 0;font-size:15px}
+  button:hover {background:#e8f3ff}
+  header button,section>div>button {background:#0564c7;border-color:transparent;color:white;&:hover{background:#014fa4}}
+  details {padding:16px;margin:12px 0;background:white;border:1px solid #d8dfe6;border-radius:12px}
+  summary {cursor:pointer;font-weight:600}
+  fieldset {border:1px solid #d8dfe6;margin:14px 0;padding:10px;border-radius:8px;min-width:0}
+  legend {font-size:14px}
+  :focus-visible {outline:3px solid #4086cb;outline-offset:1px}
+  @media(max-width:780px){
+    main {display:block}
+    section:first-child {position:static;max-height:none;overflow:visible}
+    header {font-size:14px}
+    header button {flex-shrink:0}
+  }
+}

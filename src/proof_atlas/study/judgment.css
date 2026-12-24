@@ -1,0 +1,54 @@
+.study_judgment main {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  margin: 28px auto;
+  gap: 3vw;
+  overflow-wrap: anywhere;
+}
+.study_judgment h1 {
+  font-size: clamp(26px, 3vw, 38px);
+}
+.study_judgment aside {
+  max-height: calc(100vh - 36px);
+  overflow: auto;
+}
+.study_judgment #rows {
+  display: grid;
+  gap: 7px;
+  margin: 20px 0;
+}
+.study_judgment #rows button {
+  text-align: left;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.study_judgment #rows code {
+  display: block;
+  margin-top: 5px;
+  max-height: 6em;
+  overflow: auto;
+}
+.study_judgment #expression, .study_judgment #source {
+  max-height: 40vh;
+  overflow: auto;
+}
+.study_judgment #details button {
+  margin: 3px;
+}
+.study_judgment #terms {
+  margin-top: 16px;
+}
+.study_judgment #diagram {
+  overflow: auto;
+}
+.study_judgment #location {
+  overflow-wrap: anywhere;
+}
+.study_judgment #back {
+  margin-top: 14px;
+}
+@media (max-width: 800px), (max-height: 740px) {
+  .study_judgment aside {
+    max-height: none;
+    overflow: visible;
+  }
+}

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en" class="se2_atlas">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="katex.min.css"><title>Proof Atlas</title><link rel="stylesheet" href="style.css"><link rel="preload" href="atlas.config.json" as="fetch" crossorigin>
+<body id="atlasReader" inert>
+<header><strong><svg width="26" height="26" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 2 2 23l13 5 13-5zM15 2v26M2 23l13-5 13 5M8 13l7 3 7-3"/></svg> Proof Atlas</strong><span class="division"></span><select id="book" aria-label="Select manuscript"></select>
+<nav id="modes" aria-label="Reading mode"><button data-mode="article">Article</button><button data-mode="lean">Article + Lean</button><button data-mode="geometry">Article + Lean + Geometry</button></nav>
+<button id="search">Find <kbd>/</kbd></button><button id="review">Reviews</button></header>
+<main data-mode="geometry" data-panel="article">
+<nav id="panels" aria-label="Visible panel"><button data-panel="article">Text</button><button data-panel="evidence">Evidence</button><button data-panel="map">Geometry</button></nav>
+<section id="left">
+<div id="space"><div class="over"><span class="eyebrow">Proof pyramid</span><button id="expand" aria-pressed="false">Open larger</button></div>
+<canvas id="graph" tabindex="0" aria-label="Proof pyramid, seen from above: ideas on the inner ring, Lean results on the outer. Click a node to choose it. Drag to move it, or to rotate it when From above is off; scroll to zoom in the large view. Arrow keys rotate; in the explorer they move along the branch and shift with an arrow rotates."></canvas>
+<div id="tip"></div><div class="control"><button id="spin" aria-label="Rotate automatically">▷</button><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="reset">Reset</button><button id="flat" class="on" aria-pressed="true">From above</button><button id="edges" aria-pressed="false">Lean links</button><button id="refs" hidden aria-pressed="false" title="Show the outside facts this article uses">References</button></div><p id="refKey" hidden><span><i></i>said by its source, not checked here</span><span><i class="lib"></i>library theorem, its use checked by Lean</span></p>
+</div><div id="branch" aria-label="Current branch"></div><div id="outline"></div></section>
+<section id="reading"><div class="bar"><button id="browse">Contents</button><button id="inspect" hidden>Check selection</button><button id="coverage" aria-pressed="true">Coverage</button><button id="format">Page</button><button id="prev" aria-label="Previous page">‹</button><input id="page" type="number" min="1" aria-label="Page"><span id="total"></span><button id="next" aria-label="Next page">›</button><button id="locate">Locate</button><button id="smaller" aria-label="Reduce page">−</button><button id="larger" aria-label="Enlarge page">+</button><a id="pdf" target="_blank">PDF ↗</a></div>
+<div id="returnPath" hidden></div><div id="reader"></div><div id="paper"></div><div id="paperFoot"></div></section>
+<aside aria-label="Lean evidence" id="evidence"><div id="step"></div><div id="content"></div></aside>
+</main>
+<dialog id="dialog" aria-labelledby="modalTitle"><div class="bar"><h2 id="modalTitle"></h2><button id="close">Close</button></div><div id="modal"></div></dialog>
+<script type="module" src="app.js"></script></html>

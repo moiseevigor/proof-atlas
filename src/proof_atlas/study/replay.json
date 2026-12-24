@@ -1,0 +1,133 @@
+{
+  "title": "What was checked in the temperature experiment?",
+  "passages": [
+    {
+      "key": "0-0",
+      "html": "86dbf735f052273565a48804a10ef2a36af4ed7f2a3b49f51df1952d32b336c6",
+      "quote": "In this simulated run, one probe reads 20.0 °C at noon and 20.6 °C ten minutes later."
+    },
+    {
+      "key": "0-1",
+      "html": "b4d4f3447a9090759218de88c213f147f183c81ec330c17505bd0c2af1af73a5",
+      "quote": "If each reading differs from the true temperature by at most 0.2 °C, the second temperature is higher."
+    },
+    {
+      "key": "0-1",
+      "html": "b4d4f3447a9090759218de88c213f147f183c81ec330c17505bd0c2af1af73a5",
+      "quote": "The first temperature is at most 20.2 °C. The second is at least 20.4 °C. Even these closest endpoints are strictly ordered."
+    },
+    {
+      "key": "0-1",
+      "html": "b4d4f3447a9090759218de88c213f147f183c81ec330c17505bd0c2af1af73a5",
+      "quote": "The same sample was measured both times. The error bound includes rounding and drift."
+    },
+    {
+      "key": "0-1",
+      "html": "b4d4f3447a9090759218de88c213f147f183c81ec330c17505bd0c2af1af73a5",
+      "quote": "The formal model uses integer tenths of a degree. It assumes the two endpoint inequalities and proves strict order. The measurement model and the real-valued case require separate justification."
+    }
+  ],
+  "formal": [
+    {
+      "index": 0,
+      "key": "0-1",
+      "sha": "31222cf4b90adf2b65574a5cce1e43f985706b7c34c1650fea17c564c61d361a",
+      "focus": [
+        {
+          "span": "first : before ≤ 202",
+          "route": "type/body/body/domain",
+          "node": 14
+        },
+        {
+          "span": "second : 204 ≤ after",
+          "route": "type/body/body/body/domain",
+          "node": 20
+        },
+        {
+          "span": "before < after",
+          "route": "type/body/body/body/body",
+          "node": 28
+        }
+      ],
+      "require_trace": true
+    }
+  ],
+  "tasks": [
+    {
+      "claim": "The compiled-object operation would detect an edit made only to the displayed Lean text if the compiled object and archived expression trees stayed the same. Cite the report for that operation.",
+      "expected": "unsupported",
+      "citations": [
+        5
+      ],
+      "rubric": "Explain that exporting the unchanged compiled object yields the same expressions. That comparison omits the displayed source. Separate this operation from any independent file digest or edition check."
+    },
+    {
+      "claim": "The source operation compared axiom dependencies as well as the expressions in the proof. Cite the report for that operation.",
+      "expected": "supported",
+      "citations": [
+        6
+      ],
+      "rubric": "Identify the source rebuild and the comparison of reported axiom dependencies with the archive. Explain why matching those dependencies does not check the measurement premises."
+    },
+    {
+      "claim": "Agreement in both reports establishes that the probe stayed within its stated error bound. Cite the passage describing measurement assumptions.",
+      "expected": "unsupported",
+      "citations": [
+        3
+      ],
+      "rubric": "Explain why the equalities between exports supply no observation of calibration or drift. Name an independent check such as comparison with a reference instrument."
+    },
+    {
+      "claim": "Suppose a separate audit gives a first temperature at most 20.1 °C and a second at least 20.5 °C, both in integer tenths. The existing theorem applies without changing its hypotheses. Cite the passage giving its original endpoints.",
+      "expected": "supported",
+      "citations": [
+        2
+      ],
+      "rubric": "Show that before ≤ 201 implies before ≤ 202 and 205 ≤ after implies 204 ≤ after. Invoke strict order in integer tenths and keep the independent audit as a premise."
+    }
+  ],
+  "context": "The readings are simulated. The last two passages summarize separate unsigned reports for the same theorem. Take each report at face value when interpreting the operation it describes. The page itself does not run Lean.",
+  "reports": [
+    {
+      "mode": "objects",
+      "lean": "Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+      "scope": "Re-exported type and proof expressions from hash-matched compiled objects. Source compilation, marker traces and axiom reports were not checked.",
+      "manifest_sha256": "a0631af59f586adb0d7b685168ab124bb91d2112f7bcaebf0d3b79287977ec73",
+      "exporter_sha256": "40ffdb68281e17305849a110d389b4c73763474489804eac443b5a4038a984b9",
+      "declarations": 1,
+      "modules": 1,
+      "results": [
+        {
+          "index": 0,
+          "name": "warming",
+          "packet": "31222cf4b90adf2b65574a5cce1e43f985706b7c34c1650fea17c564c61d361a",
+          "object": "fb3f95824fc119ae63c3ce7d3a14db09472aa02f35f8a8506ecacc7e14d7f8b0"
+        }
+      ]
+    },
+    {
+      "mode": "source",
+      "lean": "Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+      "scope": "Recompiled source, archived expressions, source markers where present, axiom reports and primary dependency routes.",
+      "manifest_sha256": "a0631af59f586adb0d7b685168ab124bb91d2112f7bcaebf0d3b79287977ec73",
+      "exporter_sha256": "40ffdb68281e17305849a110d389b4c73763474489804eac443b5a4038a984b9",
+      "declarations": 1,
+      "modules": 1,
+      "results": [
+        {
+          "index": 0,
+          "name": "warming",
+          "packet": "31222cf4b90adf2b65574a5cce1e43f985706b7c34c1650fea17c564c61d361a",
+          "source": "cdeb4a2cc783beaa8f14f583aecef2c80fd7653388bb5022f0bd0d091855f268",
+          "spans": 4,
+          "axioms": [
+            "propext"
+          ],
+          "archived_object": "fb3f95824fc119ae63c3ce7d3a14db09472aa02f35f8a8506ecacc7e14d7f8b0",
+          "fresh_object": "fb3f95824fc119ae63c3ce7d3a14db09472aa02f35f8a8506ecacc7e14d7f8b0",
+          "object_identical": true
+        }
+      ]
+    }
+  ]
+}

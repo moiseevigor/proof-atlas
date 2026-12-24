@@ -1,0 +1,39 @@
+{
+  "title": "Two indices in a time comparison",
+  "context": "The order argument compares two indices in a finite family. A condition on the indices becomes another binder in the compiled expression.",
+  "binding": {
+    "index": 1077,
+    "name": "SE2Inverse.PairOrder.old_clock_anchor_margins",
+    "sha": "005622e357b330cf1a7b24d5d2f8b3321adbdd43b9ec57fa69c80ec640030d96"
+  },
+  "tasks": [
+    {
+      "routes": [
+        "type/body/body/domain/fn/arg",
+        "type/body/body/body/domain/arg/arg"
+      ],
+      "expected": "unsupported"
+    },
+    {
+      "routes": [
+        "type/body/body/domain/arg",
+        "type/body/body/body/body/arg/fn/arg/fn/arg/arg"
+      ],
+      "expected": "supported"
+    },
+    {
+      "routes": [
+        "type/body/body/body/domain/fn/arg/arg",
+        "type/body/body/body/body/arg/fn/arg/arg/arg"
+      ],
+      "expected": "supported"
+    },
+    {
+      "routes": [
+        "type/body/body/domain/arg",
+        "type/body/body/body/body/arg/fn/arg/arg/arg"
+      ],
+      "expected": "unsupported"
+    }
+  ]
+}

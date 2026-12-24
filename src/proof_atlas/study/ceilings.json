@@ -1,0 +1,16 @@
+{
+  "protocol": "ceiling-transfer/1",
+  "title": "What do the detector limits establish?",
+  "context": "Close the reader. Each simulated detector stores nonnegative whole counts of red and blue events in a single frame. A red event uses two slots and a blue event uses one. All three limits for the detector apply together. Treat every pair within them as allowed. No actual frame was observed. For each claim give the largest allowed slot use and cite exactly the two records needed to establish that maximum. Explain the upper bound, give a pair reaching it, and say whether the claim concerns a guarantee, a possibility or an actual observation. Distinguish what follows from the model from what happened.",
+  "editions": [
+    "f0e6f2a474863a3ac838b4281d2d363d2262ffa52ec3d14a2ff2c62ff56bd991",
+    "b2fc680c3399e8ad0b51c24caa7625f99c46d3e9f3915cd6d8bea77df7d28651"
+  ],
+  "runs": [
+    {"name":"Birch","red":5,"blue":7,"total":9,"claim":"guarantee","slots":14},
+    {"name":"Elm","red":4,"blue":3,"total":9,"claim":"guarantee","slots":10},
+    {"name":"Maple","red":6,"blue":5,"total":8,"claim":"observation","slots":13},
+    {"name":"Pine","red":3,"blue":6,"total":10,"claim":"possibility","slots":11}
+  ],
+  "order":["Maple.total","Pine.blue","Birch.red","Elm.total","Pine.red","Maple.blue","Elm.blue","Birch.total","Maple.red","Birch.blue","Pine.total","Elm.red"]
+}

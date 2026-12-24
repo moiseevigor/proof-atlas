@@ -1,0 +1,42 @@
+.study_matrix {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 20px 0;
+  font-variant-numeric: tabular-nums;
+}
+.study_matrix caption {
+  text-align: left;
+  margin-bottom: 10px;
+}
+.study_matrix th, .study_matrix td {
+  border-bottom: 1px solid var(--line);
+  padding: 4px;
+  text-align: center;
+  height: 54px;
+}
+.study_matrix thead th {
+  background: #edf1ef;
+}
+.study_matrix th:first-child {
+  text-align: left;
+}
+.study_matrix button {
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--accent);
+  border: 0;
+  padding: 0 4px;
+  min-width: 44px;
+}
+@media (max-width: 480px) {
+  .study_matrix {
+    font-size: 14px;
+  }
+  .study_matrix th, .study_matrix td {
+    padding: 2px;
+  }
+  .study_matrix button {
+    padding: 0;
+  }
+}

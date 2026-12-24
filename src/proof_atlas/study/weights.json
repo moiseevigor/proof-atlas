@@ -1,0 +1,269 @@
+{
+  "title": "Admissions and the choice of a reference population",
+  "context": "Berkeley, 1973. Each row gives admissions divided by applicants. The order sign compares Male with Female. You may use a calculator. In each hypothetical, keep the recorded rates within departments fixed. Use exact fractions until the last step. Cite the passage that best explains the method or limit you use.",
+  "table_key": "0-2",
+  "weight_steps": true,
+  "passages": [
+    {
+      "key": "0-1",
+      "html": "a42a7727eece79487a3822e34c1f079857a9b4e5204ce5ffe48135b388f91800",
+      "quote": "Each numerator counts admissions. Add the rejected count to obtain the denominator for that department and group."
+    },
+    {
+      "key": "0-2",
+      "html": "85e8787f06ded453580efbacc14ebb5b3b30e4e3d4493c71ba8067b0e909b4ff",
+      "quote": "Read both frequencies for each cell. The first is the numerator and their sum is the denominator. Compare each pair by cross multiplication. For the pooled comparison, add the counts and totals separately. Each column weights a row by its share of that column’s total. Different weights can reverse an ordering."
+    },
+    {
+      "key": "0-2",
+      "html": "85e8787f06ded453580efbacc14ebb5b3b30e4e3d4493c71ba8067b0e909b4ff",
+      "quote": "Give both columns the same mix. Multiply each row fraction by the combined number of observations in that row (933, 585, 918, 792, 584, 714, in table order), sum and divide by 4526. The percentages are rounded to two decimal places. This comparison uses a chosen reference population."
+    },
+    {
+      "key": "0-2",
+      "html": "85e8787f06ded453580efbacc14ebb5b3b30e4e3d4493c71ba8067b0e909b4ff",
+      "quote": "Lean checks record coverage, labels, cell fractions and rate comparisons directly from the selected CSV and Markdown strings. The same theorem checks the combined row weights, exact weighted rates and displayed percentages rounded to nearest with ties to even."
+    },
+    {
+      "key": "0-2",
+      "html": "85e8787f06ded453580efbacc14ebb5b3b30e4e3d4493c71ba8067b0e909b4ff",
+      "quote": "The comparisons describe this table. Selection, measurement and representativeness require separate evidence."
+    }
+  ],
+  "formal": [
+    {
+      "key": "0-2",
+      "index": 0,
+      "sha": "ecd809a407b5d74bc2e0f524b17330bbc91781bcac315969c5865a01174c80ed",
+      "require_trace": true,
+      "focus": [
+        {
+          "span": "(verified 0 512 825 = true)",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 1078
+        },
+        {
+          "span": "(verified 1 89 108 = true)",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 1092
+        },
+        {
+          "span": "((cross (readCell 0) (readCell 1)).1 < (cross (readCell 0) (readCell 1)).2)",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 1100
+        },
+        {
+          "span": "(verified 2 353 560 = true)",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 1114
+        },
+        {
+          "span": "(verified 3 17 25 = true)",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 1124
+        },
+        {
+          "span": "((cross (readCell 2) (readCell 3)).1 < (cross (readCell 2) (readCell 3)).2)",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 1133
+        },
+        {
+          "span": "(verified 4 120 325 = true)",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 1147
+        },
+        {
+          "span": "(verified 5 202 593 = true)",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 1161
+        },
+        {
+          "span": "((cross (readCell 4) (readCell 5)).1 > (cross (readCell 4) (readCell 5)).2)",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 1170
+        },
+        {
+          "span": "(verified 6 138 417 = true)",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 1184
+        },
+        {
+          "span": "(verified 7 131 375 = true)",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 1198
+        },
+        {
+          "span": "((cross (readCell 6) (readCell 7)).1 < (cross (readCell 6) (readCell 7)).2)",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 1207
+        },
+        {
+          "span": "(verified 8 53 191 = true)",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 1221
+        },
+        {
+          "span": "(verified 9 94 393 = true)",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 1235
+        },
+        {
+          "span": "((cross (readCell 8) (readCell 9)).1 > (cross (readCell 8) (readCell 9)).2)",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 1244
+        },
+        {
+          "span": "(verified 10 22 373 = true)",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 1254
+        },
+        {
+          "span": "(verified 11 24 341 = true)",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 1264
+        },
+        {
+          "span": "((cross (readCell 10) (readCell 11)).1 < (cross (readCell 10) (readCell 11)).2)",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 1273
+        },
+        {
+          "span": "(pool 0 = (1198, 2691))",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 1288
+        },
+        {
+          "span": "(pool 1 = (557, 1835))",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 1302
+        },
+        {
+          "span": "((cross (pool 0) (pool 1)).1 > (cross (pool 0) (pool 1)).2)",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 1309
+        },
+        {
+          "span": "((weighted 0).2 > 0 ∧ (weighted 0).1 * 17945915468280800 = (weighted 0).2 * 6950786544238699 ∧ hundredths (weighted 0) = 3873)",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 1380
+        },
+        {
+          "span": "((weighted 1).2 > 0 ∧ (weighted 1).1 * 539519854401000 = (weighted 1).2 * 231969464265097 ∧ hundredths (weighted 1) = 4300)",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 1411
+        },
+        {
+          "span": "((cross (weighted 0) (weighted 1)).1 < (cross (weighted 0) (weighted 1)).2)",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 1418
+        },
+        {
+          "span": "(step 0 0 3066 2061 1903 1279 = true)",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 1443
+        },
+        {
+          "span": "(step 0 1 589 2061 485 1699 = true)",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 1463
+        },
+        {
+          "span": "(step 1 0 2081 1293 1312 815 = true)",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 1488
+        },
+        {
+          "span": "(step 1 1 136 1293 93 879 = true)",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 1508
+        },
+        {
+          "span": "(step 2 0 1208 2028 446 749 = true)",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 1533
+        },
+        {
+          "span": "(step 2 1 3232 2028 1101 691 = true)",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 1553
+        },
+        {
+          "span": "(step 3 0 1550 1750 513 579 = true)",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 1578
+        },
+        {
+          "span": "(step 3 1 2044 1750 714 611 = true)",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 1594
+        },
+        {
+          "span": "(step 4 0 710 1290 197 358 = true)",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 1619
+        },
+        {
+          "span": "(step 4 1 2142 1290 512 309 = true)",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 1635
+        },
+        {
+          "span": "(step 5 0 1386 1578 82 93 = true)",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/fn/arg",
+          "node": 1656
+        },
+        {
+          "span": "(step 5 1 1858 1578 131 111 = true)",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg/arg",
+          "node": 1672
+        }
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "claim": "Under a hypothetical mix with 25% of applicants in A, A contributes more to the female rate than under the combined six-department mix.",
+      "expected": "supported",
+      "citations": [
+        2
+      ],
+      "quantity": {
+        "prompt": "How many percentage points would A contribute to the female rate at 25%? Round to two decimals.",
+        "value": "20.60"
+      },
+      "rubric": "Multiply 89/108 by 0.25, giving 20.60 points. Compare 25% with 933/4526. The denominator within A stays fixed. This is a new share, not an observed increase in admissions."
+    },
+    {
+      "claim": "If both columns give B and E half the weight each and all other departments zero, the female rate remains higher.",
+      "expected": "supported",
+      "citations": [
+        2
+      ],
+      "quantity": {
+        "prompt": "What is the female rate in this hypothetical, as a percentage rounded to two decimals?",
+        "value": "45.96"
+      },
+      "rubric": "Average 17/25 and 94/393 for 45.96%. Compare with the mean of 353/560 and 53/191, 45.39%. Equal shares differ from pooling the two denominators. This comparison concerns the chosen mix only."
+    },
+    {
+      "claim": "The archived Lean theorem itself checks the ordering for a mix with half the weight on C and half on E, all other weights zero.",
+      "expected": "unsupported",
+      "citations": [
+        3
+      ],
+      "quantity": {
+        "prompt": "Calculate the male rate for this C and E mix separately, as a percentage rounded to two decimals.",
+        "value": "32.34"
+      },
+      "rubric": "The theorem checks one combined vector and the observed rows. The new equal mix needs another inference. The mean of 120/325 and 53/191 is 32.34%, above the female 28.99%. A derivable conclusion need not appear in the compiled statement."
+    },
+    {
+      "claim": "Giving the two columns the same department mix establishes that changing the recorded group of an individual applicant would change the admission decision.",
+      "expected": "unsupported",
+      "citations": [
+        4
+      ],
+      "rubric": "Reweighting retains within-department outcomes. It does not identify an individual counterfactual. Name a missing design assumption or information such as comparable applicants within departments."
+    }
+  ]
+}

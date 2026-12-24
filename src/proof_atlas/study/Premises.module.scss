@@ -1,0 +1,30 @@
+.premises {
+  margin:0;
+  background:#f6f7f5;
+  color:#18323a;
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif;
+  overflow-wrap:anywhere;
+  * { box-sizing:border-box }
+  header {background:#14343c;color:white;font:22px Georgia,serif}
+  header div, main {max-width:1000px;margin:auto;padding:16px 5vw}
+  header span {font:14px -apple-system,BlinkMacSystemFont,sans-serif;border-left:1px solid #799499;padding-left:14px;margin-left:10px}
+  h1,h2 {font:normal clamp(30px,5vw,46px)/1.16 Georgia,serif;letter-spacing:-.02em;margin:12px 0}
+  h2 {font-size:25px}
+  article {background:white;border:1px solid #d5deda;border-radius:12px;margin:12px 0;padding:20px}
+  pre {margin:14px 0;white-space:pre-wrap;overflow-wrap:anywhere;background:#edf3f0;padding:12px;border-radius:8px;font:15px/1.55 ui-monospace,monospace}
+  p {margin:6px 0 10px}
+  section {display:grid;grid-template-columns:1fr 1.3fr 1.35fr;gap:14px;margin:20px 0}
+  label {font-size:14px;font-weight:600;min-width:0}
+  button,input,select {font:16px -apple-system,BlinkMacSystemFont,sans-serif;min-height:44px;background:white;color:inherit;border:1px solid #94aaa7;border-radius:8px;padding:8px}
+  input,select {display:block;width:100%;margin-top:5px}
+  small {font-size:14px;color:#44616a}
+  a,summary,button {cursor:pointer;color:#00665e}
+  a {display:block;width:fit-content;padding:11px 0 4px;min-height:44px;text-underline-offset:4px}
+  summary {padding:10px 0;min-height:44px}
+  button:disabled {opacity:.55;cursor:default}
+  nav {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  nav strong {margin-right:auto}
+  article strong {color:#824510}
+  :focus-visible {outline:3px solid #1264a3;outline-offset:3px}
+  @media(max-width:740px){section{grid-template-columns:1fr}header span{display:block;border:0;padding:6px 0 0;margin:0}article{padding:14px}}
+}

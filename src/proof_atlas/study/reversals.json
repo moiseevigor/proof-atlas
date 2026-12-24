@@ -1,0 +1,158 @@
+{
+  "title": "What does a reversal establish?",
+  "context": "Berkeley admissions, 1973. Each row describes a separate change to the same data. The six departments are A through F, with Male then Female in each. The recorded female totals are 25 in B and 593 in C. For each question cite one passage and the requested Lean steps. Choose None apply when no step establishes the requested fact. Use Unsure if you cannot decide.",
+  "table_key": "0-4",
+  "table_caption": "Two hypothetical changes to admission counts",
+  "passages": [
+    {
+      "key": "0-4",
+      "html": "5f0121e5fcc62c47a17dfc9a1da9546aa5060dea3d1ed620db1ef466f817d393",
+      "quote": "Hold every group total in each row fixed. One change switches one observation between the two outcomes. Changes can occur in any combination of rows and groups. A tie does not count as a reversal."
+    },
+    {
+      "key": "0-4",
+      "html": "5f0121e5fcc62c47a17dfc9a1da9546aa5060dea3d1ed620db1ef466f817d393",
+      "quote": "Each switch that closes the gap has a fixed effect. For pooling it is one divided by its group total. For common weights it is the row’s share of all observations divided by the group total in that row. Use the largest effects first, up to the number of available observations. Exchanging a smaller effect for an available larger one cannot reduce progress. Stop only when the accumulated effect strictly exceeds the gap."
+    },
+    {
+      "key": "0-4",
+      "html": "5f0121e5fcc62c47a17dfc9a1da9546aa5060dea3d1ed620db1ef466f817d393",
+      "quote": "No observation changes group or row. Each observation can switch at most once. Common weights are the combined row totals divided by the grand total."
+    },
+    {
+      "key": "0-4",
+      "html": "5f0121e5fcc62c47a17dfc9a1da9546aa5060dea3d1ed620db1ef466f817d393",
+      "quote": "Lean reads the embedded CSV and table, checks the original rates and switch effects at an exact integer scale, and proves feasibility and the lower bound. The model assumes fixed totals. Index cells from zero across each row. h counts switches toward reversal and b counts switches away."
+    },
+    {
+      "key": "0-4",
+      "html": "5f0121e5fcc62c47a17dfc9a1da9546aa5060dea3d1ed620db1ef466f817d393",
+      "quote": "This measures sensitivity under a chosen edit rule. It gives no evidence that any outcome was recorded incorrectly."
+    }
+  ],
+  "formal": [
+    {
+      "key": "0-4",
+      "index": 1,
+      "sha": "55eb79568a7dd24f41adc173b0de7bab29d0178b99a3f817ff4e4f1615c43a7b",
+      "require_trace": true,
+      "focus": [
+        {
+          "id": "pool_start",
+          "span": "(pooledHigh > pooledLow ∧ pooledScale > 0 ∧ pooledHigh * (pool 0).2 = pooledScale * (pool 0).1 ∧ pooledLow * (pool 1).2 = pooledScale * (pool 1).1 ∧ (∀ i ∈ List.range 12, pooledUnit i * pooledDen i = pooledScale * pooledMass i ∧ pooledDen i > 0))",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/fn/arg",
+          "node": 1300
+        },
+        {
+          "id": "pool_example",
+          "span": "(0 ≤ pooledHelp 0 ∧ 0 ≤ pooledHelp 1 ∧ 0 ≤ pooledHelp 2 ∧ 0 ≤ pooledHelp 3 ∧ 0 ≤ pooledHelp 4 ∧ 260 ≤ pooledHelp 5 ∧ 0 ≤ pooledHelp 6 ∧ 0 ≤ pooledHelp 7 ∧ 0 ≤ pooledHelp 8 ∧ 0 ≤ pooledHelp 9 ∧ 0 ≤ pooledHelp 10 ∧ 0 ≤ pooledHelp 11 ∧ 0 + 0 + 0 + 0 + 0 + 260 + 0 + 0 + 0 + 0 + 0 + 0 = 260 ∧ pooledHigh < pooledLow + (pooledUnit 0 * 0 + pooledUnit 1 * 0 + pooledUnit 2 * 0 + pooledUnit 3 * 0 + pooledUnit 4 * 0 + pooledUnit 5 * 260 + pooledUnit 6 * 0 + pooledUnit 7 * 0 + pooledUnit 8 * 0 + pooledUnit 9 * 0 + pooledUnit 10 * 0 + pooledUnit 11 * 0))",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/fn/arg",
+          "node": 1442
+        },
+        {
+          "id": "pool_bound",
+          "span": "(∀ h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 : Nat, h0 ≤ pooledHelp 0 → h1 ≤ pooledHelp 1 → h2 ≤ pooledHelp 2 → h3 ≤ pooledHelp 3 → h4 ≤ pooledHelp 4 → h5 ≤ pooledHelp 5 → h6 ≤ pooledHelp 6 → h7 ≤ pooledHelp 7 → h8 ≤ pooledHelp 8 → h9 ≤ pooledHelp 9 → h10 ≤ pooledHelp 10 → h11 ≤ pooledHelp 11 → b0 ≤ pooledBack 0 → b1 ≤ pooledBack 1 → b2 ≤ pooledBack 2 → b3 ≤ pooledBack 3 → b4 ≤ pooledBack 4 → b5 ≤ pooledBack 5 → b6 ≤ pooledBack 6 → b7 ≤ pooledBack 7 → b8 ≤ pooledBack 8 → b9 ≤ pooledBack 9 → b10 ≤ pooledBack 10 → b11 ≤ pooledBack 11 → h0 + h1 + h2 + h3 + h4 + h5 + h6 + h7 + h8 + h9 + h10 + h11 + b0 + b1 + b2 + b3 + b4 + b5 + b6 + b7 + b8 + b9 + b10 + b11 < 260 → pooledLow + (pooledUnit 0 * h0 + pooledUnit 1 * h1 + pooledUnit 2 * h2 + pooledUnit 3 * h3 + pooledUnit 4 * h4 + pooledUnit 5 * h5 + pooledUnit 6 * h6 + pooledUnit 7 * h7 + pooledUnit 8 * h8 + pooledUnit 9 * h9 + pooledUnit 10 * h10 + pooledUnit 11 * h11) ≤ pooledHigh + (pooledUnit 0 * b0 + pooledUnit 1 * b1 + pooledUnit 2 * b2 + pooledUnit 3 * b3 + pooledUnit 4 * b4 + pooledUnit 5 * b5 + pooledUnit 6 * b6 + pooledUnit 7 * b7 + pooledUnit 8 * b8 + pooledUnit 9 * b9 + pooledUnit 10 * b10 + pooledUnit 11 * b11))",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/fn/arg",
+          "node": 1717
+        },
+        {
+          "id": "common_start",
+          "span": "(commonHigh > commonLow ∧ commonScale > 0 ∧ commonHigh * (weighted 1).2 = commonScale * (weighted 1).1 ∧ commonLow * (weighted 0).2 = commonScale * (weighted 0).1 ∧ (∀ i ∈ List.range 12, commonUnit i * commonDen i = commonScale * commonMass i ∧ commonDen i > 0))",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/arg/fn/arg",
+          "node": 1761
+        },
+        {
+          "id": "common_example",
+          "span": "(0 ≤ commonHelp 0 ∧ 0 ≤ commonHelp 1 ∧ 0 ≤ commonHelp 2 ∧ 9 ≤ commonHelp 3 ∧ 0 ≤ commonHelp 4 ∧ 0 ≤ commonHelp 5 ∧ 0 ≤ commonHelp 6 ∧ 0 ≤ commonHelp 7 ∧ 0 ≤ commonHelp 8 ∧ 0 ≤ commonHelp 9 ∧ 0 ≤ commonHelp 10 ∧ 0 ≤ commonHelp 11 ∧ 0 + 0 + 0 + 9 + 0 + 0 + 0 + 0 + 0 + 0 + 0 + 0 = 9 ∧ commonHigh < commonLow + (commonUnit 0 * 0 + commonUnit 1 * 0 + commonUnit 2 * 0 + commonUnit 3 * 9 + commonUnit 4 * 0 + commonUnit 5 * 0 + commonUnit 6 * 0 + commonUnit 7 * 0 + commonUnit 8 * 0 + commonUnit 9 * 0 + commonUnit 10 * 0 + commonUnit 11 * 0))",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/fn/arg",
+          "node": 1893
+        },
+        {
+          "id": "common_bound",
+          "span": "(∀ h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 : Nat, h0 ≤ commonHelp 0 → h1 ≤ commonHelp 1 → h2 ≤ commonHelp 2 → h3 ≤ commonHelp 3 → h4 ≤ commonHelp 4 → h5 ≤ commonHelp 5 → h6 ≤ commonHelp 6 → h7 ≤ commonHelp 7 → h8 ≤ commonHelp 8 → h9 ≤ commonHelp 9 → h10 ≤ commonHelp 10 → h11 ≤ commonHelp 11 → b0 ≤ commonBack 0 → b1 ≤ commonBack 1 → b2 ≤ commonBack 2 → b3 ≤ commonBack 3 → b4 ≤ commonBack 4 → b5 ≤ commonBack 5 → b6 ≤ commonBack 6 → b7 ≤ commonBack 7 → b8 ≤ commonBack 8 → b9 ≤ commonBack 9 → b10 ≤ commonBack 10 → b11 ≤ commonBack 11 → h0 + h1 + h2 + h3 + h4 + h5 + h6 + h7 + h8 + h9 + h10 + h11 + b0 + b1 + b2 + b3 + b4 + b5 + b6 + b7 + b8 + b9 + b10 + b11 < 9 → commonLow + (commonUnit 0 * h0 + commonUnit 1 * h1 + commonUnit 2 * h2 + commonUnit 3 * h3 + commonUnit 4 * h4 + commonUnit 5 * h5 + commonUnit 6 * h6 + commonUnit 7 * h7 + commonUnit 8 * h8 + commonUnit 9 * h9 + commonUnit 10 * h10 + commonUnit 11 * h11) ≤ commonHigh + (commonUnit 0 * b0 + commonUnit 1 * b1 + commonUnit 2 * b2 + commonUnit 3 * b3 + commonUnit 4 * b4 + commonUnit 5 * b5 + commonUnit 6 * b6 + commonUnit 7 * b7 + commonUnit 8 * b8 + commonUnit 9 * b9 + commonUnit 10 * b10 + commonUnit 11 * b11))",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/arg/arg/arg/arg/arg/arg",
+          "node": 2087
+        },
+        {
+          "id": "records",
+          "span": "(((fields 0)[3]? = some \"Dept\".toList) ∧\n      ((fields 0)[2]? = some \"Gender\".toList) ∧\n      ((fields 0)[1]? = some \"Admit\".toList) ∧\n      ((fields 0)[4]? = some \"Freq\".toList) ∧\n      ((row 0)[1]? = some \"Dept\".toList) ∧\n      used.eraseDups.length = csv.length - 1 ∧\n      used.all (fun r => 0 < r && r < csv.length) = true ∧\n      used.length = csv.length - 1 ∧\n      links.length = 2 * (table.length - 2) ∧\n      links.length = 12 ∧\n      verified 0 512 825 = true ∧\n      verified 1 89 108 = true ∧\n      verified 2 353 560 = true ∧\n      verified 3 17 25 = true ∧\n      verified 4 120 325 = true ∧\n      verified 5 202 593 = true ∧\n      verified 6 138 417 = true ∧\n      verified 7 131 375 = true ∧\n      verified 8 53 191 = true ∧\n      verified 9 94 393 = true ∧\n      verified 10 22 373 = true ∧\n      verified 11 24 341 = true)",
+          "route": "type/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/body/fn/arg",
+          "node": 1243
+        }
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "claim": "Changing the female admission count in C as shown gives a pooled reversal. Cite the passage defining a change and the Lean witness for this particular allocation.",
+      "expected": "supported",
+      "citations": [
+        0
+      ],
+      "steps": [
+        "pool_example"
+      ],
+      "rubric": "Subtract 202 from 462. Converting 260 rejections into admissions preserves the total of 593. The witness verifies feasibility and a strict reversal. It alone says nothing about cheaper allocations.",
+      "quantity": {
+        "prompt": "Number of outcomes switched",
+        "value": "260"
+      }
+    },
+    {
+      "claim": "With common weights, distributing eight switches across several departments can reverse the order. Cite the passage explaining h and b and the Lean clause deciding this budget.",
+      "expected": "unsupported",
+      "citations": [
+        3
+      ],
+      "steps": [
+        "common_bound"
+      ],
+      "rubric": "The bound ranges over all allowed combinations of switches in both directions. Eight is below nine. Spreading the changes cannot evade the bound. A single unsuccessful example would not settle this."
+    },
+    {
+      "claim": "Nine is the exact minimum with common weights. Cite the passage explaining the switch effects and both Lean clauses that establish sharpness given the original order and scaling.",
+      "expected": "supported",
+      "citations": [
+        1
+      ],
+      "steps": [
+        "common_example",
+        "common_bound"
+      ],
+      "rubric": "One allocation decreases female admissions in B from 17 to 8, holding the denominator fixed. This witnesses nine. The universal inequality rules out every cheaper allocation. The witness alone only gives an upper bound."
+    },
+    {
+      "claim": "The record check confirms that the embedded table uses every CSV data row exactly once. Cite the passage describing the formal checks and the relevant Lean clause.",
+      "expected": "supported",
+      "citations": [
+        3
+      ],
+      "steps": [
+        "records"
+      ],
+      "rubric": "The list of row references has the expected length, has that many distinct entries and stays within the valid indices excluding the header. Labels and counts agree. This checks embedded records only."
+    },
+    {
+      "claim": "The result for B also certifies a reversal if nine admitted female applicants are removed from the dataset. Cite the fixed-total rule and select any Lean steps that settle the new comparison.",
+      "expected": "unsupported",
+      "citations": [
+        0
+      ],
+      "steps": [],
+      "rubric": "Removing nine changes the group total from 25 to 16. The department and grand totals and hence the weights change. No displayed reversal clause decides this modified comparison. A new calculation is needed.",
+      "quantity": {
+        "prompt": "Remaining female applications in B, starting with 25",
+        "value": "16"
+      }
+    },
+    {
+      "claim": "The minimum proves that at least nine admissions were recorded incorrectly. Cite the passage about data quality and any Lean steps establishing the historical error count.",
+      "expected": "unsupported",
+      "citations": [
+        4
+      ],
+      "steps": [],
+      "rubric": "A sensitivity threshold concerns a hypothetical change under fixed totals. The CSV audit checks internal consistency. Establishing any recording error requires independent historical evidence."
+    }
+  ]
+}
