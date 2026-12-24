@@ -155,62 +155,63 @@ assert cancels([{'text': 'a / b − a / b'}])
 assert not cancels([{'text': 'x / x − 1'}])
 assert not cancels([{'text': 'sin(x) − cos(x)'}])
 assert cancels([{"text": "sin(x) − sin(x)"}])
-rows = json.load(sys.stdin)
-assert len(rows) == 24
-for r in rows:
-    if r.get('failed'):
-        print(r['name'], 'failed')
-        continue
-    r['body'] = int(r['body'])
-    r['blocks'] = len(r['sums'])
-    r['terms'] = sum(len(c['terms']) for c in r['sums'])
-    r['verified'] = sum(cancels(c['terms']) for c in r['sums'])
-    r['covered'] = (not r['truncated'] and r['verified'] == r['contradictions'] > 0
-                    and r['visible'] == r['used'] and r['linked'] == r['squares'])
-    r['gap'] = sum(gap_check(c) for c in r['sums'])
-    plans = [c['plan'] for c in r['sums'] if c.get('plan')]
-    for block in r['sums']:
-        if block.get('plan'):
-            for sq in block['plan']['weighted']:
-                assert int(sq['weight'])>0
-                assert cancels([block['terms'][sq['index']], {'text': sq['weight']+' × ('+sq['base']+') ^ 2'}])
-    r['weighted'] = sum(len(p['weighted']) for p in plans)
-    r['plans'] = len(plans)
-    r['facts'] = sum(p['hypotheses'] for p in plans)
-    r['bases'] = sum(p['squares'] for p in plans)
-    r['supports'] = sum(len(p['other']) for p in plans)
-    r['traced'] = sum(p['supported'] for p in plans)
-    r['strategy'] = (r['covered'] and r['gap']==r['contradictions']==1
-                     and plans[0]['contrary'] and r['facts']==r['used'] and r['bases']==r['squares'])
-    r['grouped'] = (r['covered'] and len(plans)==r['contradictions']==1
-                    and plans[0]['contrary'] and r['facts']==r['used'] and r['bases']==r['squares']
-                    and grouped_check(r['sums'][0]))
-    r['reused'] = sum(len(p['opposite'])>1 for p in plans)
-    scale = r['grouped'] and factor_check(r['sums'][0])
-    r['exact'] = scale == 1
-    r['factored'] = bool(scale)
-    r['combined'] = r['strategy'] or r['factored']
-    r['positive'] = r['explained'] = r['eligible'] = 0
-    for p in plans:
-        for t in p['other']:
-            r['eligible'] += t['sign'] != '='
-            if t.get('reason'):
-                check_sign(t['reason'])
-                assert parse(t['reason']['text']) == parse(t['text'])
-                r['explained'] += 1
-        f = p.get('factor', {})
-        if f.get('witness'):
-            assert check_sign(f['witness'])
-            assert parse(f['base']) == parse('('+p['upper']+') − ('+p['lower']+')')
-            assert multiply(parse(f['base']),parse(f['witness']['text'])) == parse(f['expression'])
-            assert cancels(p['other'] + [{'text':'−('+f['expression']+')'}])
-            r['positive'] += 1
-    r['extended'] = r['combined'] or (r['grouped'] and r['positive']==1)
-    r['completeSigns'] = r['extended'] and r['eligible']==r['explained']
-    r['sos'] = r['strategy'] and len(plans[0]['weighted'])==len(plans[0]['other'])
-    print(r['name'], r['body'], r['verified'], r['contradictions'], r['terms'], r['covered'], r['combined'], r['positive'], r['explained'], r['eligible'])
-for label in ['linarith', 'nlinarith', 'all']:
-    group = [r for r in rows if not r.get('failed') and label in (r['tactic'], 'all')]
-    print(label, len(group), {k: sum(r[k] for r in group) for k in (
-        'body', 'stored', 'contradictions', 'blocks', 'terms', 'verified', 'used',
-        'visible', 'squares', 'linked', 'covered', 'truncated', 'plans', 'gap', 'facts', 'bases', 'supports', 'traced', 'strategy', 'grouped', 'reused', 'weighted', 'sos', 'exact', 'factored', 'combined', 'positive', 'extended', 'explained', 'eligible', 'completeSigns')})
+if __name__ == '__main__':
+    rows = json.load(sys.stdin)
+    assert len(rows) == 24
+    for r in rows:
+        if r.get('failed'):
+            print(r['name'], 'failed')
+            continue
+        r['body'] = int(r['body'])
+        r['blocks'] = len(r['sums'])
+        r['terms'] = sum(len(c['terms']) for c in r['sums'])
+        r['verified'] = sum(cancels(c['terms']) for c in r['sums'])
+        r['covered'] = (not r['truncated'] and r['verified'] == r['contradictions'] > 0
+                        and r['visible'] == r['used'] and r['linked'] == r['squares'])
+        r['gap'] = sum(gap_check(c) for c in r['sums'])
+        plans = [c['plan'] for c in r['sums'] if c.get('plan')]
+        for block in r['sums']:
+            if block.get('plan'):
+                for sq in block['plan']['weighted']:
+                    assert int(sq['weight'])>0
+                    assert cancels([block['terms'][sq['index']], {'text': sq['weight']+' × ('+sq['base']+') ^ 2'}])
+        r['weighted'] = sum(len(p['weighted']) for p in plans)
+        r['plans'] = len(plans)
+        r['facts'] = sum(p['hypotheses'] for p in plans)
+        r['bases'] = sum(p['squares'] for p in plans)
+        r['supports'] = sum(len(p['other']) for p in plans)
+        r['traced'] = sum(p['supported'] for p in plans)
+        r['strategy'] = (r['covered'] and r['gap']==r['contradictions']==1
+                         and plans[0]['contrary'] and r['facts']==r['used'] and r['bases']==r['squares'])
+        r['grouped'] = (r['covered'] and len(plans)==r['contradictions']==1
+                        and plans[0]['contrary'] and r['facts']==r['used'] and r['bases']==r['squares']
+                        and grouped_check(r['sums'][0]))
+        r['reused'] = sum(len(p['opposite'])>1 for p in plans)
+        scale = r['grouped'] and factor_check(r['sums'][0])
+        r['exact'] = scale == 1
+        r['factored'] = bool(scale)
+        r['combined'] = r['strategy'] or r['factored']
+        r['positive'] = r['explained'] = r['eligible'] = 0
+        for p in plans:
+            for t in p['other']:
+                r['eligible'] += t['sign'] != '='
+                if t.get('reason'):
+                    check_sign(t['reason'])
+                    assert parse(t['reason']['text']) == parse(t['text'])
+                    r['explained'] += 1
+            f = p.get('factor', {})
+            if f.get('witness'):
+                assert check_sign(f['witness'])
+                assert parse(f['base']) == parse('('+p['upper']+') − ('+p['lower']+')')
+                assert multiply(parse(f['base']),parse(f['witness']['text'])) == parse(f['expression'])
+                assert cancels(p['other'] + [{'text':'−('+f['expression']+')'}])
+                r['positive'] += 1
+        r['extended'] = r['combined'] or (r['grouped'] and r['positive']==1)
+        r['completeSigns'] = r['extended'] and r['eligible']==r['explained']
+        r['sos'] = r['strategy'] and len(plans[0]['weighted'])==len(plans[0]['other'])
+        print(r['name'], r['body'], r['verified'], r['contradictions'], r['terms'], r['covered'], r['combined'], r['positive'], r['explained'], r['eligible'])
+    for label in ['linarith', 'nlinarith', 'all']:
+        group = [r for r in rows if not r.get('failed') and label in (r['tactic'], 'all')]
+        print(label, len(group), {k: sum(r[k] for r in group) for k in (
+            'body', 'stored', 'contradictions', 'blocks', 'terms', 'verified', 'used',
+            'visible', 'squares', 'linked', 'covered', 'truncated', 'plans', 'gap', 'facts', 'bases', 'supports', 'traced', 'strategy', 'grouped', 'reused', 'weighted', 'sos', 'exact', 'factored', 'combined', 'positive', 'extended', 'explained', 'eligible', 'completeSigns')})

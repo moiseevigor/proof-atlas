@@ -67,10 +67,27 @@ function sumFixture(reverse=false,factors=false){
  const x=app('x'),y=app('y'),t=app('Real'),inst=app('inst')
  const zero=app('OfNat.ofNat',t,put(9,{value:'0',literalKind:'natVal'}),inst)
  if(factors){
-  const n=value=>put(9,{value:String(value),literalKind:'natVal'})
+  const n=value=>app('OfNat.ofNat',t,put(9,{value:String(value),literalKind:'natVal'}),inst)
   const op=(name,a,b)=>app(name,t,t,t,inst,a,b)
   const diff=op('HSub.hSub',n(1234),n(123))
   const ref=put(0,{index:0})
+  if(typeof factors==='string'){
+   // Two outer variables deliberately have identical printed names.
+   const variable=put(0,{index:reverse?2:3})
+   const product=op('HMul.hMul',variable,diff)
+   const body=app('terms',app('proof',product,ref),app('proof',zero,inst))
+   const binder=put(6,{binderName:'contra'},[inst,body])
+   const goal=app('le_of_not_gt',t,inst,n(123),n(1234),binder)
+   const hypothesis=app(factors,t,inst,zero,put(0,{index:1}))
+   const h=put(6,{binderName:'h'},[hypothesis,goal])
+   const inner=put(6,{binderName:'x'},[t,h])
+   z.value=put(6,{binderName:'x'},[t,inner])
+   const root='value/body/body/body',route=root+'/arg/body'
+   const terms=['/fn/arg','/arg'].map((suffix,i)=>({
+    number:i+1,sign:'≤',expr:route+suffix+'/fn/arg',proof:route+suffix+'/arg'
+   }))
+   return strategy(z,{rows:[{route:root}]},{route,terms}).factor
+  }
   const first=app('proof',op('HMul.hMul',n(5),diff),ref)
   const other=reverse?op('HSub.hSub',n(123),n(1234)):diff
   const second=app('proof',op('HMul.hMul',other,other),ref)
@@ -114,6 +131,9 @@ const repeated=sumFixture(false,true)
 assert.equal(repeated.expression,'(1234 − 123) × (5 + (1234 − 123))')
 assert.equal(new Set(repeated.weights.map(w=>w.path)).size,2)
 assert.equal(sumFixture(true,true),undefined)
+assert.equal(sumFixture(false,'LT.lt').witness.strict,true)
+assert.equal(sumFixture(false,'LE.le'),undefined)
+assert.equal(sumFixture(true,'LT.lt'),undefined)
 if(!process.argv[2])process.exit(0)
 
 const read=path=>readFileSync(process.argv[2]+path)
