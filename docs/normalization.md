@@ -43,3 +43,22 @@ The square and rotation were detected automatically. The letter substitutions
 are editorial. The square is derived from the weights and has no separate
 Lean occurrence. The original signed terms and positivity hypotheses have
 their own links.
+
+## Seventh sample
+
+All 24 selections compiled with Lean 4.33.1. The frozen run at 633d650
+checked 316 signed terms, 339 square links, 67 referenced hypotheses,
+212 auxiliary signs and 3,194 mobile links. All identities passed. Both
+direct scores were 23/24. The missed 40120 repeats the projected statement
+of plus_26678 from the fifth sample. Without that row there were 23 distinct
+cases with 87,994,133 expanded body occurrences, 311 signed terms, 338
+square links, 65 referenced hypotheses and 211 auxiliary signs. Both old
+and new rules achieved 23/23, including 15 constant and eight repeated
+multipliers. There was no incremental gain or fresh test of square removal.
+
+Supplementary replay with --prefer-expansion on tests/arithmetic.mjs found
+seven positive polynomial forms for those eight repeated multipliers.
+33763 retained the existing sum of squares. Three weights were invariant
+under cyclic rotation (plus_28347, plus_8321 and plus_640). After the
+evaluation the reader also tests rotation for direct factorizations while
+keeping the shorter proof. The 3,194 mobile link checks passed again.

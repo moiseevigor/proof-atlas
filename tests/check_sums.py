@@ -220,7 +220,7 @@ if __name__ == '__main__':
         r['extended'] = r['combined'] or (r['grouped'] and r['positive']==1)
         r['completeSigns'] = r['extended'] and r['eligible']==r['explained']
         r['direct'] = r['grouped'] and bool(r['strategy'] or r['positive'])
-        r['priorDirect'] = r['direct'] and not r['normalized']
+        r['priorDirect'] = r['direct'] and (not r['normalized'] or plans[0]['factor']['witness'].get('alreadyPositive',False))
         r['allSigns'] = r['direct'] and r['explained']==r['eligible']
         r['sos'] = r['strategy'] and len(plans[0]['weighted'])==len(plans[0]['other'])
         print(r['name'], r['body'], r['verified'], r['contradictions'], r['terms'], r['covered'], r['combined'], r['positive'], r['explained'], r['eligible'])

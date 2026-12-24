@@ -337,9 +337,9 @@ export function proofFlow(host,z,inputs,visit){
     if(s.factor.witness.normalized){
      add(fold,'b','Equivalent multiplier')
      add(fold,'p',s.factor.witness.text)
-     const cycle=s.factor.witness.cyclic
-     if(cycle)add(fold,'p','The multiplier is unchanged by '+cycle.concat(cycle[0]).join(' → ')+'.')
     }
+    const cycle=s.factor.witness.cyclic
+    if(cycle)add(fold,'p','The multiplier is unchanged by '+cycle.concat(cycle[0]).join(' → ')+'.')
     const showSign=p=>{
      if(p.children){p.children.forEach(showSign);return}
      if(p.rule==='Numeral'||seenFacts.has(p.route))return
@@ -1141,7 +1141,7 @@ function normalizeWeight(z,signs,products,route){
  }
 }
 
-function factorOpposite(z,parts,inputs,call){
+function factorOpposite(z,parts,inputs,call,preferExpansion){
  const terms=parts.filter(p=>p.kind==='Opposite bound').map(p=>p.term)
  if(!terms.length||terms.length===parts.length||parts.some(p=>p.contribution.includes('…')))return
  const products=terms.map(t=>signedProduct(z,t))
@@ -1166,7 +1166,12 @@ function factorOpposite(z,parts,inputs,call){
   const shorter=terms.length===1||expression.length<terms.map(t=>formula(z,t.expr)).join(' + ').length
   if(shorter&&upper&&lower&&signs.key(base.path)==='('+upper+'−'+lower+')'){
    const direct=proofs.length===terms.length?signs.combine('Sum',proofs):null
-   const witness=direct?.strict?direct:normalizeWeight(z,signs,residuals,base.path)
+   const expanded=terms.length>1||!direct?.strict?normalizeWeight(z,signs,residuals,base.path):null
+   // A compact sign proof may have a cyclic multiplier even when no
+   // expansion is needed for positivity. Preserve the original sign tree.
+   const witness=direct?.strict&&(!preferExpansion||!expanded)
+    ?{...direct,cyclic:expanded?.cyclic}:expanded
+   if(expanded&&direct?.strict)expanded.alreadyPositive=true
    if(witness?.strict&&(witness.normalized||terms.length>1||proofs.some(p=>(p.children||[p]).some(c=>c.rule!=='Numeral'))))
     return {base:base.text,weights,expression,witness}
   }
@@ -1177,7 +1182,7 @@ function factorOpposite(z,parts,inputs,call){
 
 // A strategy is a reading of one compiled inequality proof. Attribute evidence
 // to the summand whose sign proof contains the exact occurrence.
-export function strategy(z,argument,c){
+export function strategy(z,argument,c,{preferExpansion=false}={}){
  if(argument.truncated)return
  const root=argument.rows[0].route
  const call=applicationSpine(z,root)
@@ -1217,6 +1222,6 @@ export function strategy(z,argument,c){
   const reason=product?auxiliary.weight(product.atoms,!product.negative):undefined
   return {kind,facts,bases,term:t,contribution,reason,square:weightedSquare(z,t,bases)}
  })
- return {parts,factor:factorOpposite(z,parts,inputs,call),contrary,root,independent:hits.total===0,strict:call.name==='lt_of_not_ge',
+ return {parts,factor:factorOpposite(z,parts,inputs,call,preferExpansion),contrary,root,independent:hits.total===0,strict:call.name==='lt_of_not_ge',
   lower:formula(z,call.args[2]),upper:formula(z,call.args[3])}
 }

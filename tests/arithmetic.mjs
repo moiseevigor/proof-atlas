@@ -8,7 +8,7 @@ import {applicationSpine} from '../src/proof_atlas/reader/public/call-inputs.js'
 // Compare every displayed use with its complete argument route. Derive
 // the target independently from the declaration type, including reversed ≥.
 function strategyAudit(z,argument,c,used,squares){
- const plan=strategy(z,argument,c)
+ const plan=strategy(z,argument,c,{preferExpansion:process.argv.includes('--prefer-expansion')})
  if(!plan)return null
  let path='type'
  while(z.kind[follow(z,path).node]===7)path+='/body'
