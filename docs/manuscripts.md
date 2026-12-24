@@ -10,6 +10,8 @@ Run proof-atlas check edition and open it with proof-atlas serve edition. Check 
 
 ## Browser drafts
 
+[![Start with a paper or explore the worked example comparing two temperature intervals.](landing.png)](https://moiseevigor.github.io/proof-atlas/)
+
 The [web editor](https://moiseevigor.github.io/proof-atlas/) accepts a text PDF, Markdown, TeX or plain text and optional Lean files. Extraction runs in your browser. The downloaded review.html contains your inputs, so handle it as you would the sources. For PDF input, keep the generated transcript.txt as the edition source. Recheck mathematical notation and reading order. Scanned pages require separate OCR.
 
 For optional suggestions, download [suggest.py](../site/suggest.py), install the openai Python package and run python suggest.py plan.json suggestions.json locally. Choose passage numbers and a model available to your account. The tool shows the exact excerpts and requires confirmation before asking for the key at a hidden prompt. Confirming sends those excerpts to OpenAI and may incur costs. Suggestions are saved separately. The local editor and Lean checks work without an API account.

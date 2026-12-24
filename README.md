@@ -6,6 +6,10 @@ Follow a sentence in a scientific paper to its data, assumptions, and exact posi
 
 [Open the reader and draft editor](https://moiseevigor.github.io/proof-atlas/) · [Release files](https://github.com/moiseevigor/proof-atlas/releases/tag/v0.128.0)
 
+[![Proof Atlas shows the proof map, the selected temperature claim and the corresponding Lean source side by side.](docs/reader.png)](https://moiseevigor.github.io/proof-atlas/example/#book=0&claim=1&mode=geometry)
+
+**Did the sample warm?** Select the claim to compare the instrument error bound with the assumptions in Lean. Open **Proof term** to follow the exact inference, or **Confirm or dispute** to record your assessment.
+
 ## Read an example
 
 Use Python 3.10 or later in a virtual environment. Install the pinned release directly from GitHub or run python -m pip install . from a checkout.
