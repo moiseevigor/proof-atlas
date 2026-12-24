@@ -1,0 +1,124 @@
+import {readFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+import {composition,certificate,formula} from '../src/proof_atlas/reader/public/proof-flow.js'
+import {follow,ports} from '../src/proof_atlas/reader/public/term.js'
+import {binderUses} from '../src/proof_atlas/reader/public/locate.js'
+
+const read=f=>readFileSync(process.argv[2]+'/'+f,'utf8')
+const chosen=JSON.parse(read('selection.json'))
+assert.equal(new Set(chosen.map(d=>d.name)).size,24)
+const paths=read('paths.tsv').trim().split('\n').map(s=>s.split('\t')[1])
+const data=[]
+// Independent bottom-up scan of the complete body, with no composition pruning.
+function inventory(z,name,n){
+ const hits=[]
+ for(let i=0;i<z.kind.length;i++){
+  let h=i,k=0
+  while(z.kind[h]===5){k++;h=z.children[h][0]}
+  const match=k===n&&z.kind[h]===4&&z.payloads[h].name===name
+  hits.push(match?2:z.children[i].some(j=>hits[j])?1:0)
+ }
+ const found=[]
+ function visit(i,path){
+  if(!hits[i])return
+  if(hits[i]===2)found.push(path)
+  z.children[i].forEach((j,k)=>visit(j,path+'/'+ports[z.kind[i]][k]))
+ }
+ visit(z.value,'value')
+ return found
+}
+for(const {name,tactic} of chosen){
+ const i=paths.indexOf(name)
+ if(i===-1){data.push({name,tactic,failed:true});continue}
+ const z=JSON.parse(read(i+'.json'))
+ assert.equal(z.name,name)
+ const {rows,truncated}=composition(z)
+ const byPath=new Map(rows.map(r=>[r.route,r]))
+ const all=inventory(z,'Mathlib.Tactic.Linarith.lt_irrefl',4)
+ const squares=inventory(z,'sq_nonneg',7)
+ const used=[],reached=new Set()
+ let path='value',node=z.value
+ while(z.kind[node]===6){
+  const domain=z.children[node][0]
+  if(z.kind[domain]!==4||z.payloads[domain].name!=='Real'){
+   if(binderUses(z,path).total)used.push(path)
+  }
+  path+='/body';node=z.children[node][1]
+ }
+ for(const r of rows)for(const e of r.edges){
+  if(e.role==='Binder')reached.add(e.path)
+  if(e.role==='Function'){
+   const f=follow(z,e.path)
+   reached.add(f.scope[z.payloads[f.node].index].path)
+  }
+ }
+ const sums=[]
+ for(const route of all){
+  if(!byPath.has(route))continue
+  const c=certificate(z,route)
+  if(!c)continue
+  const terms=c.terms.map(t=>{
+   follow(z,t.proof)
+   return {sign:t.sign,text:formula(z,t.expr)}
+  })
+  assert.ok(terms.some(t=>t.sign==='<'))
+  follow(z,c.identity)
+  sums.push({terms,route,expanded:z.expanded[follow(z,route).node]})
+ }
+ data.push({name,tactic,body:z.expanded[z.value],stored:z.kind.length,truncated,
+  used:used.length,visible:used.filter(p=>reached.has(p)).length,
+  squares:squares.length,linked:squares.filter(p=>byPath.has(p)).length,
+  contradictions:all.length,sums})
+}
+console.log(JSON.stringify(data))
+// Local component test. Serve the selected packet from memory only.
+if(process.argv.includes('--browser')){
+ const {createRequire}=await import('node:module')
+ const {chromium}=createRequire(import.meta.url)('playwright')
+ const browser=await chromium.launch(process.env.CHROME?{channel:'chrome'}:{})
+ try{
+  const page=await browser.newPage({viewport:{width:360,height:800}})
+  let packet,clicks=0
+  await page.route('**/*',route=>{
+   const file=new URL(route.request().url()).pathname.slice(1)
+   if(!file)return route.fulfill({contentType:'text/html',body:'<link rel="stylesheet" href="/style.css"><div class="se2_atlas"><details open class="proofFlow"></details></div>'})
+   if(file==='proof.json')return route.fulfill({contentType:'application/json',body:packet})
+   return route.fulfill({path:'src/proof_atlas/reader/public/'+file})
+  })
+  await page.goto('http://localhost/')
+  for(const record of data){
+   if(record.failed||!record.sums.length)continue
+   packet=read(paths.indexOf(record.name)+'.json')
+   clicks+=await page.evaluate(async record=>{
+    const {proofFlow,certificate}=await import('/proof-flow.js')
+    const {readerInputs}=await import('/inputs.js')
+    const z=await (await fetch('/proof.json',{cache:'no-store'})).json()
+    const host=document.querySelector('details')
+    const show=proofFlow(host,z,readerInputs(z,''),p=>show(p))
+    let selected,checked=0
+    host.onclick=e=>{
+     selected=e.target.closest('button').dataset.route
+     show(selected)
+    }
+    for(const block of record.sums){
+     const c=certificate(z,block.route)
+     const targets=[...c.terms.map(t=>t.proof),c.identity,c.route]
+     for(const [i,target] of targets.entries()){
+      show(block.route)
+      const buttons=host.querySelectorAll('.balance>div button, .balance>button')
+      const b=[...buttons].find(b=>b.dataset.route===target)
+      if(!b)throw Error('Missing link '+record.name)
+      const t=block.terms[i]
+      if(t&&b.querySelector('span').textContent!==t.text+' '+t.sign+' 0')throw Error('Formula mismatch')
+      if(host.scrollWidth>host.clientWidth+1)throw Error('Overflow '+record.name)
+      b.click()
+      if(selected!==target||host.querySelector('code').textContent!==target)throw Error('Route mismatch')
+      checked++
+     }
+    }
+    return checked
+   },record)
+  }
+  console.error('Verified mobile links:',clicks)
+ }finally{await browser.close()}
+}
