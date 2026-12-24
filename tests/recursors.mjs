@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import {createHash} from 'node:crypto'
-import {certificate,composition,stepIndex} from '../src/proof_atlas/reader/public/proof-flow.js'
+import {certificate,composition,stepIndex,strategy} from '../src/proof_atlas/reader/public/proof-flow.js'
 import {catalogue} from '../src/proof_atlas/reader/public/recursors.js'
 import {follow} from '../src/proof_atlas/reader/public/term.js'
 
@@ -52,7 +52,7 @@ assert.equal(composition(chain,1).truncated,true)
 for(const n of [5,7])assert.equal(composition(call('Eq.trans',n)).rows[0].title,undefined)
 assert.equal(composition(call('Unknown.intro',4)).rows[0].title,undefined)
 // Structural fixture, independent of the private Lean packets.
-function sumFixture(reverse=false){
+function sumFixture(reverse=false,factors=false){
  const z={kind:[],children:[],payloads:[]}
  function put(kind,payload,children=[]){
   z.kind.push(kind)
@@ -66,6 +66,23 @@ function sumFixture(reverse=false){
  }
  const x=app('x'),y=app('y'),t=app('Real'),inst=app('inst')
  const zero=app('OfNat.ofNat',t,put(9,{value:'0',literalKind:'natVal'}),inst)
+ if(factors){
+  const n=value=>put(9,{value:String(value),literalKind:'natVal'})
+  const op=(name,a,b)=>app(name,t,t,t,inst,a,b)
+  const diff=op('HSub.hSub',n(1234),n(123))
+  const ref=put(0,{index:0})
+  const first=app('proof',op('HMul.hMul',n(5),diff),ref)
+  const other=reverse?op('HSub.hSub',n(123),n(1234)):diff
+  const second=app('proof',op('HMul.hMul',other,other),ref)
+  const body=app('terms',first,second,app('proof',zero,inst))
+  const binder=put(6,{name:'h'},[inst,body])
+  z.value=app('le_of_not_gt',t,inst,n(123),n(1234),binder)
+  const route='value/arg/body'
+  const terms=['/fn/fn/arg','/fn/arg','/arg'].map((suffix,i)=>({
+   number:i+1,sign:'≤',expr:route+suffix+'/fn/arg',proof:route+suffix+'/arg'
+  }))
+  return strategy(z,{rows:[{route:'value'}]},{route,terms}).factor
+ }
  const sum=app('HAdd.hAdd',t,t,t,inst,x,y)
  const lt=app('LT.lt',t,inst,sum,zero)
  const add=app('Mathlib.Tactic.Linarith.add_lt_of_le_of_neg',t,inst,inst,inst,
@@ -91,6 +108,12 @@ assert.equal(huge.total,2n**64n)
 assert.equal(huge.at(huge.total),'value'+'/arg'.repeat(64))
 assert.equal(huge.enclosing(huge.at(huge.total)),huge.total)
 console.log(catalogue.length,'generated rules passed')
+// A second copy stays in the multiplier. Reversing the subtraction must
+// prevent this exact syntactic match.
+const repeated=sumFixture(false,true)
+assert.equal(repeated.expression,'(1234 − 123) × (5 + (1234 − 123))')
+assert.equal(new Set(repeated.weights.map(w=>w.path)).size,2)
+assert.equal(sumFixture(true,true),undefined)
 if(!process.argv[2])process.exit(0)
 
 const read=path=>readFileSync(process.argv[2]+path)
