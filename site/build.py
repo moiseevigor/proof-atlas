@@ -8,7 +8,7 @@ from proof_atlas import project, starter
 
 site = Path("build/pages")
 site.mkdir(parents=True, exist_ok=True)
-for name in ("index.html", "page.js", "suggest.py"):
+for name in ("index.html", "page.js", "suggest.py", "googlef0f317cd85e5ab7d.html"):
     shutil.copyfile(Path("site") / name, site / name)
 editor = Path(proof_atlas.__file__).parent / "editor"
 template = Template((editor / "index.html").read_text())
