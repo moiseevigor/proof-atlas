@@ -1,0 +1,33 @@
+name: Tests and coverage
+on: [push, pull_request, workflow_call]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.10', '3.12', '3.14']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install build coverage twine
+      - run: python -m build && python -m twine check --strict dist/*
+      - run: python -m pip install --no-deps dist/*.whl
+      - run: |
+          coverage run -m unittest discover -s tests
+          coverage report --fail-under=76
+          coverage xml
+          coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage-${{ matrix.python }}
+          path: coverage.xml
+      - run: |
+          proof-atlas init example --example reversals
+          proof-atlas check example
+          proof-atlas pack example example.zip
+          proof-atlas build example.zip site
+          test -s site/index.html
