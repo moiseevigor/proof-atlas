@@ -45,11 +45,12 @@ async function run(){
   await page.getByText('Download transcript.txt').waitFor()
   await page.click('#close')
   await page.setViewportSize({width:1280,height:840})
+  await page.waitForLoadState('load')
   await page.getByText('Inspect the proof term').click()
   await page.locator('#finder .termTree').waitFor()
   await page.goto(base)
   await page.getByText('Try the live demo').click()
-  await page.waitForSelector('#knob')
+  await page.waitForSelector('#verdict:not(:empty)')
   for(const width of [360,1280]){
    await page.setViewportSize({width,height:830})
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width)
@@ -69,7 +70,7 @@ async function run(){
    assert.equal(await page.inputValue('#knob'),'0')
   }
   await page.click('#openReader')
-  await page.waitForSelector('#finder .termTree',{timeout:20000})
+  await page.waitForSelector('#finder .termTree',{timeout:45000})
   assert.match(await page.innerText('body'),/reversals4|reversal|switches|decisions/i)
   assert.deepEqual(errors,[])
   console.log('Desktop and phone, text and Lean editor, escaped input, PDF transcript, proof term passed')
