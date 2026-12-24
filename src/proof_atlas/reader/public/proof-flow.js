@@ -321,13 +321,23 @@ export function proofFlow(host,z,inputs,visit){
    const chain=name==='Eq.trans'&&args.length===6
    const lifted=name==='congrArg'&&args.length===6
    const reverse=name==='Eq.symm'&&args.length===4
-   if(remaining--<=0||(!chain&&!lifted&&!reverse)){
+   const normal=name==='Mathlib.Tactic.Ring.of_eq'&&args.length===6
+   if(remaining--<=0||(!chain&&!lifted&&!reverse&&!normal)){
     link(parent,'Inspect equality',name||preview(z,path),path)
     return
    }
    const detail=add(parent,'details','')
    detail.className='sumBranch'
    detail.open=parent===equalities||current.startsWith(path+'/')
+   if(normal){
+    add(detail,'summary','Both sides reduce to the same expression')
+    link(detail,'Common normal form',preview(z,args[3]),args[3])
+    link(detail,'Left side',preview(z,args[1]),args[1])
+    link(detail,'Left normalization','Inspect proof',args[4])
+    link(detail,'Right side',preview(z,args[2]),args[2])
+    link(detail,'Right normalization','Inspect proof',args[5])
+    return
+   }
    add(detail,'summary',chain?'Chain two equalities':lifted?'Apply the same function':'Reverse an equality')
    link(detail,'Rule',name,path)
    if(chain){
@@ -680,7 +690,7 @@ export function formula(z,path){
   const {name,args}=spine(z,i)
   if(name==='OfNat.ofNat'&&args.length===3)return show(args[1])
   if(name==='Neg.neg'&&args.length===3)return '−('+show(args[2])+')'
-  if(name==='Real.exp'&&args.length===1)return 'exp('+show(args[0])+')'
+  if(['Real.exp','Real.sin','Real.cos'].includes(name)&&args.length===1)return name.slice(5)+'('+show(args[0])+')'
   if(name==='Real.sqrt'&&args.length===1)return 'sqrt('+show(args[0])+')'
   if(name==='Int.floor'&&args.length===5)return 'floor('+show(args[4])+')'
   if(name==='Int.cast'&&args.length===3)return 'cast('+show(args[2])+')'

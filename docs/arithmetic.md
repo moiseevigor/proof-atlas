@@ -82,3 +82,9 @@ All 24 new scripts compiled. The type comparison found no third-batch repeats. T
 | Signed terms | 33 | 227 | 260 |
 
 The 231 interior additions passed the child route and sign checks. At 360 px Chrome checked 260 term links, 462 subtotal and proof links, and 58 rewrite and contradiction links. No composition traversal hit its cap. The largest proof, plus_61287, passed with 25,538,121 expanded occurrences and 40 signed terms. The checker rejected symbolic denominators in 3047 and plus_72226. Unsupported sine and cosine expressions prevented cancellation in 11813. These scripts now count as development data. Differences across batches do not establish an improvement rate because the problems and tactic mix differ.
+
+### After inspecting failures
+
+The follow-up reader exposes both normalization proofs and the common expression for Mathlib.Tactic.Ring.of_eq. It displays real sine and cosine. The checker treats a whole quotient with symbolic denominator as an atom, allowing identical copies to cancel without assuming a nonzero denominator. It cannot infer x / x = 1 or a trigonometric identity by this convention.
+
+The third set then passed 24/24 on retest, with 29/29 polynomial cancellations. This is a development result. The corresponding Chrome checks covered 954 links, including the inner equality steps. The first and second sets passed again with 630 and 786 links respectively. These measurements concern navigation, evidence recovery and cancellation in the selected single-tactic proofs. They do not establish that readers understand the displayed argument.

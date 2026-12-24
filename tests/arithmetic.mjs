@@ -111,6 +111,7 @@ if(process.argv.includes('--browser')){
    packet=read(paths.indexOf(record.name)+'.json')
    clicks+=await page.evaluate(async record=>{
     const {proofFlow,certificate}=await import('/proof-flow.js')
+    const {follow}=await import('/term.js')
     const {readerInputs}=await import('/inputs.js')
     const z=await (await fetch('/proof.json',{cache:'no-store'})).json()
     const host=document.querySelector('details')
@@ -123,6 +124,11 @@ if(process.argv.includes('--browser')){
     for(const block of record.sums){
      const c=certificate(z,block.route)
      const targets=[...c.terms.map(t=>t.proof),c.identity,c.route]
+     show(block.route)
+     for(const b of host.querySelectorAll('.balance>details button')){
+      follow(z,b.dataset.route)
+      targets.push(b.dataset.route)
+     }
      const stack=[c.tree]
      while(stack.length){
       const t=stack.pop()
@@ -131,7 +137,7 @@ if(process.argv.includes('--browser')){
      for(const [i,target] of targets.entries()){
       show(block.route)
       for(const fold of host.querySelectorAll('.balance details'))fold.open=true
-      const buttons=host.querySelectorAll('.balance>div button, .balance>button')
+      const buttons=host.querySelectorAll('.balance button[data-route]')
       const b=[...buttons].find(b=>b.dataset.route===target)
       if(!b)throw Error('Missing link '+record.name)
       const t=block.terms[i]

@@ -24,9 +24,12 @@ def multiply(a, b):
     return {k: v for k, v in result.items() if v}
 
 
+ATOMS = ('exp', 'sqrt', 'floor', 'cast', 'sin', 'cos')
+
+
 def polynomial(node):
     if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
-        if node.func.id not in ('exp','sqrt','floor','cast') or len(node.args)!=1 or node.keywords:
+        if node.func.id not in ATOMS or len(node.args)!=1 or node.keywords:
             raise ValueError
         # Identical applications may cancel. No analytic identity is assumed.
         return {(ast.dump(node),): Fraction(1)}
@@ -45,8 +48,11 @@ def polynomial(node):
         return add(a, multiply({(): -1}, b))
     if isinstance(node.op, ast.Mult):
         return multiply(a, b)
-    if isinstance(node.op, ast.Div) and set(b) == {()}:
-        return multiply(a, {(): Fraction(1) / b[()]})
+    if isinstance(node.op, ast.Div):
+        if set(b) == {()}:
+            return multiply(a, {(): Fraction(1) / b[()]})
+        # The whole quotient is an atom. Never clear a symbolic denominator.
+        return {(ast.dump(node),): Fraction(1)}
     if isinstance(node.op, ast.Pow) and isinstance(node.right, ast.Constant) and 0 <= node.right.value <= 16:
         result = {(): Fraction(1)}
         for _ in range(node.right.value):
@@ -60,7 +66,7 @@ def cancels(terms):
     for term in terms:
         text = term['text'].replace('×', '*').replace('−', '-').replace('^', '**')
         # Encode each complete Lean identifier injectively before Python parsing.
-        text = re.sub(r"[^\W\d]\w*", lambda m: m[0] if m[0] in ("exp","sqrt","floor","cast") else "v" + m[0].encode().hex(), text)
+        text = re.sub(r"[^\W\d]\w*", lambda m: m[0] if m[0] in ATOMS else "v" + m[0].encode().hex(), text)
         try:
             total = add(total, polynomial(ast.parse(text, mode='eval').body))
         except (ValueError, SyntaxError):
@@ -76,6 +82,10 @@ assert not cancels([{'text': 'ε₁'}, {'text': '−(ε1)'}])
 assert cancels([{'text': 'exp(x) − exp(x)'}])
 assert not cancels([{'text': 'sqrt(x) ^ 2 − x'}])
 assert not cancels([{'text': 'floor(x) − floor(y)'}])
+assert cancels([{'text': 'a / b − a / b'}])
+assert not cancels([{'text': 'x / x − 1'}])
+assert not cancels([{'text': 'sin(x) − cos(x)'}])
+assert cancels([{"text": "sin(x) − sin(x)"}])
 rows = json.load(sys.stdin)
 assert len(rows) == 24
 for r in rows:
