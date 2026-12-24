@@ -372,7 +372,7 @@ def lean(c, x, passage=False):
         foot = rf"{name} · {esc(d['module'].split('.')[-1])}.lean, line {d['line']}"
         if url: foot = rf"\href{{{url.replace('%', chr(92) + '%')}}}{{{foot}}}"
         whole = "".join(used + [sig]).count("\n") < 28      # a result stays on one page unless it is very long
-        out.append((r"\begin{onepiece}" if whole else "") + rf"\leanhead{{{count}}}{{{prose(d['title'])}}}\leansays{{{prose(d['scope'])}}}" + "".join(code(v, around, file, label="context" if n == 0 else r"\relax", space=space, types=known) for n, v in enumerate(used)) + code(sig, around, file, True, space=space, types=known) + rf"\leanfoot{{{foot}}}" + (r"\end{onepiece}" if whole else r"\vspace{4.2mm}"))
+        out.append((r"\begin{onepiece}" if whole else "") + rf"\leanhead{{{count}}}{{{prose(d['title'])}}}{{{f'mark{count}' if n != (0, 0) else '' if passage else f'claim{c}'}}}\leansays{{{prose(d['scope'])}}}" + "".join(code(v, around, file, label="context" if n == 0 else r"\relax", space=space, types=known) for n, v in enumerate(used)) + code(sig, around, file, True, space=space, types=known) + rf"\leanfoot{{{foot}}}" + (r"\end{onepiece}" if whole else r"\vspace{4.2mm}"))
     if repeat: out.append(r"\leanrepeat{" + r"\quad ".join(repeat) + "}")
     if brief:
         items = []
@@ -428,7 +428,15 @@ for i, l in enumerate(lines[:end], 1):
 at = {}
 for c, x in enumerate(claims): at.setdefault(snap.get(x["line"], x["line"]), []).append(c)
 heads = [snap.get(i + 1, i + 1) for i, l in enumerate(lines[:end]) if re.match(r"\\(section|bibliographystyle|begin\{thebibliography)", l) and i > begin]
-cuts = sorted(set(at) | set(heads))
+cuts = set(at) | set(heads)
+# what follows a statement and its proof is another piece of the article: it starts a row of its own, so it waits until the statement's Lean results have ended
+for x in claims:
+    last = x["end"]
+    for pa, pb in x.get("proofs") or []:
+        if last < pa <= last + 3: last = pb
+    nxt = min((u for u in cuts if u > x["line"]), default=end + 1)
+    if last + 1 < nxt and last + 1 not in snap and any(l.strip() for l in lines[last:nxt - 1]): cuts.add(last + 1)
+cuts = sorted(cuts)
 rows = [(None, begin + 2, cuts[0] - 1)] + [(at.get(a), a, b - 1) for a, b in zip(cuts, cuts[1:] + [end + 1])]
 body = []
 for cs, a, b in rows:
@@ -440,12 +448,16 @@ for cs, a, b in rows:
         L += r"\concept{The ideas, in order}{" + r"\par ".join(rf"\hangindent=4mm {i}.\enspace {prose(t)}" for i, (_, t, _) in enumerate(tale["groups"], 1)) + "}"
         R = r"\howto"
     body.append((c, a, b, L, R, cs or []))
+marked = set()
 def spans(ns):
     out = []
     for n in sorted(ns):
         if out and n == out[-1][1] + 1: out[-1][1] = n
         else: out.append([n, n])
-    return "".join(rf"\leanmark{{{a}}}{{{a if a == b else f'{a}–{b}'}}}" for a, b in out)
+    def targets(a, b):      # the first mark of a result is where its number on the right leads back to
+        new = [n for n in range(a, b + 1) if n not in marked]; marked.update(new)
+        return "".join(rf"\marktarget{{{n}}}" for n in new)
+    return "".join(targets(a, b) + rf"\leanmark{{{a}}}{{{a if a == b else f'{a}–{b}'}}}" for a, b in out)
 def outside(path):
     """A file the article takes from beside itself. The edition does not carry it."""
     if not o.folder: raise ValueError(f"{bk['file']} uses {path}. Give the folder the article is in with --folder.")
@@ -475,7 +487,7 @@ for k, (c, a, b, L, R, cs) in enumerate(body):
         if three: doc.append(r"\end{paracol}"); three = False
         doc += [r"\begin{multicols}{2}", centre(a, b), r"\end{multicols}"]; continue
     if not three: doc.append(r"\begin{paracol}{3}"); three = True
-    else: doc.append(r"\rowspace\switchcolumn[0]*" + (r"[\rowrule]" if c is not None and not (body[k - 1][3] == "" and body[k - 1][2] - body[k - 1][1] < 8) else ""))
+    else: doc.append((r"\rowspace" if cs or lines[a - 1].startswith(r"\section") else "") + r"\switchcolumn[0]*" + (r"[\rowrule]" if c is not None and not (body[k - 1][3] == "" and body[k - 1][2] - body[k - 1][1] < 8) else ""))
     doc += ["".join(rf"\hypertarget{{claim{j}}}{{}}" for j in cs), r"\begin{leftcol}", L, r"\end{leftcol}", r"\switchcolumn", centre(a, b), r"\switchcolumn", r"\begin{rightcol}", R, r"\end{rightcol}"]
 if three: doc.append(r"\end{paracol}")
 defs, ndefs = definitions()

@@ -52,11 +52,14 @@ class ReviewCopy(unittest.TestCase):
     def test_article_and_columns(self):
         source, counts = review_pdf.latex(self.data)
         article = (self.data / "temperature.tex").read_text()
-        marked = re.sub(r"\\leanmark\{\d+\}\{[^}]*\}", "", source)
+        marked = re.sub(r"(\\marktarget\{\d+\})*\\leanmark\{\d+\}\{[^}]*\}", "", source)
         for line in filter(None, article.split("\n")):
             self.assertIn(line, marked)
         self.assertEqual((counts["statements"], counts["results"]), (2, 1))
         self.assertIn(r"\hypertarget{claim1}{}", source)
+        # the mark in the article and the number beside the Lean result lead to each other
+        self.assertIn(r"\marktarget{1}\leanmark{1}{1}", source)
+        self.assertIn(r"{mark1}\leansays", source)
 
     def test_lean_layout_and_links(self):
         self.lean()
