@@ -37,12 +37,27 @@ function strategyAudit(z,argument,c,used,squares){
   }
   if(part.kind==='Opposite bound')opposite.push(t.number-1)
   else{
-   other.push({text:part.contribution})
+   other.push({text:part.contribution,reason:part.reason,sign:t.sign})
    if(part.square)weighted.push({index:t.number-1,weight:part.square.weight,base:part.square.base})
    if(part.bases.length||part.facts.length)supported++
   }
  }
  assert.equal(plan.independent,binderUses(z,plan.contrary).total===0)
+ function checkSign(p){
+  if(!p)return
+  if(p.children)return p.children.forEach(checkSign)
+  follow(z,p.route)
+  if(p.rule!=='Hypothesis')return
+  assert.ok(p.route.startsWith('value')&&plan.contrary.startsWith(p.route+'/body/'))
+  const d=applicationSpine(z,p.route+'/domain')
+  assert.ok(['LT.lt','GT.gt','LE.le','GE.ge'].includes(d.name))
+  const sides=d.args.slice(2).map(path=>formula(z,path))
+  if(d.name.startsWith('G'))sides.reverse()
+  assert.deepEqual(sides,[p.lower,p.upper])
+  assert.equal(p.strict,['LT.lt','GT.gt'].includes(d.name))
+ }
+ other.forEach(t=>checkSign(t.reason))
+ checkSign(plan.factor?.witness)
  if(plan.factor){
   assert.deepEqual(plan.factor.weights.map(w=>w.number-1),opposite)
   for(const w of plan.factor.weights){

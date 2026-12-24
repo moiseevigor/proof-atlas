@@ -304,15 +304,43 @@ export function proofFlow(host,z,inputs,visit){
   const strict=s.parts.filter(p=>p.term.sign==='<').map(p=>p.term.number)
   if(!s.independent)add(panel,'p',opposite.length===1?'The opposite bound enters term '+opposite[0].term.number+'.':opposite.length?'The opposite bound enters terms '+opposite.map(p=>p.term.number).join(', ')+'.':'No direct use of the opposite bound was traced.')
   const support=s.parts.filter(p=>p.kind!=='Opposite bound')
+  const eligible=support.filter(p=>p.term.sign!=='=')
+  const explained=eligible.filter(p=>p.reason)
+  if(explained.length){
+   const list=add(panel,'details','')
+   add(list,'summary','Why the contributions are nonnegative · '+explained.length+' of '+eligible.length)
+   add(list,'p','Each product uses squares, numerals or bounds from the hypotheses. Select a product for its original sign proof.')
+   for(const p of explained){
+    link(list,'Term '+p.term.number,p.reason.text+(p.reason.strict?' > 0':' ≥ 0'),p.term.proof)
+    const evidence=new Set()
+    function sources(q){
+     if(q.children)q.children.forEach(sources)
+     else if(q.rule==='Hypothesis'&&!evidence.has(q.route)){
+      evidence.add(q.route)
+      link(list,'Hypothesis',q.lower+(q.strict?' < ':' ≤ ')+q.upper,q.route)
+     }
+    }
+    sources(p.reason)
+   }
+  }
   if(s.factor){
    const {weights,expression}=s.factor
    const fold=add(panel,'details','')
    fold.className='factor'
    fold.open=true
-   add(fold,'summary','One difference in '+weights.length+' terms')
+   add(fold,'summary',s.factor.witness?'Why the multiplier is positive':'One difference in '+weights.length+' terms')
    add(fold,'p',expression+' = R')
    const positive=support.filter(p=>p.term.sign!=='=').length
-   add(fold,'p','R adds '+positive+' nonnegative contributions. '+(support.length>positive?'The remaining identities contribute zero. ':'')+'Keep the multiplier intact. Its sign has not been established separately.')
+   add(fold,'p','R adds '+positive+' nonnegative contributions. '+(support.length>positive?'The remaining identities contribute zero. ':'')+(s.factor.witness?'':'Keep the multiplier intact. Its sign has not been established separately.'))
+   if(s.factor.witness){
+    const showSign=p=>{
+     if(p.children){p.children.forEach(showSign);return}
+     if(p.rule==='Numeral')return
+     link(fold,p.rule,p.rule==='Hypothesis'?p.lower+(p.strict?' < ':' ≤ ')+p.upper:p.text+' ≥ 0',p.route)
+    }
+    showSign(s.factor.witness)
+    add(fold,'p','The multiplier '+s.factor.witness.text+' is positive. Divide by it to get '+s.factor.base+' ≥ 0.')
+   }
    for(const w of weights)link(fold,'Shared factor in '+w.number+' · weight',w.text,w.path)
   }
   const explicit=support.filter(p=>p.square)
@@ -872,18 +900,89 @@ function weightedSquare(z,term,bases){
  }
 }
 
+// Compare arithmetic across binder depths by binder route, never by name.
+function signReader(z,inputs){
+ let budget=12000
+ const key=path=>{
+  if(--budget<0)return
+  const {node,scope}=follow(z,path)
+  if(z.kind[node]===0)return scope[z.payloads[node].index]?.path
+  const {name,args}=spine(z,node)
+  if(name==='OfNat.ofNat'&&args.length===3&&z.kind[args[1]]===9)return String(z.payloads[args[1]].value)
+  if(operators.has(name)&&args.length===6){
+   const a=key(path+'/fn/arg'),b=key(path+'/arg')
+   if(a&&b)return '('+a+operators.get(name)+b+')'
+  }
+ }
+ const facts=[]
+ for(const route of inputs){
+  const domain=applicationSpine(z,route+'/domain')
+  if(domain.args.length!==4||!['LT.lt','GT.gt','LE.le','GE.ge'].includes(domain.name))continue
+  if(spine(z,follow(z,domain.args[0]).node).name!=='Real')continue
+  const [lo,hi]=domain.name.startsWith('G')?domain.args.slice(2).reverse():domain.args.slice(2)
+  const l=key(lo),h=key(hi)
+  if(l&&h)facts.push({route,lo,hi,l,h,strict:domain.name.includes('T.')})
+ }
+ function sign(path,reverse=false){
+  if(--budget<0)return
+  const k=key(path)
+  if(!k)return
+  const text=formula(z,path)
+  const a=path+'/fn/arg',b=path+'/arg'
+  const {name}=spine(z,follow(z,path).node)
+  const l=name==='HSub.hSub'?key(reverse?b:a):k
+  const r=name==='HSub.hSub'?key(reverse?a:b):'0'
+  if(reverse&&name!=='HSub.hSub')return
+  const term=reverse?'−('+text+')':text
+  const fact=facts.find(f=>f.h===l&&f.l===r)
+  if(fact)return {rule:'Hypothesis',text:term,route:fact.route,strict:fact.strict,
+   lower:formula(z,fact.lo),upper:formula(z,fact.hi)}
+  if(reverse)return
+  if(/^\d+$/.test(k))return {rule:'Numeral',text,route:path,strict:k!=='0'}
+  if((name==='HPow.hPow'&&key(b)==='2')||(name==='HMul.hMul'&&key(a)===key(b)&&budget>0))
+   return {rule:'Square',route:path,text,strict:false,base:formula(z,a)}
+  if(name==='HAdd.hAdd'||name==='HMul.hMul'){
+   const x=sign(a),y=sign(b)
+   if(x&&y)return combine(name==='HAdd.hAdd'?'Sum':'Product',[x,y])
+  }
+ }
+ function combine(rule,children){
+  const sum=rule==='Sum'
+  return {rule,children,text:'('+children.map(c=>c.text).join(sum?' + ':' × ')+')',
+   strict:sum?children.some(c=>c.strict):children.every(c=>c.strict)}
+ }
+ function weight(atoms,negative){
+  if(!atoms.length)return
+  const signs=[]
+  for(let i=0;i<atoms.length;i++){
+   const a=atoms[i],b=atoms[i+1]
+   if(b&&a.text===b.text&&sameArithmetic(z,a.node,b.node)){
+    signs.push({rule:'Square',route:a.path,text:'('+a.text+') ^ 2',base:a.text,strict:false})
+    i++
+    continue
+   }
+   let proof=sign(a.path)
+   if(!proof){
+    proof=sign(a.path,true)
+    if(!proof)return
+    negative=!negative
+   }
+   signs.push(proof)
+  }
+  if(!negative)return signs.length===1?signs[0]:combine('Product',signs)
+ }
+ return {weight,combine,key}
+}
+
 // Distribute signs only through real products and subtraction from zero.
 // Keep each occurrence, including a second copy of the same factor.
-function factorOpposite(z,parts){
- const terms=parts.filter(p=>p.kind==='Opposite bound').map(p=>p.term)
- if(terms.length<2||terms.length===parts.length||parts.some(p=>p.contribution.includes('…')))return
+function signedProduct(z,t){
  const real=i=>spine(z,i).name==='Real'
  const zero=i=>{
   const {name,args}=spine(z,i)
   return name==='OfNat.ofNat'&&args.length===3&&z.kind[args[1]]===9&&String(z.payloads[args[1]].value)==='0'
  }
- const products=[]
- for(const t of terms){
+
   const atoms=[],pending=[t.expr]
   let negative=false
   while(pending.length){
@@ -910,20 +1009,37 @@ function factorOpposite(z,parts){
    }
    atoms.push({node,path,text:formula(z,path)})
   }
-  products.push({atoms,negative,number:t.number})
- }
+  return {atoms,negative,number:t.number}
+}
+
+function factorOpposite(z,parts,inputs,call){
+ const terms=parts.filter(p=>p.kind==='Opposite bound').map(p=>p.term)
+ if(!terms.length||terms.length===parts.length||parts.some(p=>p.contribution.includes('…')))return
+ const products=terms.map(t=>signedProduct(z,t))
+ if(products.some(p=>!p))return
+ const signs=signReader(z,inputs)
  const candidates=products[0].atoms.filter(a=>spine(z,a.node).name==='HSub.hSub')
  for(const base of candidates){
-  const weights=[]
+  const weights=[],proofs=[]
   for(const {atoms,negative,number} of products){
    const match=atoms.find(a=>sameArithmetic(z,a.node,base.node))
    if(!match)break
+   const rest=atoms.filter(a=>a!==match)
+   const proof=!rest.length&&!negative?{rule:'Numeral',text:'1',strict:true,route:match.path}:signs.weight(rest,negative)
+   if(proof)proofs.push(proof)
    const product=atoms.filter(a=>a!==match&&a.text!=='1').map(a=>a.text).join(' × ')||'1'
    weights.push({number,path:match.path,text:negative?'−('+product+')':product})
   }
   if(weights.length!==terms.length)continue
   const expression=base.text+' × ('+weights.map(w=>w.text).join(' + ')+')'
-  if(expression.length<terms.map(t=>formula(z,t.expr)).join(' + ').length)
+  if(proofs.length===terms.length){
+   const witness=signs.combine('Sum',proofs)
+   const upper=signs.key(call.args[3]),lower=signs.key(call.args[2])
+   if((terms.length===1||expression.length<terms.map(t=>formula(z,t.expr)).join(' + ').length)&&witness.strict&&upper&&lower&&signs.key(base.path)==='('+upper+'−'+lower+')'&&
+      (terms.length>1||proofs.some(p=>(p.children||[p]).some(c=>c.rule!=='Numeral'))))
+    return {base:base.text,weights,expression,witness}
+  }
+  if(terms.length>1&&expression.length<terms.map(t=>formula(z,t.expr)).join(' + ').length)
    return {base:base.text,weights,expression}
  }
 }
@@ -947,6 +1063,7 @@ export function strategy(z,argument,c){
  const hits=binderUses(z,contrary)
  if(hits.total>4096)return
  const uses=Array.from({length:hits.total},(_,i)=>hits.at(i+1))
+ const auxiliary=signReader(z,inputs)
  const parts=c.terms.map(t=>{
   const facts=[],bases=[]
   for(const row of argument.rows){
@@ -965,8 +1082,10 @@ export function strategy(z,argument,c){
   const kind=usesGoal?'Opposite bound':t.sign==='='?'Identities':bases.length?'Square bounds':facts.length?'Hypothesis bounds':'Other bounds'
   const expr=formula(z,t.expr)
   const contribution=expr.startsWith('(0 − ')&&expr.endsWith(')')?expr.slice(5,-1):'−('+expr+')'
-  return {kind,facts,bases,term:t,contribution,square:weightedSquare(z,t,bases)}
+  const product=!usesGoal&&t.sign!=='='&&!expr.includes('…')?signedProduct(z,t):null
+  const reason=product?auxiliary.weight(product.atoms,!product.negative):undefined
+  return {kind,facts,bases,term:t,contribution,reason,square:weightedSquare(z,t,bases)}
  })
- return {parts,factor:factorOpposite(z,parts),contrary,root,independent:hits.total===0,strict:call.name==='lt_of_not_ge',
+ return {parts,factor:factorOpposite(z,parts,inputs,call),contrary,root,independent:hits.total===0,strict:call.name==='lt_of_not_ge',
   lower:formula(z,call.args[2]),upper:formula(z,call.args[3])}
 }

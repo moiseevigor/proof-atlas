@@ -69,10 +69,34 @@ def grouped_check(block):
     return cancels(terms + [{'text':'−('+x['text']+')'} for x in plan['other']])
 
 
+def check_sign(p):
+    rule, value = p['rule'], parse(p['text'])
+    assert value is not None
+    if rule == 'Hypothesis':
+        assert value == parse('('+p['upper']+') − ('+p['lower']+')')
+        return p['strict']
+    if rule == 'Square':
+        assert value == multiply(parse(p['base']), parse(p['base']))
+        strict = False
+    elif rule == 'Numeral':
+        assert p['text'].isdecimal()
+        strict = int(p['text']) > 0
+    else:
+        assert rule in ('Sum','Product') and p['children']
+        signs = [check_sign(c) for c in p['children']]
+        strict = any(signs) if rule=='Sum' else all(signs)
+        total = {} if rule=='Sum' else {(): Fraction(1)}
+        for c in p['children']:
+            total = (add if rule=='Sum' else multiply)(total,parse(c['text']))
+        assert total == value
+    assert strict == p['strict']
+    return strict
+
+
 def factor_check(block):
     plan = block['plan']
     factor = plan.get('factor')
-    if not factor:
+    if not factor or len(plan['opposite'])<2:
         return False
     terms = [block['terms'][i]['text'] for i in plan['opposite']]
     base = parse(factor['base'])
@@ -166,10 +190,27 @@ for r in rows:
     r['exact'] = scale == 1
     r['factored'] = bool(scale)
     r['combined'] = r['strategy'] or r['factored']
+    r['positive'] = r['explained'] = r['eligible'] = 0
+    for p in plans:
+        for t in p['other']:
+            r['eligible'] += t['sign'] != '='
+            if t.get('reason'):
+                check_sign(t['reason'])
+                assert parse(t['reason']['text']) == parse(t['text'])
+                r['explained'] += 1
+        f = p.get('factor', {})
+        if f.get('witness'):
+            assert check_sign(f['witness'])
+            assert parse(f['base']) == parse('('+p['upper']+') − ('+p['lower']+')')
+            assert multiply(parse(f['base']),parse(f['witness']['text'])) == parse(f['expression'])
+            assert cancels(p['other'] + [{'text':'−('+f['expression']+')'}])
+            r['positive'] += 1
+    r['extended'] = r['combined'] or (r['grouped'] and r['positive']==1)
+    r['completeSigns'] = r['extended'] and r['eligible']==r['explained']
     r['sos'] = r['strategy'] and len(plans[0]['weighted'])==len(plans[0]['other'])
-    print(r['name'], r['body'], r['verified'], r['contradictions'], r['terms'], r['covered'], r['strategy'], r['factored'])
+    print(r['name'], r['body'], r['verified'], r['contradictions'], r['terms'], r['covered'], r['combined'], r['positive'], r['explained'], r['eligible'])
 for label in ['linarith', 'nlinarith', 'all']:
     group = [r for r in rows if not r.get('failed') and label in (r['tactic'], 'all')]
     print(label, len(group), {k: sum(r[k] for r in group) for k in (
         'body', 'stored', 'contradictions', 'blocks', 'terms', 'verified', 'used',
-        'visible', 'squares', 'linked', 'covered', 'truncated', 'plans', 'gap', 'facts', 'bases', 'supports', 'traced', 'strategy', 'grouped', 'reused', 'weighted', 'sos', 'exact', 'factored', 'combined')})
+        'visible', 'squares', 'linked', 'covered', 'truncated', 'plans', 'gap', 'facts', 'bases', 'supports', 'traced', 'strategy', 'grouped', 'reused', 'weighted', 'sos', 'exact', 'factored', 'combined', 'positive', 'extended', 'explained', 'eligible', 'completeSigns')})
