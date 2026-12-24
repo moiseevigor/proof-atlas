@@ -1,8 +1,9 @@
-"""Generate the public site and both bundled reader examples."""
+"""Generate the public site and public reader editions."""
 from pathlib import Path
 from string import Template
 from tempfile import TemporaryDirectory
 import shutil
+from gallery import gallery
 import proof_atlas
 from proof_atlas import project, starter
 
@@ -16,6 +17,7 @@ template = Template((editor / "index.html").read_text())
     data="ATLAS_PAYLOAD", css=(editor / "editor.css").read_text(), js=(editor / "editor.js").read_text()
 ))
 with TemporaryDirectory() as work:
+    gallery(site, Path(work))
     paper = Path(work) / "paper"
     starter.init(paper)
     project.build(paper, site / "example")
