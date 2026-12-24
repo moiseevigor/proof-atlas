@@ -9,7 +9,9 @@ import pyarrow.parquet as pq
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
-source, prior, destination = map(Path, sys.argv[1:])
+source, prior, destination = map(Path, sys.argv[1:4])
+batch = int(sys.argv[4]) if len(sys.argv)>4 else 0
+assert batch in (0, 1)
 assert digest(source.read_bytes()) == '24fcb50eecc2ccbcc52a58c6412c6d10edbeaa9483a97d30e207fb20ef6e2677'
 old = json.loads(prior.read_text())
 assert len(old) == 24
@@ -32,8 +34,8 @@ for row in pq.read_table(source, columns=['problem_id', 'full_proof']).to_pylist
 destination.mkdir()
 selected = []
 for tactic, candidates in strata.items():
-    assert len(candidates)>=12
-    for _, name, code, sha in sorted(candidates)[:12]:
+    assert len(candidates)>=12*(batch+1)
+    for _, name, code, sha in sorted(candidates)[12*batch:12*(batch+1)]:
         selected.append(dict(name=name, tactic=tactic, sha=sha, code=code))
 (destination/'selection.json').write_text(json.dumps(selected, ensure_ascii=False))
 (destination/'Held.lean').write_text('import Mathlib\nopen Real\nset_option maxHeartbeats 3200000\n'+

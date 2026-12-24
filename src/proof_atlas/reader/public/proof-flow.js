@@ -282,7 +282,7 @@ export function proofFlow(host,z,inputs,visit){
   add(panel,'b','Arithmetic contradiction · '+(pos+1)+' / '+certificates.length)
   if(pos)link(panel,'Previous certificate','← '+pos,certificates[pos-1].route)
   if(pos+1<certificates.length)link(panel,'Next certificate',(pos+2)+' →',certificates[pos+1].route)
-  add(panel,'p','Each row is nonpositive. At least one is strictly negative. Select a row for its proof.')
+  add(panel,'p',selected.terms.length===1?'The expression is strictly negative, yet simplifies to zero.':'Each row is nonpositive. At least one is strictly negative. Select a row for its proof.')
   const list=add(panel,'div','')
   for(const [i,t] of selected.terms.entries()){
    const row=link(list,'Term '+(i+1),formula(z,t.expr)+' '+t.sign+' 0',t.proof)
@@ -485,6 +485,9 @@ register('mul_pos',8,'Positive product','Left factor positive','Right factor pos
 function arithmetic(name,n,title,...roles){
  register('Mathlib.Tactic.Linarith.'+name,n,title,...roles)
 }
+arithmetic('eq_of_eq_of_eq',6,'Add equalities','First equality','Second equality')
+register('mul_nonneg',8,'Product of nonnegative factors','First bound','Second bound')
+register('LT.lt.le',5,'Weaken a strict inequality','Strict bound')
 arithmetic('eq_of_not_lt_of_not_gt',6,'Exclude both strict inequalities','Exclude <','Exclude >')
 arithmetic('lt_irrefl',4,'Contradiction by irreflexivity','Strict self-inequality')
 for(const [name,n] of [['add_lt_of_neg_of_le',9],['add_lt_of_le_of_neg',9],['add_nonpos',8],['add_neg',8]]){
@@ -681,6 +684,6 @@ export function certificate(z,route){
   if(term.other&&(!other||!sameArithmetic(z,at(other[4]),at(args[a]))||!sameArithmetic(z,at(other[5]),at(args[b]))))return
   pending.push({expr:sum[5],other:args[b],proof:args.at(-1),sign:right},{expr:sum[4],other:args[a],proof:args.at(-2),sign:left})
  }
- if(terms.length<2||!terms.some(t=>t.sign==='<'))return
+ if(!terms.some(t=>t.sign==='<'))return
  return {route,terms,identity:rewrite[2],sum:bound[2]}
 }
