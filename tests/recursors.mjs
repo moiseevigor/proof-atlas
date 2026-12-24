@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import {createHash} from 'node:crypto'
-import {composition,stepIndex} from '../src/proof_atlas/reader/public/proof-flow.js'
+import {certificate,composition,stepIndex} from '../src/proof_atlas/reader/public/proof-flow.js'
 import {catalogue} from '../src/proof_atlas/reader/public/recursors.js'
 import {follow} from '../src/proof_atlas/reader/public/term.js'
 
@@ -51,6 +51,35 @@ assert.equal(tree.rows[0].edges[0].path,'value/fn/fn/fn/arg')
 assert.equal(composition(chain,1).truncated,true)
 for(const n of [5,7])assert.equal(composition(call('Eq.trans',n)).rows[0].title,undefined)
 assert.equal(composition(call('Unknown.intro',4)).rows[0].title,undefined)
+// Structural fixture, independent of the private Lean packets.
+function sumFixture(reverse=false){
+ const z={kind:[],children:[],payloads:[]}
+ function put(kind,payload,children=[]){
+  z.kind.push(kind)
+  z.children.push(children)
+  return z.payloads.push(payload)-1
+ }
+ function app(name,...args){
+  let i=put(4,{name})
+  for(const a of args)i=put(5,{},[i,a])
+  return i
+ }
+ const x=app('x'),y=app('y'),t=app('Real'),inst=app('inst')
+ const zero=app('OfNat.ofNat',t,put(9,{value:'0',literalKind:'natVal'}),inst)
+ const sum=app('HAdd.hAdd',t,t,t,inst,x,y)
+ const lt=app('LT.lt',t,inst,sum,zero)
+ const add=app('Mathlib.Tactic.Linarith.add_lt_of_le_of_neg',t,inst,inst,inst,
+  reverse?x:y,reverse?y:x,zero,app('hx'),app('hy'))
+ const rewrite=app('Eq.mp',lt,app('Goal'),app('Identity'),add)
+ z.value=app('Mathlib.Tactic.Linarith.lt_irrefl',t,inst,zero,rewrite)
+ return z
+}
+const example=sumFixture()
+const balance=certificate(example,'value')
+assert.deepEqual(balance.terms.map(t=>t.sign),['≤','<'])
+assert.deepEqual(balance.terms.map(t=>example.payloads[follow(example,t.proof).node].name),['hx','hy'])
+assert.equal(certificate(sumFixture(true),'value'),undefined)
+
 const shared=call('Or.casesOn',6)
 for(let i=0;i<64;i++){
  shared.children.push([shared.value,shared.value])

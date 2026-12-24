@@ -66,3 +66,5 @@ Use proof-atlas citations --help to inspect the available scan and export modes.
 ## Compare a printed claim with a recovered call
 
 Use pack --path-guide with a portable joint scan. The comparison records an editorial interpretation of a specific excerpt and a formal premise. Readers still need to decide whether they agree.
+
+In a recognized arithmetic contradiction the reader groups signed terms above a cancellation link. Select a term to inspect its proof, or select the equality to see the rewrite that closes the argument. See the [arithmetic evaluation](arithmetic.md) for the scope of these labels.

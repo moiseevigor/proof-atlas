@@ -39,8 +39,11 @@ for(const {name,tactic} of chosen){
  const used=[],reached=new Set()
  let path='value',node=z.value
  while(z.kind[node]===6){
-  const domain=z.children[node][0]
-  if(z.kind[domain]!==4||z.payloads[domain].name!=='Real'){
+  let domain=z.children[node][0]
+  while(z.kind[domain]===5)domain=z.children[domain][0]
+  const head=z.payloads[domain].name
+  assert.ok(['Real','Nat','Eq','LT.lt','LE.le','GT.gt','GE.ge'].includes(head))
+  if(head!=='Real'&&head!=='Nat'){
    if(binderUses(z,path).total)used.push(path)
   }
   path+='/body';node=z.children[node][1]

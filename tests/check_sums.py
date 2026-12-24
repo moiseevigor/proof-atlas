@@ -3,6 +3,7 @@ import ast
 from fractions import Fraction
 import json
 import sys
+import re
 
 
 def add(a, b):
@@ -53,6 +54,8 @@ def cancels(terms):
     total = {}
     for term in terms:
         text = term['text'].replace('×', '*').replace('−', '-').replace('^', '**')
+        # Encode each complete Lean identifier injectively before Python parsing.
+        text = re.sub(r"[^\W\d]\w*", lambda m: "v" + m[0].encode().hex(), text)
         try:
             total = add(total, polynomial(ast.parse(text, mode='eval').body))
         except (ValueError, SyntaxError):
@@ -63,6 +66,8 @@ def cancels(terms):
 assert cancels([{'text': '(a − b) ^ 2'}, {'text': '−(a*a − 2*a*b + b*b)'}])
 assert not cancels([{'text': '1/3'}, {'text': '−(1/4)'}])
 assert not cancels([{'text': '…'}])
+assert cancels([{'text': 'ε₁'}, {'text': '−(ε₁)'}])
+assert not cancels([{'text': 'ε₁'}, {'text': '−(ε1)'}])
 rows = json.load(sys.stdin)
 assert len(rows) == 24
 for r in rows:
