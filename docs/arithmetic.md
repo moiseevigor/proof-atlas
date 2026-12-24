@@ -1,0 +1,5 @@
+# Arithmetic holdout protocol
+
+Freeze the reader and selector before inspecting the holdout. Exclude all 24 original IDs. Select the first 12 per tactic by salted SHA-256 from short single-tactic real arithmetic scripts, with no replacement for failures. The selector retains theorem text after comment removal, supplies a common import and namespace, and changes the heartbeat limit. Count successful compilations separately.
+
+Compare against all saturated Mathlib.Tactic.Linarith.lt_irrefl occurrences in each compiled body. Require every contradiction to have a signed sum, a strict summand and a linked rewrite. Independently expand the displayed arithmetic with exact rational polynomial coefficients. Count a proof as covered only if every contradiction passes, every referenced outer hypothesis is reached in the composition traversal and every compiled sq_nonneg occurrence is reached. Report these measures separately. A sign link relies on the Lean proof. This does not measure comprehension or identify a unique human strategy.

@@ -159,6 +159,7 @@ function preview(z,path){
 export function proofFlow(host,z,inputs,visit){
  const index=stepIndex(z)
  const argument=composition(z)
+ const certificates=argument.rows.filter(r=>r.name===linear+'lt_irrefl').map(r=>certificate(z,r.route)).filter(Boolean)
  const byRoute=new Map(argument.rows.map(row=>[row.route,row]))
  const squares=argument.rows.filter(row=>row.name==='sq_nonneg')
  const sources=new Map()
@@ -272,6 +273,25 @@ export function proofFlow(host,z,inputs,visit){
    if(args.open&&!offset)page()
   }
  }
+ function showCertificate(group,step){
+  if(!certificates.length)return
+  const panel=add(group,'div','')
+  panel.className='balance'
+  const selected=certificates.filter(c=>step.route===c.route||step.route.startsWith(c.route+'/')).at(-1)||certificates[0]
+  const pos=certificates.indexOf(selected)
+  add(panel,'b','Arithmetic contradiction · '+(pos+1)+' / '+certificates.length)
+  if(pos)link(panel,'Previous certificate','← '+pos,certificates[pos-1].route)
+  if(pos+1<certificates.length)link(panel,'Next certificate',(pos+2)+' →',certificates[pos+1].route)
+  add(panel,'p','Each row is nonpositive. At least one is strictly negative. Select a row for its proof.')
+  const list=add(panel,'div','')
+  for(const [i,t] of selected.terms.entries()){
+   const row=link(list,'Term '+(i+1),formula(z,t.expr)+' '+t.sign+' 0',t.proof)
+   if(t.sign==='<')row.className='strict'
+  }
+  link(panel,'Cancellation','Sum = 0',selected.identity)
+  link(panel,'Contradiction','0 < 0',selected.route)
+  add(panel,'p','The equality link opens the rewrite. Ellipses mark omitted expressions.')
+ }
  function showComposition(){
   const {rows,truncated}=argument
   if(!rows[0].title)return
@@ -306,6 +326,7 @@ export function proofFlow(host,z,inputs,visit){
    }
   }
   if(step.opaque)add(group,'p','The rule for this term is unknown. Inspect the application below.')
+  showCertificate(group,step)
   if(sources.size){
    const list=add(group,'details','')
    add(list,'summary','Inputs reached · '+sources.size)
@@ -573,4 +594,93 @@ export function composition(z,limit=1536){
   if(!row.title)row.opaque=call?.name||preview(z,route)
  }
  return {rows,truncated}
+}
+
+// Compare arithmetic syntax while ignoring instance dictionaries. Keep the
+// syntactic operands and type parameters. Unknown heads require node identity.
+const operators=new Map([['HAdd.hAdd','+'],['HSub.hSub','−'],['HMul.hMul','×'],['HDiv.hDiv','/'],['HPow.hPow','^']])
+function sameArithmetic(z,a,b){
+ const stack=[[a,b]]
+ for(let budget=512;stack.length&&budget>0;budget--){
+  const [i,j]=stack.pop()
+  if(i===j)continue
+  const x=spine(z,i),y=spine(z,j)
+  if(!x.name||x.name!==y.name||x.args.length!==y.args.length)return false
+  let slots
+  if(operators.has(x.name)&&x.args.length===6)slots=[0,1,2,4,5]
+  else if(x.name==='Neg.neg'&&x.args.length===3)slots=[0,2]
+  else if(x.name==='OfNat.ofNat'&&x.args.length===3)slots=[0,1]
+  else return false
+  for(const slot of slots)stack.push([x.args[slot],y.args[slot]])
+ }
+ return !stack.length
+}
+
+export function formula(z,path){
+ const {node,scope}=follow(z,path)
+ let budget=100
+ function show(i){
+  if(--budget<0)return '…'
+  const p=z.payloads[i]
+  if(z.kind[i]===0)return scope[p.index]?localName(z,scope[p.index].node):'…'
+  if(z.kind[i]===9&&p.literalKind==='natVal')return p.value
+  const {name,args}=spine(z,i)
+  if(name==='OfNat.ofNat'&&args.length===3)return show(args[1])
+  if(name==='Neg.neg'&&args.length===3)return '−('+show(args[2])+')'
+  if(operators.has(name)&&args.length===6)return '('+show(args[4])+' '+operators.get(name)+' '+show(args[5])+')'
+  return '…'
+ }
+ return show(node)
+}
+// Pair a linear arithmetic derivation with the actual left expression of
+// the strict bound. Split only when both sides agree on the two summands.
+const additions=new Map([
+ ['eq_of_eq_of_eq',[6,'=','=','=']],['le_of_eq_of_le',[7,'≤','=','≤']],
+ ['lt_of_eq_of_lt',[7,'<','=','<']],['le_of_le_of_eq',[7,'≤','≤','=']],
+ ['lt_of_lt_of_eq',[7,'<','<','=']],['add_nonpos',[8,'≤','≤','≤']],
+ ['add_lt_of_le_of_neg',[9,'<','≤','<']],['add_lt_of_neg_of_le',[9,'<','<','≤']],
+ ['add_neg',[8,'<','<','<']]
+])
+const linear='Mathlib.Tactic.Linarith.'
+export function certificate(z,route){
+ const at=p=>follow(z,p).node
+ function match(path,name,n){
+  const c=applicationSpine(z,path)
+  return c?.name===name&&c.args.length===n?c.args:null
+ }
+ const root=match(route,linear+'lt_irrefl',4)
+ if(!root)return
+ const zero=match(root[2],'OfNat.ofNat',3)
+ if(!zero||z.payloads[at(zero[1])].value!=='0')return
+ function sameZero(path){
+  const rhs=match(path,'OfNat.ofNat',3)
+  return rhs&&at(rhs[0])===at(zero[0])&&at(rhs[1])===at(zero[1])
+ }
+ const rewrite=match(root[3],'Eq.mp',4)
+ if(!rewrite)return
+ const bound=match(rewrite[0],'LT.lt',4)
+ if(!bound||!sameZero(bound[3]))return
+ const terms=[],pending=[{expr:bound[2],proof:rewrite[3],sign:'<'}]
+ while(pending.length){
+  if(terms.length+pending.length>128)return
+  const term=pending.pop()
+  const call=applicationSpine(z,term.proof)
+  const rule=call?.name.startsWith(linear)&&additions.get(call.name.slice(linear.length))
+  if(!rule){
+   if(term.other&&!sameArithmetic(z,at(term.expr),at(term.other)))return
+   terms.push(term)
+   continue
+  }
+  const [arity,sign,left,right]=rule
+  const args=call.args
+  const sum=match(term.expr,'HAdd.hAdd',6)
+  if(!sum||sign!==term.sign||args.length!==arity)return
+  const [a,b]=call.name===linear+'add_lt_of_le_of_neg'?[5,4]:[arity===6?2:arity===7?3:4,arity===6?3:arity===7?4:5]
+  if(arity===9&&!sameZero(args[6]))return
+  const other=term.other?match(term.other,'HAdd.hAdd',6):null
+  if(term.other&&(!other||!sameArithmetic(z,at(other[4]),at(args[a]))||!sameArithmetic(z,at(other[5]),at(args[b]))))return
+  pending.push({expr:sum[5],other:args[b],proof:args.at(-1),sign:right},{expr:sum[4],other:args[a],proof:args.at(-2),sign:left})
+ }
+ if(terms.length<2||!terms.some(t=>t.sign==='<'))return
+ return {route,terms,identity:rewrite[2],sum:bound[2]}
 }

@@ -1,0 +1,41 @@
+"""Select two deterministic strata from the pinned Goedel workbook. No execution."""
+import hashlib
+import json
+from pathlib import Path
+import re
+import sys
+import pyarrow.parquet as pq
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+source, prior, destination = map(Path, sys.argv[1:])
+assert digest(source.read_bytes()) == '24fcb50eecc2ccbcc52a58c6412c6d10edbeaa9483a97d30e207fb20ef6e2677'
+old = json.loads(prior.read_text())
+assert len(old) == 24
+exclude = {row['problem_id'] for row in old}
+strata = {'linarith': [], 'nlinarith': []}
+for row in pq.read_table(source, columns=['problem_id', 'full_proof']).to_pylist():
+    name, text = row['problem_id'], row['full_proof']
+    if name in exclude or not re.fullmatch(r'lean_workbook_(plus_)?[0-9]+', name):
+        continue
+    clean = re.sub(r'/\-.*?\-/|--[^\n]*', '', text, flags=re.S)
+    code = clean[clean.find('theorem '+name):].strip()
+    if 'ℝ' not in code or len(code)>700 or code.count('theorem')!=1:
+        continue
+    match = re.fullmatch(r'theorem [\w\s():ℝ<>=≤≥+*/^.-]+:=\s*by\s+(n?linarith)\s*(\[[\w\s,.()+*/^\-]*\])?', code)
+    if not match or re.search(r'\b(axiom|unsafe|def|instance|example|sorry|admit|run_cmd|macro|syntax|set_option|import|end|where|by\s+exact)\b',code):
+        continue
+    tactic = match[1]
+    strata[tactic].append((digest(('AtlasArithmetic1:'+name).encode()),name,code,digest(text.encode())))
+
+destination.mkdir()
+selected = []
+for tactic, candidates in strata.items():
+    assert len(candidates)>=12
+    for _, name, code, sha in sorted(candidates)[:12]:
+        selected.append(dict(name=name, tactic=tactic, sha=sha, code=code))
+(destination/'selection.json').write_text(json.dumps(selected, ensure_ascii=False))
+(destination/'Held.lean').write_text('import Mathlib\nopen Real\nset_option maxHeartbeats 3200000\n'+
+    '\n\n'.join(r['code']+'\n#print axioms '+r['name'] for r in selected)+'\n')
+print({t:len(c) for t,c in strata.items()})

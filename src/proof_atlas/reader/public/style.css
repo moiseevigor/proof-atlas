@@ -562,6 +562,20 @@
   opacity: 0.45;
   cursor: default;
 }
+.se2_atlas .proofFlow .balance {
+  margin: 14px 0;
+}
+.se2_atlas .proofFlow .balance > div {
+  padding: 0 0 6px 9px;
+  border-left: 2px solid #699892;
+  border-bottom: 2px solid #395766;
+}
+.se2_atlas .proofFlow .balance > div button.strict {
+  border-left: 4px solid #9a521a;
+}
+.se2_atlas .proofFlow .balance > div button span {
+  font-variant-numeric: tabular-nums;
+}
 .se2_atlas .proofFlow .composition .premiseList {
   border-left: 2px solid #699892;
   padding-left: 12px;
