@@ -11,7 +11,7 @@ def digest(data):
 
 source, prior, destination = map(Path, sys.argv[1:4])
 batch = int(sys.argv[4]) if len(sys.argv)>4 else 0
-assert batch in (0, 1, 2)
+assert batch in (0, 1, 2, 3)
 assert digest(source.read_bytes()) == '24fcb50eecc2ccbcc52a58c6412c6d10edbeaa9483a97d30e207fb20ef6e2677'
 old = json.loads(prior.read_text())
 assert len(old) == 24
@@ -38,7 +38,25 @@ def statement(code):
 
 
 seen = {statement(code) for candidates in strata.values() for _, _, code, _ in sorted(candidates)[:24]}
+if batch == 3:
+    for folder in ('holdout', 'replication', 'third'):
+        previous = json.loads((destination.parent / folder / 'selection.json').read_text())
+        assert len(previous) == 24
+        exclude.update(r['name'] for r in previous)
+        seen.update(statement(r['code']) for r in previous)
 for tactic, candidates in strata.items():
+    if batch == 3:
+        if tactic != 'nlinarith':
+            continue
+        for _, name, code, sha in sorted(candidates):
+            goal = code.split(':=')[0].split(':')[-1]
+            if name in exclude or statement(code) in seen or not re.search('[≤≥<>]', goal):
+                continue
+            seen.add(statement(code))
+            selected.append(dict(name=name, tactic=tactic, sha=sha, code=code))
+            if len(selected)==24:
+                break
+        continue
     if batch < 2:
         assert len(candidates) >= 12*(batch+1)
     for _, name, code, sha in sorted(candidates)[12*batch:]:

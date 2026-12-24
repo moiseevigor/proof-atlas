@@ -1,9 +1,50 @@
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-import {composition,certificate,formula} from '../src/proof_atlas/reader/public/proof-flow.js'
+import {composition,certificate,formula,strategy} from '../src/proof_atlas/reader/public/proof-flow.js'
 import {follow,ports} from '../src/proof_atlas/reader/public/term.js'
 import {binderUses} from '../src/proof_atlas/reader/public/locate.js'
 
+import {applicationSpine} from '../src/proof_atlas/reader/public/call-inputs.js'
+// Compare every displayed use with its complete argument route. Derive
+// the target independently from the declaration type, including reversed ≥.
+function strategyAudit(z,argument,c,used,squares){
+ const plan=strategy(z,argument,c)
+ if(!plan)return null
+ let path='type'
+ while(z.kind[follow(z,path).node]===7)path+='/body'
+ const target=applicationSpine(z,path)
+ if(!target||target.args.length!==4||!['LT.lt','GT.gt','LE.le','GE.ge'].includes(target.name))return null
+ const [a,b]=target.args.slice(2).map(p=>formula(z,p))
+ const [lower,upper]=target.name.startsWith('G')?[b,a]:[a,b]
+ assert.equal(plan.lower,lower)
+ assert.equal(plan.upper,upper)
+ assert.equal(plan.strict,['LT.lt','GT.gt'].includes(target.name))
+ const evidence=new Set(),matched=new Set(),opposite=[],other=[]
+ let supported=0
+ for(const part of plan.parts){
+  const t=part.term
+  for(const f of part.facts){
+   assert.ok(f.route===t.proof||f.route.startsWith(t.proof+'/'))
+   const ref=follow(z,f.route)
+   assert.equal(ref.scope[z.payloads[ref.node].index].path,f.binder)
+   evidence.add(f.binder)
+  }
+  for(const base of part.bases){
+   assert.ok(base.route===t.proof||base.route.startsWith(t.proof+'/'))
+   assert.ok(squares.includes(base.route))
+   assert.equal(base.base,base.route+'/arg')
+   matched.add(base.route)
+  }
+  if(part.kind==='Opposite bound')opposite.push(t.number-1)
+  else{
+   other.push({text:part.contribution})
+   if(part.bases.length||part.facts.length)supported++
+  }
+ }
+ return {lower,upper,opposite,other,supported,
+  contrary:evidence.has(plan.contrary),hypotheses:used.filter(p=>evidence.has(p)).length,
+  squares:matched.size}
+}
 const read=f=>readFileSync(process.argv[2]+'/'+f,'utf8')
 const chosen=JSON.parse(read('selection.json'))
 assert.equal(new Set(chosen.map(d=>d.name)).size,24)
@@ -83,7 +124,8 @@ for(const {name,tactic} of chosen){
   })
   assert.ok(terms.some(t=>t.sign==='<'))
   follow(z,c.identity)
-  sums.push({terms,route,expanded:z.expanded[follow(z,route).node]})
+  const plan=strategyAudit(z,{rows,truncated},c,used,squares)
+  sums.push({plan,terms,route,expanded:z.expanded[follow(z,route).node]})
  }
  data.push({name,tactic,body:z.expanded[z.value],stored:z.kind.length,truncated,
   used:used.length,visible:used.filter(p=>reached.has(p)).length,
@@ -129,16 +171,21 @@ if(process.argv.includes('--browser')){
       follow(z,b.dataset.route)
       targets.push(b.dataset.route)
      }
+     const strategyButtons=[...host.querySelectorAll('.strategy button[data-route]')]
+     if(block.plan&&!strategyButtons.length)throw Error('Missing strategy')
+     for(const b of strategyButtons)follow(z,b.dataset.route)
      const stack=[c.tree]
      while(stack.length){
       const t=stack.pop()
       if(t.children){targets.push(t.proof,t.expr);stack.push(...t.children)}
      }
+     const count=targets.length
+     targets.push(...strategyButtons.map(b=>b.dataset.route))
      for(const [i,target] of targets.entries()){
       show(block.route)
       for(const fold of host.querySelectorAll('.balance details'))fold.open=true
       const buttons=host.querySelectorAll('.balance button[data-route]')
-      const b=[...buttons].find(b=>b.dataset.route===target)
+      const b=i>=count?host.querySelectorAll('.strategy button[data-route]')[i-count]:[...buttons].find(b=>!b.closest('.strategy')&&b.dataset.route===target)
       if(!b)throw Error('Missing link '+record.name)
       const t=block.terms[i]
       if(t&&b.querySelector('span').textContent!==t.text+' '+t.sign+' 0')throw Error('Formula mismatch')

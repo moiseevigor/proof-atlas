@@ -99,6 +99,11 @@ pre,code{background:#f3f6f5;padding:10px}
  .flowBar button:disabled{opacity:.45;cursor:default}
  .balance{margin:14px 0}
  .balance>div{padding:0 0 6px 9px;border-left:2px solid #699892;border-bottom:2px solid #395766}
+ .balance .strategy{margin-bottom:20px;border:0;padding:0}
+ .strategy>details{border-left:2px solid #699892;padding-left:9px;margin:6px 0}
+ .strategy>details>summary{padding:9px 5px;background:#edf4f2;color:var(--green)}
+ .strategy>details>div{border-bottom:1px solid var(--line);padding-bottom:6px}
+ .strategy>details>div button+button{width:94%;margin-left:6%}
  .balance .sumBranch{max-height:none;overflow:visible;margin:7px 0}
  .balance .sumBranch summary{padding:9px 4px;color:var(--green);background:#edf4f2}
  .balance .sumBranch>.sumBranch{border-left:2px solid #699892;padding-left:8px}

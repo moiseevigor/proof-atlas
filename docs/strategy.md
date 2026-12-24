@@ -1,0 +1,7 @@
+# Strategy evidence protocol
+
+Run the arithmetic protocol with BATCH=3 and a fresh output directory alongside holdout, replication and third. Take the next 24 single-tactic nlinarith real inequalities, excluding all original IDs and previous evaluation IDs and normalized statements. Count compilation failures without substitution and report any repeated projected type separately. Freeze before selection.
+
+For each direct contradiction, partition the sum by the occurrence of its contrary assumption in the individual sign proofs. Keep multiple uses and the exact positions of every traced outer hypothesis and square. The diagram moves the other summands to the opposite side by reversing their signs. This identifies the certificate's supporting facts, without claiming the author's intention or logical necessity.
+
+The grouped test requires the previous arithmetic criteria, one contradiction with a traced contrary assumption, both sides present, coverage of every referenced outer hypothesis and square use in sign proofs, and independent exact cancellation of the rearrangement. The stricter gap test requires a single isolated term equal to a positive rational multiple of the theorem's upper minus lower expression. Compare the full coefficient maps with the target obtained separately from the statement. Report how many supporting terms actually have a hypothesis or square trace. A grouped identity alone does not establish a positive constant multiplier. Neither test measures comprehension.

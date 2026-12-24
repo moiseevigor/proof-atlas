@@ -160,6 +160,10 @@ export function proofFlow(host,z,inputs,visit){
  const index=stepIndex(z)
  const argument=composition(z)
  const certificates=argument.rows.filter(r=>r.name===linear+'lt_irrefl').map(r=>certificate(z,r.route)).filter(Boolean)
+ const strategies=new Map()
+ for(const c of certificates){
+  try{strategies.set(c,strategy(z,argument,c))}catch{strategies.set(c,null)}
+ }
  const byRoute=new Map(argument.rows.map(row=>[row.route,row]))
  const squares=argument.rows.filter(row=>row.name==='sq_nonneg')
  const sources=new Map()
@@ -273,12 +277,64 @@ export function proofFlow(host,z,inputs,visit){
    if(args.open&&!offset)page()
   }
  }
+ function showStrategy(group,c){
+  const s=strategies.get(c)
+  if(!s)return
+  const panel=add(group,'div','')
+  panel.className='strategy'
+  add(panel,'b','Argument behind the sum')
+  link(panel,'Goal',s.lower+(s.strict?' < ':' ≤ ')+s.upper,s.root)
+  const opposite=s.parts.filter(p=>p.kind==='Opposite bound')
+  link(panel,'Assume the opposite',s.upper+(s.strict?' ≤ ':' < ')+s.lower,s.contrary)
+  const groups=new Map()
+  for(const p of s.parts){
+   if(!groups.has(p.kind))groups.set(p.kind,[])
+   groups.get(p.kind).push(p)
+  }
+  const witnesses=s.parts.flatMap(p=>p.bases.map(b=>({...b,number:p.term.number})))
+  if(witnesses.length){
+   const list=add(panel,'details','')
+   add(list,'summary','Where squares enter · '+witnesses.length)
+   for(const w of witnesses)link(list,'Supports term '+w.number,'0 ≤ ('+w.label+')²',w.route)
+  }
+  const strict=s.parts.filter(p=>p.term.sign==='<').map(p=>p.term.number)
+  add(panel,'p',opposite.length===1?'The opposite bound enters term '+opposite[0].term.number+'.':opposite.length?'The opposite bound enters terms '+opposite.map(p=>p.term.number).join(', ')+'.':'No direct use of the opposite bound was traced.')
+  const support=s.parts.filter(p=>p.kind!=='Opposite bound')
+  if(opposite.length&&support.length&&!s.parts.some(p=>p.contribution.includes('…'))){
+   const single=opposite.length===1
+   const gap=add(panel,'details','')
+   gap.open=support.length+opposite.length<=5
+   add(gap,'summary','Rearrange the cancellation')
+   if(!single)add(gap,'p','Add the terms that use the opposite bound.')
+   for(const {term:t} of opposite)link(gap,'Isolate term '+t.number,formula(z,t.expr),t.proof)
+   add(gap,'p','This equals the sum below. Every contribution is nonnegative.')
+   for(const p of support){
+    const t=p.term
+    link(gap,'From term '+t.number,p.contribution+' '+({'=':'=','≤':'≥','<':'>'}[t.sign])+' 0',t.proof)
+   }
+  }
+  for(const [kind,parts] of groups){
+   const fold=add(panel,'details','')
+   fold.open=parts.some(p=>current===p.term.proof||current.startsWith(p.term.proof+'/'))
+   add(fold,'summary',kind+' · '+parts.length)
+   for(const {term:t,facts,bases} of parts){
+    const row=add(fold,'div','')
+    link(row,'Term '+t.number,formula(z,t.expr)+' '+t.sign+' 0',t.proof)
+    for(const f of facts)link(row,f.binder===s.contrary?'Contrary assumption':'Use of '+f.label,preview(z,f.binder+'/domain'),f.route)
+    for(const b of bases)link(row,'Square bound','0 ≤ ('+b.label+')²',b.route)
+   }
+  }
+  link(panel,'Why the sum is negative',strict.length===1?'Term '+strict[0]+' is strictly negative.':'Strict terms · '+strict.join(', '),c.tree.proof)
+  link(panel,'Why the sum vanishes','The terms cancel. Inspect the equality.',c.identity)
+  add(panel,'p','Groups show traced uses. A term can depend on several facts. The signed sum below retains Lean’s order.')
+ }
  function showCertificate(group,step){
   if(!certificates.length)return
   const panel=add(group,'div','')
   panel.className='balance'
   const selected=certificates.filter(c=>step.route===c.route||step.route.startsWith(c.route+'/')).at(-1)||certificates[0]
   const pos=certificates.indexOf(selected)
+  showStrategy(panel,selected)
   add(panel,'b','Arithmetic contradiction · '+(pos+1)+' / '+certificates.length)
   if(pos)link(panel,'Previous certificate','← '+pos,certificates[pos-1].route)
   if(pos+1<certificates.length)link(panel,'Next certificate',(pos+2)+' →',certificates[pos+1].route)
@@ -759,4 +815,47 @@ export function certificate(z,route){
   term.last=term.children[1].number??term.children[1].last
  }
  return {route,tree,terms,identity:rewrite[2],sum:bound[2]}
+}
+
+// A strategy is a reading of one compiled inequality proof. Attribute evidence
+// to the summand whose sign proof contains the exact occurrence.
+export function strategy(z,argument,c){
+ if(argument.truncated)return
+ const root=argument.rows[0].route
+ const call=applicationSpine(z,root)
+ if(!call||!['le_of_not_gt','lt_of_not_ge'].includes(call.name)||call.args.length!==5)return
+ const contrary=call.args[4]
+ if(c.route!==contrary+'/body'||z.kind[follow(z,contrary).node]!==6)return
+ const inputs=new Set()
+ let path='value'
+ while(z.kind[follow(z,path).node]===6){
+  const domain=applicationSpine(z,path+'/domain')
+  if(['Eq','LT.lt','LE.le','GT.gt','GE.ge'].includes(domain?.name))inputs.add(path)
+  path+='/body'
+ }
+ const hits=binderUses(z,contrary)
+ if(hits.total>4096)return
+ const uses=Array.from({length:hits.total},(_,i)=>hits.at(i+1))
+ const parts=c.terms.map(t=>{
+  const facts=[],bases=[]
+  for(const row of argument.rows){
+   if(row.route!==t.proof&&!row.route.startsWith(t.proof+'/'))continue
+   if(row.name==='sq_nonneg'){
+    const base=row.edges[0].path
+    bases.push({route:row.route,base,label:formula(z,base)})
+   }
+   for(const e of row.edges){
+    if(e.role==='Binder'&&(e.path===contrary||inputs.has(e.path))){
+     facts.push({route:row.route,binder:e.path,label:localName(z,follow(z,e.path).node)})
+    }
+   }
+  }
+  const usesGoal=uses.some(p=>p===t.proof||p.startsWith(t.proof+'/'))
+  const kind=usesGoal?'Opposite bound':t.sign==='='?'Identities':bases.length?'Square bounds':facts.length?'Hypothesis bounds':'Other bounds'
+  const expr=formula(z,t.expr)
+  const contribution=expr.startsWith('(0 − ')&&expr.endsWith(')')?expr.slice(5,-1):'−('+expr+')'
+  return {kind,facts,bases,term:t,contribution}
+ })
+ return {parts,contrary,root,strict:call.name==='lt_of_not_ge',
+  lower:formula(z,call.args[2]),upper:formula(z,call.args[3])}
 }

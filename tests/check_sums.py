@@ -61,19 +61,45 @@ def polynomial(node):
     raise ValueError
 
 
+def grouped_check(block):
+    plan = block.get('plan')
+    if not plan or not plan['opposite'] or not plan['other']:
+        return False
+    terms = [block['terms'][i] for i in plan['opposite']]
+    return cancels(terms + [{'text':'−('+x['text']+')'} for x in plan['other']])
+
+
+def gap_check(block):
+    plan = block.get('plan')
+    if not plan or len(plan['opposite']) != 1 or not plan['other']:
+        return False
+    target = parse('(' + plan['upper'] + ') − (' + plan['lower'] + ')')
+    weighted = parse(block['terms'][plan['opposite'][0]]['text'])
+    if not target or not weighted or set(target) != set(weighted):
+        return False
+    ratios = {Fraction(weighted[k], target[k]) for k in target}
+    if len(ratios)!=1 or min(ratios)<=0:
+        return False
+    return cancels(plan['other'] + [{'text':'−('+block['terms'][plan['opposite'][0]]['text']+')'}])
+
+
+def parse(raw):
+    text = raw.replace('×', '*').replace('−', '-').replace('^', '**')
+    text = re.sub(r"[^\W\d]\w*", lambda m: m[0] if m[0] in ATOMS else "v" + m[0].encode().hex(), text)
+    try:
+        return polynomial(ast.parse(text, mode='eval').body)
+    except (ValueError, SyntaxError):
+        return None
+
+
 def cancels(terms):
     total = {}
     for term in terms:
-        text = term['text'].replace('×', '*').replace('−', '-').replace('^', '**')
-        # Encode each complete Lean identifier injectively before Python parsing.
-        text = re.sub(r"[^\W\d]\w*", lambda m: m[0] if m[0] in ATOMS else "v" + m[0].encode().hex(), text)
-        try:
-            total = add(total, polynomial(ast.parse(text, mode='eval').body))
-        except (ValueError, SyntaxError):
+        value = parse(term['text'])
+        if value is None:
             return False
+        total = add(total, value)
     return not total
-
-
 assert cancels([{'text': '(a − b) ^ 2'}, {'text': '−(a*a − 2*a*b + b*b)'}])
 assert not cancels([{'text': '1/3'}, {'text': '−(1/4)'}])
 assert not cancels([{'text': '…'}])
@@ -98,9 +124,22 @@ for r in rows:
     r['verified'] = sum(cancels(c['terms']) for c in r['sums'])
     r['covered'] = (not r['truncated'] and r['verified'] == r['contradictions'] > 0
                     and r['visible'] == r['used'] and r['linked'] == r['squares'])
-    print(r['name'], r['body'], r['verified'], r['contradictions'], r['terms'], r['covered'])
+    r['gap'] = sum(gap_check(c) for c in r['sums'])
+    plans = [c['plan'] for c in r['sums'] if c.get('plan')]
+    r['plans'] = len(plans)
+    r['facts'] = sum(p['hypotheses'] for p in plans)
+    r['bases'] = sum(p['squares'] for p in plans)
+    r['supports'] = sum(len(p['other']) for p in plans)
+    r['traced'] = sum(p['supported'] for p in plans)
+    r['strategy'] = (r['covered'] and r['gap']==r['contradictions']==1
+                     and plans[0]['contrary'] and r['facts']==r['used'] and r['bases']==r['squares'])
+    r['grouped'] = (r['covered'] and len(plans)==r['contradictions']==1
+                    and plans[0]['contrary'] and r['facts']==r['used'] and r['bases']==r['squares']
+                    and grouped_check(r['sums'][0]))
+    r['reused'] = sum(len(p['opposite'])>1 for p in plans)
+    print(r['name'], r['body'], r['verified'], r['contradictions'], r['terms'], r['covered'], r['strategy'])
 for label in ['linarith', 'nlinarith', 'all']:
     group = [r for r in rows if not r.get('failed') and label in (r['tactic'], 'all')]
     print(label, len(group), {k: sum(r[k] for r in group) for k in (
         'body', 'stored', 'contradictions', 'blocks', 'terms', 'verified', 'used',
-        'visible', 'squares', 'linked', 'covered', 'truncated')})
+        'visible', 'squares', 'linked', 'covered', 'truncated', 'plans', 'gap', 'facts', 'bases', 'supports', 'traced', 'strategy', 'grouped', 'reused')})

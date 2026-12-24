@@ -570,6 +570,29 @@
   border-left: 2px solid #699892;
   border-bottom: 2px solid #395766;
 }
+.se2_atlas .proofFlow .balance .strategy {
+  margin-bottom: 20px;
+  border: 0;
+  padding: 0;
+}
+.se2_atlas .proofFlow .strategy > details {
+  border-left: 2px solid #699892;
+  padding-left: 9px;
+  margin: 6px 0;
+}
+.se2_atlas .proofFlow .strategy > details > summary {
+  padding: 9px 5px;
+  background: #edf4f2;
+  color: var(--green);
+}
+.se2_atlas .proofFlow .strategy > details > div {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 6px;
+}
+.se2_atlas .proofFlow .strategy > details > div button + button {
+  width: 94%;
+  margin-left: 6%;
+}
 .se2_atlas .proofFlow .balance .sumBranch {
   max-height: none;
   overflow: visible;
