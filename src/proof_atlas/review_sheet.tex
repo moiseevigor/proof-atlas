@@ -25,7 +25,7 @@
 \newcommand{\chain}[4]{\dotline{gold!45}{\footnotesize\color{dim}\textit{#1}}\vspace{.12mm}\dotline{gold!70}{\footnotesize #2}\vspace{.12mm}\dotline{gold}{{\sffamily\footnotesize\bfseries\color{teal}#3}\\{\large #4}}\vspace{3mm}}
 \newcommand{\concept}[2]{{\sffamily\footnotesize\bfseries\color{teal}#1}\par\nobreak\vspace{.6mm}{#2\par}\vspace{3mm}}
 % centre
-\newcommand{\badge}[1]{\tikz[baseline=(b.base)]\node[fill=teal,text=white,rounded corners=1.1mm,inner xsep=.9mm,inner ysep=.45mm,font=\sffamily\bfseries\fontsize{6.6}{6.6}\selectfont](b){#1};}
+\newcommand{\badge}[1]{\tikz[baseline=(b.base)]\node[fill=teal,text=white,rounded corners=1.1mm,inner xsep=.9mm,inner ysep=.45mm,font=\sffamily\bfseries\fontsize{7.4}{7.4}\selectfont](b){#1};}
 \newcommand{\leanmark}[2]{\hspace{.6mm}\text{\raisebox{.65ex}{\hyperlink{lean#1}{\badge{#2}}}}}
 % right
 \newenvironment{onepiece}{\par\noindent\begin{minipage}{\linewidth}\RaggedRight\setlength{\parindent}{0pt}}{\end{minipage}\par\vspace{4.2mm}}
@@ -36,20 +36,20 @@
 \newcommand{\tick}[1]{\raisebox{-.2ex}{\tikz\draw[line width=.35pt,color=dim] (0,0) rectangle (2.1mm,2.1mm);}\hspace{1.2mm}#1}
 \newcommand{\sheetsection}[2]{{\Large\bfseries #1\par}\vspace{1mm}{\color{dim}#2\par}\vspace{4mm}}
 \newcommand{\defhead}[2]{\hypertarget{def:#1}{}{\sffamily\bfseries\color{teal}#2}\par\nobreak\vspace{.6mm}}
-\newcommand{\deffoot}[1]{\nobreak\vspace{.6mm}{\leftskip=12mm\sffamily\fontsize{7.4}{9.4}\selectfont\color{dim}#1\par}\vspace{3.6mm}}
+\newcommand{\deffoot}[1]{\nobreak\vspace{.6mm}{\leftskip=12mm\sffamily\fontsize{8.4}{10.6}\selectfont\color{dim}#1\par}\vspace{3.6mm}}
 \newcommand{\leansays}[1]{{\leftskip=12mm #1\par}\nobreak\vspace{1.2mm}}
-\newcommand{\leancode}{\ttfamily\fontsize{9}{12.2}\selectfont\color{ink}}
+\newcommand{\leancode}{\ttfamily\fontsize{10}{13.4}\selectfont\color{ink}}
 % the light VS Code colours, which most people who write code have seen; a line of code never gets a hyphen
 \definecolor{ckey}{HTML}{8B1FA9}\definecolor{cname}{HTML}{795E26}\definecolor{ctype}{HTML}{1F6F87}\definecolor{cvar}{HTML}{0B3FA8}\definecolor{chyp}{HTML}{A8480B}\definecolor{cnum}{HTML}{08754A}\definecolor{ccom}{HTML}{6B7C7B}
 \newcommand{\lkey}[1]{{\color{ckey}#1}}\newcommand{\lname}[1]{{\color{cname}\bfseries #1}}\newcommand{\ltype}[1]{{\color{ctype}#1}}\newcommand{\lvar}[1]{{\color{cvar}#1}}\newcommand{\lhyp}[1]{{\color{chyp}#1}}\newcommand{\lnum}[1]{{\color{cnum}#1}}\newcommand{\lcom}[1]{{\color{ccom}#1}}
 \newcommand{\ldef}[2]{\hyperlink{def:#1}{\color{ctype}\settowidth{\dw}{#2}\rlap{\raisebox{-.55ex}{\rule{\dw}{.3pt}}}#2}}
 \newcommand{\lsp}[1]{\penalty\numexpr #1*180\relax\ }\newcommand{\lbr}{\penalty 1500 }
 \newlength{\cw}\newlength{\dw}
-\newcommand{\codeline}[3]{{\settowidth{\cw}{0}\leftskip=\dimexpr 12mm+#2\cw+3\cw\relax plus 0pt\relax\parindent=-3\cw\hyphenpenalty=10000\exhyphenpenalty=10000\leavevmode\ifx\relax#1\relax\else\llap{\makebox[\dimexpr 12mm+#2\cw\relax][l]{\normalfont\sffamily\fontsize{7.4}{9}\selectfont\color{dim}#1}}\fi #3\par}}
-\newcommand{\leanfoot}[1]{\nobreak\vspace{1mm}{\leftskip=12mm\sffamily\fontsize{7.4}{9.4}\selectfont\color{dim}#1\par\vspace{.6mm}\tick{says the same}\quad\tick{says less}\quad\tick{differs}\par}}
+\newcommand{\codeline}[3]{{\settowidth{\cw}{0}\leftskip=\dimexpr 12mm+#2\cw+3\cw\relax plus 0pt\relax\parindent=-3\cw\hyphenpenalty=10000\exhyphenpenalty=10000\leavevmode\ifx\relax#1\relax\else\llap{\makebox[\dimexpr 12mm+#2\cw\relax][l]{\normalfont\sffamily\fontsize{8.4}{10.2}\selectfont\color{dim}#1}}\fi #3\par}}
+\newcommand{\leanfoot}[1]{\nobreak\vspace{1mm}{\leftskip=12mm\sffamily\fontsize{8.4}{10.6}\selectfont\color{dim}#1\par\vspace{.6mm}\tick{says the same}\quad\tick{says less}\quad\tick{differs}\par}}
 \newcommand{\leanagain}[2]{\hyperlink{lean#1}{\badge{#1}}~#2}
 \newcommand{\leanrepeat}[1]{{\color{dim}Shown above:} #1\par\vspace{4mm}}
-\newcommand{\supporting}[2]{{\leftskip=12mm\hangindent=3mm\hangafter=1\noindent\small #1 {\sffamily\fontsize{7.4}{9.4}\selectfont\color{dim}#2}\par}\vspace{.7mm}}
+\newcommand{\supporting}[2]{{\leftskip=12mm\hangindent=3mm\hangafter=1\noindent\small #1 {\sffamily\fontsize{8.4}{10.6}\selectfont\color{dim}#2}\par}\vspace{.7mm}}
 \newcommand{\nolean}[1]{{\itshape\color{dim}#1\par}}
 \newcommand{\howto}{\concept{How to read this copy}{The article is in the centre, word for word. On the left are the ideas behind each statement and what it rests on. On the right is what Lean proves about it.}\concept{The numbers}{A mark such as \badge{4} closes the passage that result \badge{4} on the right is linked to. Click it to jump there. Tick one box under each result as you review.}\concept{The Lean code}{Exactly the source; only spaces and line breaks are ours. \textit{Given} are the objects, \textit{assume} the hypotheses, \textit{shows} the conclusion. Colours: {\ttfamily\footnotesize\lkey{keyword}, \lname{name of the result}, \lvar{variable}, \lhyp{hypothesis}, \ltype{type or library name}, \lnum{number}}. An underlined name opens its definition at the end.}\concept{What a match means}{Every Lean statement here was compiled. That the Lean statement says the same as the sentence beside it is for you, the reader, to judge. Proofs are left out. The small grey line opens the result in the atlas, and the definitions used are at the end.}}
 \setlength{\emergencystretch}{2em}

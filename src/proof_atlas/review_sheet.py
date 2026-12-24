@@ -416,19 +416,28 @@ def concepts(c, x):
 
 # ---------- rows ----------
 begin, end = (next(i for i, l in enumerate(lines) if l.startswith(rf"\{w}{{document}}")) for w in ("begin", "end")) if whole else (-1, len(lines))
-at = {x["line"]: c for c, x in enumerate(claims)}
-heads = [i + 1 for i, l in enumerate(lines[:end]) if re.match(r"\\(section|bibliographystyle|begin\{thebibliography)", l) and i > begin]
+# a row never starts inside a list of the article: the columns cannot be switched there. A statement inside one starts its row where the list begins
+list_depth, list_start, snap = 0, 0, {}
+for i, l in enumerate(lines[:end], 1):
+    if list_depth: snap[i] = list_start
+    for m in re.finditer(r"\\(begin|end)\{(itemize|enumerate|description)\}", l):
+        if m[1] == "begin": list_start, list_depth = (list_start if list_depth else i), list_depth + 1
+        else: list_depth -= 1
+at = {}
+for c, x in enumerate(claims): at.setdefault(snap.get(x["line"], x["line"]), []).append(c)
+heads = [snap.get(i + 1, i + 1) for i, l in enumerate(lines[:end]) if re.match(r"\\(section|bibliographystyle|begin\{thebibliography)", l) and i > begin]
 cuts = sorted(set(at) | set(heads))
 rows = [(None, begin + 2, cuts[0] - 1)] + [(at.get(a), a, b - 1) for a, b in zip(cuts, cuts[1:] + [end + 1])]
 body = []
-for c, a, b in rows:
-    L, R = (concepts(c, claims[c]), lean(c, claims[c])) if c is not None else ("", "")
+for cs, a, b in rows:
+    c = cs[0] if cs else None
+    L, R = ("".join(concepts(j, claims[j]) for j in cs), "".join(lean(j, claims[j]) for j in cs)) if cs else ("", "")
     R += "".join(lean(len(claims) + k, p, True) for k, p in enumerate(bk["passages"]) if a <= p["line"] <= b)
     if c is None and a == begin + 2:
         L = rf"\chainq{{{prose(tale['question'])}}}\concept{{Where this goes}}{{{prose(tale['lead'])}}}"
         L += r"\concept{The ideas, in order}{" + r"\par ".join(rf"\hangindent=4mm {i}.\enspace {prose(t)}" for i, (_, t, _) in enumerate(tale["groups"], 1)) + "}"
         R = r"\howto"
-    body.append((c, a, b, L, R))
+    body.append((c, a, b, L, R, cs or []))
 def spans(ns):
     out = []
     for n in sorted(ns):
@@ -454,17 +463,17 @@ def centre(a, b):
 braced = lambda s: re.sub(r"(\\(?:re)?newcommand\*?\{\\\w+\})\{(\\math(?:cal|frak|bb|sf|bf|rm|scr) ?(?:\w|\{\w+\})(?:[_^]\w)?)\}", r"\1{{\2}}", s)
 tex = braced("\n".join(lines[:begin])) if whole else r"\documentclass{article}\usepackage{amsmath,amssymb,amsthm,graphicx}\newtheorem{statement}{Statement}" + "".join(
     rf"\newtheorem{{{e}}}[statement]{{{e.capitalize()}}}" for e in sorted({m for l in lines for m in re.findall(r"\\begin\{([a-z]+)\}\[", l)} - {"proof", "statement", "figure", "table", "tabular", "itemize", "enumerate"}))
-tex = re.sub(r"\\documentclass(\[[^\]]*\])?", r"\\documentclass[11pt]", tex); tex = re.sub(r"\\usepackage(\[[^\]]*\])?\{(geometry|microtype)\}\n", "", tex)
+tex = re.sub(r"\\documentclass(\[[^\]]*\])?", r"\\documentclass[12pt]", tex); tex = re.sub(r"\\usepackage(\[[^\]]*\])?\{(geometry|microtype)\}\n", "", tex)
 tex = re.sub(r"\\usepackage(\[[^\]]*\])?\{hyperref\}", "", tex)
 style = (Path(__file__).parent / "review_sheet.tex").read_text()
 doc = [tex, style, r"\begin{document}", rf"\sheettitle{{{esc(conf['name'])}}}{{{prose(tale['title'])}}}"]; three = False
-for k, (c, a, b, L, R) in enumerate(body):
+for k, (c, a, b, L, R, cs) in enumerate(body):
     if not L and not R and (b - a > 40 or lines[a - 1].startswith((r"\bibliographystyle", r"\begin{thebib"))):      # a long stretch with nothing to say beside it takes the whole page, in two columns
         if three: doc.append(r"\end{paracol}"); three = False
         doc += [r"\begin{multicols}{2}", centre(a, b), r"\end{multicols}"]; continue
     if not three: doc.append(r"\begin{paracol}{3}"); three = True
     else: doc.append(r"\rowspace\switchcolumn[0]*" + (r"[\rowrule]" if c is not None and not (body[k - 1][3] == "" and body[k - 1][2] - body[k - 1][1] < 8) else ""))
-    doc += [rf"\hypertarget{{claim{c}}}{{}}" if c is not None else "", r"\begin{leftcol}", L, r"\end{leftcol}", r"\switchcolumn", centre(a, b), r"\switchcolumn", r"\begin{rightcol}", R, r"\end{rightcol}"]
+    doc += ["".join(rf"\hypertarget{{claim{j}}}{{}}" for j in cs), r"\begin{leftcol}", L, r"\end{leftcol}", r"\switchcolumn", centre(a, b), r"\switchcolumn", r"\begin{rightcol}", R, r"\end{rightcol}"]
 if three: doc.append(r"\end{paracol}")
 defs, ndefs = definitions()
 if defs: doc += [r"\begin{multicols}{2}\RaggedRight\small", defs, r"\end{multicols}"]
