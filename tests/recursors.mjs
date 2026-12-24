@@ -52,7 +52,7 @@ assert.equal(composition(chain,1).truncated,true)
 for(const n of [5,7])assert.equal(composition(call('Eq.trans',n)).rows[0].title,undefined)
 assert.equal(composition(call('Unknown.intro',4)).rows[0].title,undefined)
 // Structural fixture, independent of the private Lean packets.
-function sumFixture(reverse=false,factors=false){
+function sumFixture(reverse=false,factors=false,shape){
  const z={kind:[],children:[],payloads:[]}
  function put(kind,payload,children=[]){
   z.kind.push(kind)
@@ -74,7 +74,15 @@ function sumFixture(reverse=false,factors=false){
   if(typeof factors==='string'){
    // Two outer variables deliberately have identical printed names.
    const variable=put(0,{index:reverse?2:3})
-   const product=op('HMul.hMul',variable,diff)
+   const shifted=op('HSub.hSub',variable,n(1))
+   let weight=variable
+   if(shape==='collect')weight=op('HAdd.hAdd',n(3),op('HMul.hMul',n(2),shifted))
+   if(shape==='zero')weight=op('HSub.hSub',variable,variable)
+   if(shape==='square'||shape==='strict'){
+    const expanded=op('HSub.hSub',op('HMul.hMul',variable,variable),op('HMul.hMul',n(2),variable))
+    weight=op('HAdd.hAdd',expanded,n(shape==='square'?1:2))
+   }
+   const product=op('HMul.hMul',weight,diff)
    const body=app('terms',app('proof',product,ref),app('proof',zero,inst))
    const binder=put(6,{binderName:'contra'},[inst,body])
    const goal=app('le_of_not_gt',t,inst,n(123),n(1234),binder)
@@ -134,6 +142,14 @@ assert.equal(sumFixture(true,true),undefined)
 assert.equal(sumFixture(false,'LT.lt').witness.strict,true)
 assert.equal(sumFixture(false,'LE.le'),undefined)
 assert.equal(sumFixture(true,'LT.lt'),undefined)
+const recovered=sumFixture(false,'LT.lt','collect').witness
+assert.equal(recovered.normalized,true)
+assert.equal(recovered.strict,true)
+assert.equal(sumFixture(true,'LT.lt','collect'),undefined)
+assert.equal(sumFixture(false,'LT.lt','zero'),undefined)
+// (x-1)^2 can vanish at positive x. Adding one makes division safe.
+assert.equal(sumFixture(false,'LT.lt','square'),undefined)
+assert.equal(sumFixture(false,'LT.lt','strict').witness.children[0].children[1].derived,true)
 if(!process.argv[2])process.exit(0)
 
 const read=path=>readFileSync(process.argv[2]+path)

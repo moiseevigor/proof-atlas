@@ -20,3 +20,26 @@ without the new fallback, and allSigns requiring auxiliary inequality sign
 replay as well. Python independently checks the displayed weight, sign tree,
 rotation and product against the compiled certificate. Equality terms rely
 on their original sign proofs. This is a bounded algebraic interpretation.
+
+## Three development cases
+
+On the sixth sample, direct coverage changed from 21 to 24 proofs. All
+three new multiplier forms were invariant under cyclic rotation and all
+219 auxiliary inequality signs replayed. Chrome checked 3,196 links.
+
+* plus_48428 has W = 24 + 8(x+y+z) + 2(xy+yz+zx).
+* 12056 has W = 1 + 2abc. The equation abc = 1 is unnecessary for this sign.
+* 30699 uses terms 5, 10, 15, 19, 21 and 22. Put A = ab², B = bc²,
+  C = ca², T = abc, S = A+B+C, Q = A²+B²+C² and P = AB+BC+CA.
+
+The last goal difference is D = Q + 6T² − 3TS. Collecting the six weights gives
+
+    W = 35670 Q + 33720 P − 72810 ST + 92880 T²
+      = 3641 (2S − 5T)² + 21106 Q + 4592 P + 10 ST + 1855 T².
+
+The square accounts for −72820 ST. The remaining 10 ST is positive.
+All six weights and both lines were checked by coefficient comparison.
+The square and rotation were detected automatically. The letter substitutions
+are editorial. The square is derived from the weights and has no separate
+Lean occurrence. The original signed terms and positivity hypotheses have
+their own links.
