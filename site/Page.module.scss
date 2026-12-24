@@ -1,0 +1,28 @@
+.page :global {
+  &{margin:auto;max-width:1180px;padding:0 6vw;background:#f8f8f4;color:#172e2a;font:17px/1.55 system-ui,sans-serif}
+  *{box-sizing:border-box}
+  header,footer,nav,.actions,.brand{display:flex;align-items:center;gap:26px;flex-wrap:wrap}
+  header,footer{justify-content:space-between;padding:24px 0;border-bottom:1px solid #ced5ce}
+  footer{border:0;border-top:1px solid #ced5ce;font-size:15px}
+  .brand{gap:10px;font-size:22px;letter-spacing:-.7px;color:inherit}
+  a,summary,button{cursor:pointer;color:#116450;font-weight:600;text-underline-offset:5px}
+  a{text-decoration:none}a:hover{text-decoration:underline}
+  small,figcaption{font:600 12px ui-monospace,monospace;text-transform:uppercase;letter-spacing:1.55px;color:#396555}
+  .hero,.row{display:grid;grid-template-columns:1.12fr 1fr;gap:6vw;padding:clamp(54px,7vw,120px) 0;align-items:center}
+  .row{border-top:1px solid #ced5ce;align-items:start;grid-template-columns:1fr 1.15fr}
+  h1,h2{font:normal clamp(48px,6.6vw,99px)/.99 Georgia,serif;letter-spacing:-.055em;margin:28px 0}
+  h2{font-size:clamp(31px,3vw,45px);letter-spacing:-.04em;margin:18px 0}
+  p{max-width:43ch;color:#425650}
+  .hero>div p{font-size:clamp(18px,1.55vw,22px)}
+  .actions{margin-top:38px;gap:20px;font-size:16px}
+  button{font:600 16px system-ui;padding:15px 20px;border-radius:10px;border:0;background:#116450;color:white;transition:background .15s}
+  button:hover{background:#084737}button:disabled{opacity:.6}
+  .plain{background:none;color:#116450;padding:10px 0}.plain:hover{text-decoration:underline}
+  figure{margin:0;padding:clamp(18px,3vw,43px);background:#e8efe7;border-radius:4px;font-size:16px}
+  figure svg{width:100%;display:block}
+  pre{background:#e8efe7;white-space:pre-wrap;overflow-wrap:anywhere;padding:18px;font:14px/1.7 ui-monospace,monospace}
+  details{padding:14px 0;border-top:1px solid #ced5ce}
+  dialog{width:min(540px,94%);color:inherit;border:0;border-radius:18px;padding:28px;overflow-wrap:anywhere}
+  dialog::backdrop{background:#13251f80}#close{float:right}label,input,#output a{display:block;margin:16px 0}input{width:100%;padding:12px;border:1px solid #ced5ce;border-radius:8px}
+  @media(max-width:820px){.hero,.row{grid-template-columns:minmax(0,1fr);gap:24px}header,nav,footer{gap:14px;font-size:14px}.brand{font-size:18px}h1{font-size:clamp(46px,10vw,76px)}}
+}

@@ -1,0 +1,53 @@
+const assert = require('node:assert/strict')
+const {chromium} = require('playwright')
+const {spawn} = require('node:child_process')
+const fs = require('node:fs')
+const path = require('node:path')
+const server = process.env.ATLAS_URL ? null : spawn('python', ['-m','http.server','18917','--directory','build/pages','--bind','127.0.0.1'])
+const base = process.env.ATLAS_URL || 'http://127.0.0.1:18917/'
+async function run(){
+ const browser=await chromium.launch(process.env.CHROME?{channel:'chrome'}:{})
+ try {
+  const page=await browser.newPage({viewport:{width:1280,height:840}})
+  page.setDefaultTimeout(10000)
+  const errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  page.on('request',req=>{
+   if(req.method()!=='GET'||(!req.url().startsWith(base)&&!req.url().startsWith('file:')&&!req.url().startsWith('blob:')))errors.push(req.url())
+  })
+  await page.goto(base)
+  await page.waitForSelector('#open')
+  if(process.env.SCREENSHOT)await page.screenshot({path:process.env.SCREENSHOT})
+  for(const width of [1280,360]){
+   await page.setViewportSize({width,height:800})
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width)
+  }
+  await page.click('#open')
+  await page.setInputFiles('#paper',{name:'example.md',mimeType:'text/plain',buffer:Buffer.from('The reading rose.\n</script><script>window.injected=true</script>')})
+  await page.setInputFiles('#lean',{name:'Result.lean',mimeType:'text/plain',buffer:Buffer.from('theorem result : True := by trivial')})
+  await page.click('#prepare')
+  const download=page.waitForEvent('download')
+  await page.click('#output a')
+  const draft=path.resolve('build/test-review.html')
+  await (await download).saveAs(draft)
+  await page.goto(require('node:url').pathToFileURL(draft).href)
+  assert.equal(await page.evaluate(()=>window.injected),undefined)
+  assert.match(await page.inputValue('#lean'),/theorem result/)
+  assert.match(await page.inputValue('#source'),/reading rose/)
+  await page.locator('#source').evaluate(el=>el.setSelectionRange(0,17))
+  await page.click('#add')
+  assert.equal(await page.locator('#cards').evaluate(el=>el.children.length)>0,true)
+  await page.goto(base)
+  await page.click('#open')
+  const pdf=await page.pdf()
+  await page.setInputFiles('#paper',{name:'article.pdf',mimeType:'application/pdf',buffer:pdf})
+  await page.click('#prepare')
+  await page.getByText('Download transcript.txt').waitFor()
+  await page.click('#close')
+  await page.getByText('Inspect the proof term').click()
+  await page.locator('#finder .termTree').waitFor()
+  assert.deepEqual(errors,[])
+  console.log('Desktop and phone, text and Lean editor, escaped input, PDF transcript, proof term passed')
+ }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server?.kill())

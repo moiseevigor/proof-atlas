@@ -4,18 +4,26 @@
 
 Follow a sentence in a scientific paper to its data, assumptions, and exact position in a Lean proof. Readers can inspect the proof term, see which variable a symbol refers to and record whether a formal result matches the prose.
 
+[Open the reader and draft editor](https://moiseevigor.github.io/proof-atlas/) · [Release files](https://github.com/moiseevigor/proof-atlas/releases/tag/v0.128.0)
+
 ## Read an example
 
-Use Python 3.10 or later in a virtual environment. From a [source checkout](https://github.com/moiseevigor/proof-atlas), run
+Use Python 3.10 or later in a virtual environment. Install the pinned release directly from GitHub or run python -m pip install . from a checkout.
 
 ~~~sh
-python -m pip install .
+python -m pip install https://github.com/moiseevigor/proof-atlas/releases/download/v0.128.0/proof_atlas-0.128.0-py3-none-any.whl
 proof-atlas init admissions --example reversals
 proof-atlas check admissions
 proof-atlas serve admissions
 ~~~
 
 Open http://127.0.0.1:8766/. In the Berkeley admissions example, compare the pooled rates with the rates under a common mix of departments. Open **Article evidence** to inspect the records, then **Proof term** to follow the formal calculation. Lean checks the specified arithmetic. The historical data and causal interpretation require separate evidence.
+
+Alternatively, run the prebuilt admissions example with Docker.
+
+~~~sh
+docker run --rm -p 127.0.0.1:8766:8766 ghcr.io/moiseevigor/proof-atlas:0.128.0
+~~~
 
 ## Prepare a paper
 
