@@ -59,3 +59,26 @@ In the first batch, 17879 reduces to the strict inequality (a + b)² − 4ab < 0
 ## Third sample protocol
 
 Freeze the hierarchy and evaluator before reading new scripts. Take remaining eligible linarith rows in order after the first 24, then fill to 24 from nlinarith starting at rank 25. Skip duplicate whitespace-normalized source statements from the first two batches or within this one. Exclude any additional compiled signature repeats against all three previous sets in the primary analysis. Report failures without replacing them. Reuse the cancellation and reference criteria, and require every internal addition to preserve the two premise paths, operand paths, order and sign. Treat identical function applications as formal atoms. This tests cancellation only, with sign evidence still supplied by Lean.
+
+### Hierarchy and interpretation
+
+The tree follows the actual order of additions. At an interior node the two children link to separate proof arguments and to the matching operands of a sum. Their signs determine the parent sign. Two equalities give equality, either strict inequality makes the sum strict, and the remaining combinations give a weak inequality. An intermediate sum has separate links to the expression and to the proof of its sign. The cancellation section follows congruence, symmetry and transitivity, stopping at unfamiliar heads. Deep branches can be expanded independently.
+
+Compared with the first two versions, this reader follows the positive-base premise of pow_pos. It displays up to 4,096 arithmetic syntax visits per term and preserves applications of exp, sqrt, integer floor and integer casts. Exact cancellation uses structurally identical applications as indeterminates. It does not derive analytic properties, such as positivity of the exponential. Sign claims still depend on the linked compiled proof. Both earlier sets now pass 24/24 on retest, including all previously failed cases. They are development sets.
+
+To reproduce the new set, use BATCH=2 in the commands above. Run the overlap test with the third output directory appended after the first two. No Lean scripts or packets are committed.
+
+### Frozen result (265c297)
+
+All 24 new scripts compiled. The type comparison found no third-batch repeats. The selector yielded eight linear and sixteen nonlinear scripts, all publisher-attributed to Goedel-Prover-SFT. The 271,798 stored nodes include statements. The proof bodies contain 89,323,966 expanded occurrences. All 24 report only propext, Classical.choice and Quot.sound.
+
+| Measure | linarith | nlinarith | Total |
+|---|---:|---:|---:|
+| Proofs meeting all criteria | 6/8 | 15/16 | 21/24 |
+| Contradictions displayed | 13/13 | 16/16 | 29/29 |
+| Exact cancellations verified | 9/13 | 15/16 | 24/29 |
+| Referenced hypotheses reached | 5/5 | 35/35 | 40/40 |
+| Square uses reached | 10/10 | 265/265 | 275/275 |
+| Signed terms | 33 | 227 | 260 |
+
+The 231 interior additions passed the child route and sign checks. At 360 px Chrome checked 260 term links, 462 subtotal and proof links, and 58 rewrite and contradiction links. No composition traversal hit its cap. The largest proof, plus_61287, passed with 25,538,121 expanded occurrences and 40 signed terms. The checker rejected symbolic denominators in 3047 and plus_72226. Unsupported sine and cosine expressions prevented cancellation in 11813. These scripts now count as development data. Differences across batches do not establish an improvement rate because the problems and tactic mix differ.
