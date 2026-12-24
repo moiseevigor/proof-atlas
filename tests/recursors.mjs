@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import {createHash} from 'node:crypto'
-import {certificate,composition,stepIndex,strategy} from '../src/proof_atlas/reader/public/proof-flow.js'
+import {arithmeticTree,formula,certificate,composition,stepIndex,strategy} from '../src/proof_atlas/reader/public/proof-flow.js'
 import {catalogue} from '../src/proof_atlas/reader/public/recursors.js'
 import {follow} from '../src/proof_atlas/reader/public/term.js'
 
@@ -64,11 +64,22 @@ function sumFixture(reverse=false,factors=false,shape){
   for(const a of args)i=put(5,{},[i,a])
   return i
  }
- const x=app('x'),y=app('y'),t=app('Real'),inst=app('inst')
- const zero=app('OfNat.ofNat',t,put(9,{value:'0',literalKind:'natVal'}),inst)
+ const t=app('Real'),inst=app('inst')
+ function n(value){
+  const literal=put(9,{value:String(value),literalKind:'natVal'})
+  const nat=app('OfNat.ofNat',app('Nat'),literal,app('instOfNatNat',literal))
+  const dict=value===0?app('Zero.toOfNat0',t,app('Real.instZero')):
+   value===1?app('One.toOfNat1',t,app('Real.instOne')):
+   app('instOfNatAtLeastTwo',t,literal,app('Real.instNatCast'),
+    app('Nat.instAtLeastTwoHAddOfNat',nat,app('Nat.instNeZeroSucc',nat)))
+  return app('OfNat.ofNat',t,literal,dict)
+ }
+ const zero=n(0),x=n(2),y=n(3)
+ const op=(name,a,b)=>{
+  const prefix=name.split('.')[0]
+  return app(name,t,t,t,app('inst'+prefix,t,app('Real.inst'+prefix.slice(1))),a,b)
+ }
  if(factors){
-  const n=value=>app('OfNat.ofNat',t,put(9,{value:String(value),literalKind:'natVal'}),inst)
-  const op=(name,a,b)=>app(name,t,t,t,inst,a,b)
   const diff=op('HSub.hSub',n(1234),n(123))
   const ref=put(0,{index:0})
   if(typeof factors==='string'){
@@ -86,7 +97,7 @@ function sumFixture(reverse=false,factors=false,shape){
    const body=app('terms',app('proof',product,ref),app('proof',zero,inst))
    const binder=put(6,{binderName:'contra'},[inst,body])
    const goal=app('le_of_not_gt',t,inst,n(123),n(1234),binder)
-   const hypothesis=app(factors,t,inst,zero,put(0,{index:1}))
+   const hypothesis=app(factors,t,app('Real.inst'+factors.slice(0,2)),zero,put(0,{index:1}))
    const h=put(6,{binderName:'h'},[hypothesis,goal])
    const inner=put(6,{binderName:'x'},[t,h])
    z.value=put(6,{binderName:'x'},[t,inner])
@@ -108,8 +119,8 @@ function sumFixture(reverse=false,factors=false,shape){
   }))
   return strategy(z,{rows:[{route:'value'}]},{route,terms}).factor
  }
- const sum=app('HAdd.hAdd',t,t,t,inst,x,y)
- const lt=app('LT.lt',t,inst,sum,zero)
+ const sum=op('HAdd.hAdd',x,y)
+ const lt=app('LT.lt',t,app('Real.instLT'),sum,zero)
  const add=app('Mathlib.Tactic.Linarith.add_lt_of_le_of_neg',t,inst,inst,inst,
   reverse?x:y,reverse?y:x,zero,app('hx'),app('hy'))
  const rewrite=app('Eq.mp',lt,app('Goal'),app('Identity'),add)
@@ -150,6 +161,11 @@ assert.equal(sumFixture(false,'LT.lt','zero'),undefined)
 // (x-1)^2 can vanish at positive x. Adding one makes division safe.
 assert.equal(sumFixture(false,'LT.lt','square'),undefined)
 assert.equal(sumFixture(false,'LT.lt','strict').witness.children[0].children[1].derived,true)
+const fixture=i=>JSON.parse(readFileSync(new URL('./semantic-fixtures/'+i+'.json',import.meta.url)))
+assert.equal(formula(fixture(0),'type/body/fn/arg'),'(((−(x)) ^ 2) + (x ^ 2))')
+assert.equal(formula(fixture(1),'type/fn/arg'),'(((−(1)) ^ 2) + (1 ^ 2))')
+assert.equal(arithmeticTree(fixture(2),'type/fn/arg'),undefined)
+assert.equal(formula(fixture(2),'type/fn/arg'),'…')
 if(!process.argv[2])process.exit(0)
 
 const read=path=>readFileSync(process.argv[2]+path)

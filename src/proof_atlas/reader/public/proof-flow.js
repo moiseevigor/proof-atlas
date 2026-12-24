@@ -1,3 +1,4 @@
+import {standardArithmetic} from './standard-arithmetic.js'
 import {applicationSpine} from './call-inputs.js'
 import {binderUses} from './locate.js'
 import {follow,ports} from './term.js'
@@ -131,6 +132,7 @@ function preview(z,path){
    case 7:return '∀ '+localName(z,i)+' → …'
    case 8:return 'let '+localName(z,i)
   }
+  if((operators.has(name)||relations.has(name)||name==='OfNat.ofNat')&&!dictionary(z,name,args))return name+' …'
   if(name==='OfNat.ofNat'&&args.length===3)return sub(args[1])
   const op=binary.get(name)
   if(name==='Or'&&depth<6&&args.length===2)return '('+sub(args[0])+' ∨ …)'
@@ -283,6 +285,7 @@ export function proofFlow(host,z,inputs,visit){
   const panel=add(group,'div','')
   panel.className='strategy'
   add(panel,'b','Argument behind the sum')
+  add(panel,'p','Rearrangement of the compiled contradiction. The original hypotheses and local proof context still apply.')
   link(panel,'Goal',s.lower+(s.strict?' < ':' ≤ ')+s.upper,s.root)
   const opposite=s.parts.filter(p=>p.kind==='Opposite bound')
   if(s.independent){
@@ -348,7 +351,10 @@ export function proofFlow(host,z,inputs,visit){
      link(fold,p.rule,p.rule==='Hypothesis'?p.lower+(p.strict?' < ':' ≤ ')+p.upper:p.text+' ≥ 0',p.route)
     }
     showSign(s.factor.witness)
-    add(fold,'p','The multiplier '+(s.factor.witness.normalized?'':s.factor.witness.text+' ')+'is positive. Divide by it to get '+s.factor.base+' ≥ 0.')
+    const strictSupport=support.find(p=>p.term.sign==='<')
+    if(s.strict&&strictSupport)link(fold,'Strict contribution','Term '+strictSupport.term.number+' gives R > 0.',strictSupport.term.proof)
+    const conclusion=!preservesConclusion(s.strict,s.strict,support.map(p=>p.term),true)?'Strict positivity of R is unresolved.':'Divide by it to get '+s.factor.base+(s.strict?' > 0.':' ≥ 0.')
+    add(fold,'p','The multiplier '+(s.factor.witness.normalized?'':s.factor.witness.text+' ')+'is positive. '+conclusion)
    }
    for(const w of weights)link(fold,'Shared factor in '+w.number+' · weight',w.text,w.path)
   }
@@ -393,7 +399,10 @@ export function proofFlow(host,z,inputs,visit){
   add(panel,'p','Groups show traced uses. A term can depend on several facts. The signed sum below retains Lean’s order.')
  }
  function showCertificate(group,step){
-  if(!certificates.length)return
+  if(!certificates.length){
+   if(step.name===linear+'lt_irrefl')add(group,'p','Arithmetic interpretation unavailable. Inspect the original Lean arguments.')
+   return
+  }
   const panel=add(group,'div','')
   panel.className='balance'
   const selected=certificates.filter(c=>step.route===c.route||step.route.startsWith(c.route+'/')).at(-1)||certificates[0]
@@ -789,6 +798,7 @@ function sameArithmetic(z,a,b){
   if(i===j)continue
   const x=spine(z,i),y=spine(z,j)
   if(!x.name||x.name!==y.name||x.args.length!==y.args.length)return false
+  if(!dictionary(z,x.name,x.args)||!dictionary(z,y.name,y.args))return false
   let slots
   if(operators.has(x.name)&&x.args.length===6)slots=[0,1,2,4,5]
   else if(x.name==='Neg.neg'&&x.args.length===3)slots=[0,2]
@@ -799,26 +809,109 @@ function sameArithmetic(z,a,b){
  return !stack.length
 }
 
-export function formula(z,path){
+const relations=new Set(['LE.le','LT.lt','GE.ge','GT.gt'])
+function dictionary(z,name,args){
+ const slots=name==='OfNat.ofNat'?3:operators.has(name)||name==='Int.floor'?4:2
+ if(args.length!==(name==='OfNat.ofNat'?3:slots+(operators.has(name)||relations.has(name)?2:1)))return
+ let budget=256
+ function shape(i){
+  if(--budget<0)return '?'
+  if(z.kind[i]===9&&z.payloads[i].literalKind==='natVal')return '#'
+  const {name:h,args:a}=spine(z,i)
+  if(!h||!/^[_a-zA-Z0-9.]+$/.test(h))return '?'
+  return h+(a.length?'('+a.map(shape).join(',')+')':'')
+ }
+ const key=name+':'+args.slice(0,slots).map(shape).join(',')
+ return standardArithmetic.has(key)?key:undefined
+}
+
+// Bindings are identified by their introducing occurrence, never by label.
+// Unknown operations do not inherit ordinary arithmetic notation.
+export function arithmeticTree(z,path){
  const {node,scope}=follow(z,path)
  let budget=4096
- function show(i){
-  if(--budget<0)return '…'
+ function read(i){
+  if(--budget<0)return
   const p=z.payloads[i]
-  if(z.kind[i]===0)return scope[p.index]?localName(z,scope[p.index].node):'…'
-  if(z.kind[i]===9&&p.literalKind==='natVal')return p.value
+  if(z.kind[i]===0){
+   const b=scope[p.index]
+   if(!b)return
+   const label=localName(z,b.node)
+   if(!/^[\p{L}_][\p{L}\p{N}_]*$/u.test(label))return
+   const duplicate=scope.slice(Number(p.index)+1).some(x=>localName(z,x.node)===label)
+   const type=spine(z,z.children[b.node][0]).name
+   if(!['Real','Int','Nat'].includes(type))return
+   return {op:'var',binder:b.path,type,label:duplicate?label+'_'+b.path.split('/').length:label}
+  }
+  if(z.kind[i]===9&&p.literalKind==='natVal')return {op:'nat',value:String(p.value)}
   const {name,args}=spine(z,i)
-  if(name==='OfNat.ofNat'&&args.length===3)return show(args[1])
-  if(name==='Neg.neg'&&args.length===3)return '−('+show(args[2])+')'
-  if(['Real.exp','Real.sin','Real.cos'].includes(name)&&args.length===1)return name.slice(5)+'('+show(args[0])+')'
-  if(name==='Real.sqrt'&&args.length===1)return 'sqrt('+show(args[0])+')'
-  if(name==='Int.floor'&&args.length===5)return 'floor('+show(args[4])+')'
-  if(name==='Int.cast'&&args.length===3)return 'cast('+show(args[2])+')'
-  if(operators.has(name)&&args.length===6)return '('+show(args[4])+' '+operators.get(name)+' '+show(args[5])+')'
-  return '…'
+  if(['Real.exp','Real.sin','Real.cos','Real.sqrt'].includes(name)&&args.length===1){
+   const arg=read(args[0])
+   if(arg)return {op:name,args:[arg]}
+   return
+  }
+  const instance=dictionary(z,name,args)
+  if(!instance)return
+  if(name==='OfNat.ofNat'){
+   const n=read(args[1])
+   if(n?.op==='nat')return {op:name,instance,value:n.value}
+   return
+  }
+  const children=args.slice(operators.has(name)||relations.has(name)?-2:-1).map(read)
+  if(children.every(Boolean))return {op:name,instance,args:children}
  }
- return show(node)
+ return read(node)
 }
+
+const comparisonSymbols={'LE.le':'≤','GE.ge':'≥','GT.gt':'>','LT.lt':'<'}
+export function displayArithmetic(t){
+ if(!t)return '…'
+ if(t.op==='var')return t.label
+ if(t.value!==undefined)return t.value
+ const [a,b]=t.args.map(displayArithmetic)
+ if(t.op==='Neg.neg')return '(−('+a+'))'
+ if(t.op.startsWith('Real.'))return t.op.slice(5)+'('+a+')'
+ if(t.op.startsWith('Int.'))return t.op.slice(4)+'('+a+')'
+ return '('+a+' '+(operators.get(t.op)||comparisonSymbols[t.op])+' '+b+')'
+}
+export function formula(z,path){
+ return displayArithmetic(arithmeticTree(z,path))
+}
+// Check a proposed occurrence against the actual packet, including the
+// ordered paths through addition and the binder reached at each use.
+export function preservesTerm(z,root,t,candidate){
+ if(!t.expr.startsWith(root.expr+'/')&&t.expr!==root.expr)return false
+ if(t.proof!==root.proof+t.expr.slice(root.expr.length))return false
+ let expected=root
+ while(expected.children){
+  const next=expected.children.find(c=>t.expr===c.expr||t.expr.startsWith(c.expr+'/'))
+  if(!next)return false
+  expected=next
+ }
+ if(expected.expr!==t.expr||expected.sign!==t.sign)return false
+ function check(i,scope,x){
+  if(!x)return false
+  if(z.kind[i]===0){
+   const b=scope[z.payloads[i].index]
+   return x.op==='var'&&b?.path===x.binder&&spine(z,z.children[b.node][0]).name===x.type
+  }
+  if(z.kind[i]===9)return x.op==='nat'&&String(z.payloads[i].value)===x.value
+  const {name,args}=spine(z,i)
+  if(!name||name!==x.op)return false
+  const unary=['Real.sqrt','Real.exp','Real.cos','Real.sin'].includes(name)
+  if(!unary&&(!x.instance||dictionary(z,name,args)!==x.instance))return false
+  if(name==='OfNat.ofNat')return String(z.payloads[args[1]].value)===x.value
+  const n=operators.has(name)?2:1
+  return x.args?.length===n&&args.slice(-n).every((j,k)=>check(j,scope,x.args[k]))
+ }
+ const {node,scope}=follow(z,t.expr)
+ return check(node,scope,candidate)
+}
+
+export function preservesConclusion(strict,proposedStrict,support,divide){
+ return strict===proposedStrict&&(!divide||!strict||support.some(t=>t.sign==='<'))
+}
+
 // Pair a linear arithmetic derivation with the actual left expression of
 // the strict bound. Split only when both sides agree on the two summands.
 const additions=new Map([
@@ -841,12 +934,12 @@ export function certificate(z,route){
  if(!zero||z.payloads[at(zero[1])].value!=='0')return
  function sameZero(path){
   const rhs=match(path,'OfNat.ofNat',3)
-  return rhs&&at(rhs[0])===at(zero[0])&&at(rhs[1])===at(zero[1])
+  return rhs&&arithmeticTree(z,path)&&at(rhs[0])===at(zero[0])&&at(rhs[1])===at(zero[1])
  }
  const rewrite=match(root[3],'Eq.mp',4)
  if(!rewrite)return
  const bound=match(rewrite[0],'LT.lt',4)
- if(!bound||!sameZero(bound[3]))return
+ if(!bound||!sameZero(bound[3])||!arithmeticTree(z,rewrite[0]))return
  const tree={expr:bound[2],proof:rewrite[3],sign:'<'}
  const terms=[],pending=[tree],levels=[]
  while(pending.length){
@@ -856,6 +949,7 @@ export function certificate(z,route){
   const rule=call?.name.startsWith(linear)&&additions.get(call.name.slice(linear.length))
   if(!rule){
    if(term.other&&!sameArithmetic(z,at(term.expr),at(term.other)))return
+   if(!preservesTerm(z,tree,term,arithmeticTree(z,term.expr)))return
    term.number=terms.length+1
    terms.push(term)
    continue
@@ -933,6 +1027,7 @@ function signReader(z,inputs){
   if(domain.args.length!==4||!['LT.lt','GT.gt','LE.le','GE.ge'].includes(domain.name))continue
   if(spine(z,follow(z,domain.args[0]).node).name!=='Real')continue
   const [lo,hi]=domain.name.startsWith('G')?domain.args.slice(2).reverse():domain.args.slice(2)
+  if(!arithmeticTree(z,route+'/domain'))continue
   const l=key(lo),h=key(hi)
   if(l&&h)facts.push({route,lo,hi,l,h,strict:domain.name.includes('T.')})
  }
@@ -970,7 +1065,7 @@ function signReader(z,inputs){
   for(let i=0;i<atoms.length;i++){
    const a=atoms[i],b=atoms[i+1]
    if(b&&a.text===b.text&&sameArithmetic(z,a.node,b.node)){
-    signs.push({rule:'Square',route:a.path,text:'('+a.text+') ^ 2',base:a.text,strict:false})
+    signs.push({rule:'Square',derived:true,origin:a.path,text:'('+a.text+') ^ 2',base:a.text,strict:false})
     i++
     continue
    }
@@ -1118,13 +1213,13 @@ function normalizeWeight(z,signs,products,route){
   const result=split(p)
   if(!result||!result.rest.size||!vars.size)return
   const leaves=[...vars.values()].map(v=>v.proof)
-  const numeral=n=>({rule:'Numeral',text:String(n),strict:true,route})
+  const numeral=n=>({rule:'Numeral',text:String(n),strict:true,derived:true,origin:route})
   const monomial=m=>[...m].map(i=>leaves[i].text).join(' × ')||'1'
   const terms=[]
   if(result.xs){
    const {xs,y,u,v,k}=result
    const base='('+u+' × ('+xs.map(monomial).join(' + ')+') − '+v+' × '+monomial(y)+')'
-   terms.push(signs.combine('Product',[numeral(k),{rule:'Square',base,text:base+' ^ 2',route,strict:false,derived:true}]))
+   terms.push(signs.combine('Product',[numeral(k),{rule:'Square',base,text:base+' ^ 2',origin:route,strict:false,derived:true}]))
   }
   for(const [m,c] of result.rest){
    const factors=[...m].map(i=>leaves[i])
@@ -1155,7 +1250,7 @@ function factorOpposite(z,parts,inputs,call,preferExpansion){
    if(!match)break
    const rest=atoms.filter(a=>a!==match)
    residuals.push({rest,negative})
-   const proof=!rest.length&&!negative?{rule:'Numeral',text:'1',strict:true,route:match.path}:signs.weight(rest,negative)
+   const proof=!rest.length&&!negative?{rule:'Numeral',text:'1',strict:true,derived:true,origin:match.path}:signs.weight(rest,negative)
    if(proof)proofs.push(proof)
    const product=atoms.filter(a=>a!==match&&a.text!=='1').map(a=>a.text).join(' × ')||'1'
    weights.push({number,path:match.path,text:negative?'−('+product+')':product})
@@ -1187,7 +1282,18 @@ export function strategy(z,argument,c,{preferExpansion=false}={}){
  const root=argument.rows[0].route
  const call=applicationSpine(z,root)
  if(!call||!['le_of_not_gt','lt_of_not_ge'].includes(call.name)||call.args.length!==5)return
+ if(!arithmeticTree(z,call.args[2])||!arithmeticTree(z,call.args[3])||
+    c.terms.some(t=>!arithmeticTree(z,t.expr)))return
  const contrary=call.args[4]
+ if(z.type!==undefined){
+  let target='type'
+  while(z.kind[follow(z,target).node]===7)target+='/body'
+  const declared=arithmeticTree(z,target)
+  const opposite=arithmeticTree(z,contrary+'/domain')
+  if(!declared||!relations.has(declared.op)||!opposite||!relations.has(opposite.op))return
+  const strict=call.name==='lt_of_not_ge'
+  if(strict!==['GT.gt','LT.lt'].includes(declared.op)||strict===['GT.gt','LT.lt'].includes(opposite.op))return
+ }
  if(c.route!==contrary+'/body'||z.kind[follow(z,contrary).node]!==6)return
  const inputs=new Set()
  let path='value'

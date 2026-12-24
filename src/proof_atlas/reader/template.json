@@ -24,6 +24,7 @@
   "finder.js",
   "recursors.js",
   "proof-flow.js",
+  "standard-arithmetic.js",
   "fonts/KaTeX_AMS-Regular.ttf",
   "fonts/KaTeX_AMS-Regular.woff",
   "fonts/KaTeX_AMS-Regular.woff2",

@@ -126,7 +126,55 @@ def gap_check(block):
     return cancels(plan['other'] + [{'text':'−('+block['terms'][plan['opposite'][0]]['text']+')'}])
 
 
+# Evaluate the source tree independently of presentation and compare its display.
+
+# Only the explicitly supported real polynomial fragment is interpreted.
+# Uninterpreted calls and symbolic divisions are atoms.
+
+
+def source_ast(t, bindings):
+    op = t['op']
+    if op == 'var':
+        label = t['label']
+        if bindings.setdefault(label, t['binder']) != t['binder']:
+            raise ValueError('ambiguous printed variable')
+        return ast.Name(id='v'+label.encode().hex(),ctx=ast.Load())
+    if op in ('nat','OfNat.ofNat'):
+        if not re.fullmatch('[0-9]+',t['value']):
+            raise ValueError('invalid numeral')
+        return ast.Constant(value=int(t['value']))
+    args = [source_ast(a, bindings) for a in t['args']]
+    binary = {'HAdd.hAdd':ast.Add,'HSub.hSub':ast.Sub,'HMul.hMul':ast.Mult,
+              'HDiv.hDiv':ast.Div,'HPow.hPow':ast.Pow}
+    if op in binary:
+        return ast.BinOp(left=args[0],op=binary[op](),right=args[1])
+    if op == 'Neg.neg':
+        return ast.UnaryOp(op=ast.USub(),operand=args[0])
+    if op in ('Real.sqrt','Real.sin','Real.cos','Real.exp','Int.cast','Int.floor'):
+        return ast.Call(func=ast.Name(id=op.split('.')[1],ctx=ast.Load()),args=args,keywords=[])
+    raise ValueError(op)
+
+
+def source_sum(terms):
+    total, bindings = {}, {}
+    for term in terms:
+        value = polynomial(source_ast(term['tree'],bindings))
+        if value != parse(term['text']):
+            return False
+        total = add(total,value)
+    return bool(terms) and not total
+
+
 def parse(raw):
+    # Legacy ambiguous negated power bases must never be scored.
+    for marker in re.finditer(r'−\(',raw):
+        depth = 1
+        for i in range(marker.end(),len(raw)):
+            depth += (raw[i]=='(')-(raw[i]==')')
+            if not depth:
+                if raw[i+1:].lstrip().startswith('^'):
+                    return None
+                break
     text = raw.replace('×', '*').replace('−', '-').replace('^', '**')
     text = re.sub(r"[^\W\d]\w*", lambda m: m[0] if m[0] in ATOMS else "v" + m[0].encode().hex(), text)
     try:
@@ -143,6 +191,8 @@ def cancels(terms):
             return False
         total = add(total, value)
     return not total
+assert not cancels([{'text':'((−(1) ^ 2) + (1 ^ 2))'}])
+assert parse('(((−(1)) ^ 2) + (1 ^ 2))') == {(): Fraction(2)}
 assert cancels([{'text': '(a − b) ^ 2'}, {'text': '−(a*a − 2*a*b + b*b)'}])
 assert not cancels([{'text': '1/3'}, {'text': '−(1/4)'}])
 assert not cancels([{'text': '…'}])
@@ -165,7 +215,7 @@ if __name__ == '__main__':
         r['body'] = int(r['body'])
         r['blocks'] = len(r['sums'])
         r['terms'] = sum(len(c['terms']) for c in r['sums'])
-        r['verified'] = sum(cancels(c['terms']) for c in r['sums'])
+        r['verified'] = sum(source_sum(c['terms']) for c in r['sums'])
         r['covered'] = (not r['truncated'] and r['verified'] == r['contradictions'] > 0
                         and r['visible'] == r['used'] and r['linked'] == r['squares'])
         r['gap'] = sum(gap_check(c) for c in r['sums'])
@@ -219,13 +269,21 @@ if __name__ == '__main__':
                 r['positive'] += 1
         r['extended'] = r['combined'] or (r['grouped'] and r['positive']==1)
         r['completeSigns'] = r['extended'] and r['eligible']==r['explained']
-        r['direct'] = r['grouped'] and bool(r['strategy'] or r['positive'])
+        # A local strict support is enough for the contradiction. A
+        # reconstructed strict sign must be available for the stronger score.
+        r['strictSupport'] = bool(plans and plans[0]['strict'] and any(
+            t['sign']=='<' for t in plans[0]['other']))
+        r['direct'] = (r['grouped'] and bool(r['strategy'] or r['positive'])
+                       and (not plans[0]['strict'] or r['strictSupport']))
+
         r['priorDirect'] = r['direct'] and (not r['normalized'] or plans[0]['factor']['witness'].get('alreadyPositive',False))
-        r['allSigns'] = r['direct'] and r['explained']==r['eligible']
+        r['allSigns'] = (r['direct'] and r['explained']==r['eligible']
+                         and (not plans[0]['strict'] or any(
+                             t.get('reason',{}).get('strict') for t in plans[0]['other'])))
         r['sos'] = r['strategy'] and len(plans[0]['weighted'])==len(plans[0]['other'])
         print(r['name'], r['body'], r['verified'], r['contradictions'], r['terms'], r['covered'], r['combined'], r['positive'], r['explained'], r['eligible'])
     for label in ['linarith', 'nlinarith', 'all']:
         group = [r for r in rows if not r.get('failed') and label in (r['tactic'], 'all')]
         print(label, len(group), {k: sum(r[k] for r in group) for k in (
             'body', 'stored', 'contradictions', 'blocks', 'terms', 'verified', 'used',
-            'visible', 'squares', 'linked', 'covered', 'truncated', 'plans', 'gap', 'facts', 'bases', 'supports', 'traced', 'strategy', 'grouped', 'reused', 'weighted', 'sos', 'exact', 'factored', 'combined', 'positive', 'extended', 'explained', 'eligible', 'completeSigns', 'normalized', 'cyclic', 'priorDirect', 'direct', 'allSigns')})
+            'visible', 'squares', 'linked', 'covered', 'truncated', 'plans', 'gap', 'facts', 'bases', 'supports', 'traced', 'strategy', 'grouped', 'reused', 'weighted', 'sos', 'exact', 'factored', 'combined', 'positive', 'extended', 'explained', 'eligible', 'completeSigns', 'normalized', 'cyclic', 'priorDirect', 'direct', 'allSigns', 'strictSupport')})

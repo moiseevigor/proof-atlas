@@ -1,6 +1,7 @@
+import {exercise} from './preservation.mjs'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-import {composition,certificate,formula,strategy} from '../src/proof_atlas/reader/public/proof-flow.js'
+import {composition,certificate,formula,strategy,arithmeticTree} from '../src/proof_atlas/reader/public/proof-flow.js'
 import {follow,ports} from '../src/proof_atlas/reader/public/term.js'
 import {binderUses} from '../src/proof_atlas/reader/public/locate.js'
 
@@ -46,6 +47,11 @@ function strategyAudit(z,argument,c,used,squares){
  function checkSign(p){
   if(!p)return
   if(p.children)return p.children.forEach(checkSign)
+  if(p.derived){
+   assert.ok(!p.route&&['Square','Numeral'].includes(p.rule))
+   follow(z,p.origin)
+   return
+  }
   follow(z,p.route)
   if(p.rule!=='Hypothesis')return
   assert.ok(p.route.startsWith('value')&&plan.contrary.startsWith(p.route+'/body/'))
@@ -66,13 +72,14 @@ function strategyAudit(z,argument,c,used,squares){
    assert.equal(formula(z,w.path),plan.factor.base)
   }
  }
- return {factor:plan.factor,lower,upper,opposite,other,supported,weighted,independent:plan.independent,
+ return {strict:plan.strict,factor:plan.factor,lower,upper,opposite,other,supported,weighted,independent:plan.independent,
   contrary:evidence.has(plan.contrary),hypotheses:used.filter(p=>evidence.has(p)).length,
   squares:matched.size}
 }
 const read=f=>readFileSync(process.argv[2]+'/'+f,'utf8')
 const chosen=JSON.parse(read('selection.json'))
-assert.equal(new Set(chosen.map(d=>d.name)).size,24)
+const initial=process.argv.includes('--initial')
+assert.equal(new Set(chosen.map(d=>d.name)).size,initial?20:24)
 const paths=read('paths.tsv').trim().split('\n').map(s=>s.split('\t')[1])
 const data=[]
 // Independent bottom-up scan of the complete body, with no composition pruning.
@@ -108,7 +115,7 @@ for(const {name,tactic} of chosen){
   let domain=z.children[node][0]
   while(z.kind[domain]===5)domain=z.children[domain][0]
   const head=z.payloads[domain].name
-  assert.ok(['Real','Nat','Eq','LT.lt','LE.le','GT.gt','GE.ge'].includes(head))
+  if(!initial)assert.ok(['Real','Nat','Eq','LT.lt','LE.le','GT.gt','GE.ge'].includes(head))
   if(head!=='Real'&&head!=='Nat'){
    if(binderUses(z,path).total)used.push(path)
   }
@@ -145,12 +152,13 @@ for(const {name,tactic} of chosen){
   assert.deepEqual(leaves,c.terms)
   const terms=c.terms.map(t=>{
    follow(z,t.proof)
-   return {sign:t.sign,text:formula(z,t.expr)}
+   return {tree:arithmeticTree(z,t.expr),sign:t.sign,text:formula(z,t.expr)}
   })
   assert.ok(terms.some(t=>t.sign==='<'))
   follow(z,c.identity)
   const plan=strategyAudit(z,{rows,truncated},c,used,squares)
-  sums.push({plan,terms,route,expanded:z.expanded[follow(z,route).node]})
+  const mutations=process.argv.includes('--mutate')?exercise(z,c,plan):undefined
+  sums.push({mutations,plan,terms,route,expanded:z.expanded[follow(z,route).node]})
  }
  data.push({name,tactic,body:z.expanded[z.value],stored:z.kind.length,truncated,
   used:used.length,visible:used.filter(p=>reached.has(p)).length,
