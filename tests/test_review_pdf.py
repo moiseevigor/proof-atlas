@@ -59,7 +59,9 @@ class ReviewCopy(unittest.TestCase):
         self.assertIn(r"\hypertarget{claim1}{}", source)
         # the mark in the article and the number beside the Lean result lead to each other
         self.assertIn(r"\marktarget{1}\leanmark{1}{1}", source)
-        self.assertIn(r"{mark1}\leansays", source)
+        self.assertIn(r"\leanhead{1}{Did the sample warm?}{mark1}", source)
+        self.assertEqual(source.count("The formal model uses integer tenths"), 1)
+        self.assertNotIn("Every Lean statement here was compiled", source)
 
     def test_lean_layout_and_links(self):
         self.lean()
@@ -77,6 +79,57 @@ class ReviewCopy(unittest.TestCase):
         self.assertEqual(links, {"Demo.lean:2", "Demo.lean:5", "Demo.lean:6"})
         self.assertEqual(links, set(re.findall(r"\\defhead\{([^}]*)\}", source)))
         self.assertEqual(counts["definitions"], 3)
+
+    def test_each_result_at_one_clause_has_its_own_link(self):
+        terms = json.loads((self.data / "atlas.json").read_bytes())
+        terms.append(dict(terms[0], title="Second result"))
+        (self.data / "atlas.json").write_text(json.dumps(terms))
+        books = json.loads((self.data / "books.json").read_bytes())
+        books[0]["claims"][1]["ids"].append(1)
+        (self.data / "books.json").write_text(json.dumps(books))
+        source, counts = review_pdf.latex(self.data)
+        self.assertEqual(counts["marks"], 2)
+        for number in (1, 2):
+            self.assertIn(rf"\leanmark{{{number}}}{{{number}}}", source)
+            self.assertEqual(source.count(rf"\marktarget{{{number}}}"), 1)
+            self.assertIn(rf"{{mark{number}}}", source)
+
+    def test_opening_passage_keeps_its_result_before_the_first_statement(self):
+        article = self.data / "temperature.tex"
+        article.write_text("An introductory estimate.\n" + article.read_text())
+        books = json.loads((self.data / "books.json").read_bytes())
+        for claim in books[0]["claims"]:
+            claim["line"] += 1
+            claim["end"] += 1
+        books[0]["passages"] = [dict(id="intro", line=1, end=1, ids=[0], scope="")]
+        (self.data / "books.json").write_text(json.dumps(books))
+        terms = json.loads((self.data / "atlas.json").read_bytes())
+        terms[0]["at"] = 1
+        (self.data / "atlas.json").write_text(json.dumps(terms))
+        source, _ = review_pdf.latex(self.data)
+        self.assertIn(r"\howto", source)
+        self.assertIn(r"\leanmark{1}{1}", source)
+        self.assertIn(r"\leanagain{1}", source)
+        self.assertEqual(source.count(r"\leanhead{1}"), 1)
+
+    def test_proof_stays_in_the_statement_row(self):
+        source, _ = review_pdf.latex(self.data)
+        between = source.split(r"\end{inference}", 1)[1].split(r"\begin{proof}", 1)[0]
+        self.assertNotIn(r"\switchcolumn", between)
+
+    def test_nested_proof_and_commented_boundaries(self):
+        article = self.data / "temperature.tex"
+        prefix = article.read_text().split(r"\begin{proof}", 1)[0]
+        article.write_text(prefix + r"""\begin{proof} % \end{proof}
+\begin{proof} A subclaim. \end{proof}
+Hence the result. % \begin{enumerate}
+\end{proof}
+Following discussion.
+""")
+        source, _ = review_pdf.latex(self.data)
+        proof = source.split("Following discussion.", 1)[0]
+        self.assertNotIn(r"\switchcolumn", proof.split(r"\end{inference}", 1)[1].rsplit(r"\end{proof}", 1)[0])
+        self.assertIn(r"\switchcolumn", proof.rsplit(r"\end{proof}", 1)[1])
 
     def test_nested_let_keeps_its_lines(self):
         self.lean()

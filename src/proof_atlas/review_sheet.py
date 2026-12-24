@@ -387,8 +387,11 @@ def lean(c, x, passage=False):
         used, sig = signature(d); file = d["module"].split(".")[-1] + ".lean"; space = spaces.get((file, d["line"]), ""); known = {k: v for u in used for k, v in typed(lex(u)).items()}; around = set().union(*(bound(lex(v)) for v in used)) if used else set(); name = esc(d["name"]).replace(".", r".\allowbreak ").replace(r"\_", r"\_\allowbreak ")
         foot = rf"{name} · {esc(d['module'].split('.')[-1])}.lean, line {d['line']}"
         if url: foot = rf"\href{{{url.replace('%', chr(92) + '%')}}}{{{foot}}}"
+        result_scope = ""
+        if d["scope"] and d["scope"] != x["scope"]:
+            result_scope = rf"\leansays{{{prose(d['scope'])}}}"
         whole = "".join(used + [sig]).count("\n") < 28      # a result stays on one page unless it is very long
-        out.append((r"\begin{onepiece}" if whole else "") + rf"\leanhead{{{count}}}{{{prose(d['title'])}}}{{{f'mark{count}' if n != (0, 0) else '' if passage else f'claim{c}'}}}\leansays{{{prose(d['scope'])}}}" + "".join(code(v, around, file, label="context" if n == 0 else r"\relax", space=space, types=known) for n, v in enumerate(used)) + code(sig, around, file, True, space=space, types=known) + rf"\leanfoot{{{foot}}}" + (r"\end{onepiece}" if whole else r"\vspace{4.2mm}"))
+        out.append((r"\begin{onepiece}" if whole else "") + rf"\leanhead{{{count}}}{{{prose(d['title'])}}}{{{f'mark{count}' if n != (0, 0) else '' if passage else f'claim{c}'}}}" + result_scope + "".join(code(v, around, file, label="context" if n == 0 else r"\relax", space=space, types=known) for n, v in enumerate(used)) + code(sig, around, file, True, space=space, types=known) + rf"\leanfoot{{{foot}}}" + (r"\end{onepiece}" if whole else r"\vspace{4.2mm}"))
     if repeat: out.append(r"\leanrepeat{" + r"\quad ".join(repeat) + "}")
     if brief:
         items = []
@@ -436,9 +439,16 @@ def concepts(c, x):
 begin, end = (next(i for i, l in enumerate(lines) if l.startswith(rf"\{w}{{document}}")) for w in ("begin", "end")) if whole else (-1, len(lines))
 # a row never starts inside a list of the article: the columns cannot be switched there. A statement inside one starts its row where the list begins
 list_depth, list_start, snap = 0, 0, {}
+proof_stack, proof_ends = [], {}
 for i, l in enumerate(lines[:end], 1):
     if list_depth: snap[i] = list_start
-    for m in re.finditer(r"\\(begin|end)\{(itemize|enumerate|description)\}", l):
+    active = re.split(r"(?<!\\)%", l, maxsplit=1)[0]
+    for match in re.finditer(r"\\(begin|end)\{proof\}", active):
+        if match[1] == "begin":
+            proof_stack.append(i)
+        elif proof_stack:
+            proof_ends[proof_stack.pop()] = i
+    for m in re.finditer(r"\\(begin|end)\{(itemize|enumerate|description)\}", active):
         if m[1] == "begin": list_start, list_depth = (list_start if list_depth else i), list_depth + 1
         else: list_depth -= 1
 at = {}
@@ -451,9 +461,13 @@ for x in claims:
     for pa, pb in x.get("proofs") or []:
         if last < pa <= last + 3: last = pb
     nxt = min((u for u in cuts if u > x["line"]), default=end + 1)
+    # ProofAtlas/2 gives the start of the proof and its PDF location.
+    # Only add a row break when the end of that proof is known.
+    if x.get("proof") and last < x["proof"][0] < nxt:
+        last = proof_ends.get(x["proof"][0], nxt - 1)
     if last + 1 < nxt and last + 1 not in snap and any(l.strip() for l in lines[last:nxt - 1]): cuts.add(last + 1)
 cuts = sorted(cuts)
-rows = [(None, begin + 2, cuts[0] - 1)] + [(at.get(a), a, b - 1) for a, b in zip(cuts, cuts[1:] + [end + 1])]
+rows = [(None, begin + 2, cuts[0] - 1 if cuts else end)] + [(at.get(a), a, b - 1) for a, b in zip(cuts, cuts[1:] + [end + 1])]
 body = []
 for cs, a, b in rows:
     c = cs[0] if cs else None
@@ -462,18 +476,22 @@ for cs, a, b in rows:
     if c is None and a == begin + 2:
         L = rf"\chainq{{{prose(tale['question'])}}}\concept{{Where this goes}}{{{prose(tale['lead'])}}}"
         L += r"\concept{The ideas, in order}{" + r"\par ".join(rf"\hangindent=4mm {i}.\enspace {prose(t)}" for i, (_, t, _) in enumerate(tale["groups"], 1)) + "}"
-        R = r"\howto"
+        R = r"\howto" + "\n" + R
     body.append((c, a, b, L, R, cs or []))
+marks_by_line = {}
+for (line_number, column), numbers in sorted(marks.items()):
+    marks_by_line.setdefault(line_number, []).append((column, numbers))
 marked = set()
 def spans(ns):
-    out = []
-    for n in sorted(ns):
-        if out and n == out[-1][1] + 1: out[-1][1] = n
-        else: out.append([n, n])
-    def targets(a, b):      # the first mark of a result is where its number on the right leads back to
-        new = [n for n in range(a, b + 1) if n not in marked]; marked.update(new)
-        return "".join(rf"\marktarget{{{n}}}" for n in new)
-    return "".join(targets(a, b) + rf"\leanmark{{{a}}}{{{a if a == b else f'{a}–{b}'}}}" for a, b in out)
+    """Each result has a clickable badge and one return destination."""
+    badges = []
+    for number in sorted(ns):
+        if number not in marked:
+            badges.append(rf"\marktarget{{{number}}}")
+            marked.add(number)
+        badges.append(rf"\leanmark{{{number}}}{{{number}}}")
+    return "".join(badges)
+
 def outside(path):
     """A file the article takes from beside itself. The edition does not carry it."""
     if not o.folder: raise ValueError(f"{bk['file']} uses {path}. Give the folder the article is in with --folder.")
@@ -482,9 +500,13 @@ def centre(a, b):
     out = []
     for n in range(a, b + 1):
         l = lines[n - 1]
-        for (ln, col), ns in sorted(marks.items(), reverse=True):
-            if ln == n: l = l[:col] + spans(ns) + l[col:]
-        out.append(l)
+        start = 0
+        parts = []
+        for col, numbers in marks_by_line.get(n, []):
+            parts.extend((l[start:col], spans(numbers)))
+            start = col
+        parts.append(l[start:])
+        out.append("".join(parts))
     t = "\n".join(out).replace(r"\textwidth", r"\linewidth")
     t = re.sub(r"(\\includegraphics(?:\[[^\]]*\])?\{|\\bibliography\{)([^}]*)\}", lambda m: m[1] + ",".join(outside(p.strip()) for p in m[2].split(",")) + "}", t)
     t = re.sub(r"\\begin\{(figure|table)\}(\[[^\]]*\])?", r"\\begin{\1}[H]", t)
@@ -497,7 +519,10 @@ tex = braced("\n".join(lines[:begin])) if whole else r"\documentclass{article}\u
 tex = re.sub(r"\\documentclass(\[[^\]]*\])?", r"\\documentclass[12pt]", tex).replace(r"\documentclass[12pt]{article}", r"\documentclass[14pt]{extarticle}"); tex = re.sub(r"\\usepackage(\[[^\]]*\])?\{(geometry|microtype)\}\n", "", tex)
 tex = re.sub(r"\\usepackage(\[[^\]]*\])?\{hyperref\}", "", tex)
 style = (Path(__file__).parent / "review_sheet.tex").read_text()
-doc = [tex, style, r"\begin{document}", rf"\sheettitle{{{esc(conf['name'])}}}{{{prose(tale['title'])}}}"]; three = False
+running_title = esc(conf["name"])
+if conf["name"].strip().casefold() != tale["title"].strip().casefold():
+    running_title += " · " + prose(tale["title"])
+doc = [tex, style, r"\begin{document}", rf"\sheettitle{{{running_title}}}"]; three = False
 for k, (c, a, b, L, R, cs) in enumerate(body):
     if not L and not R and (b - a > 40 or lines[a - 1].startswith((r"\bibliographystyle", r"\begin{thebib"))):      # a long stretch with nothing to say beside it takes the whole page, in two columns
         if three: doc.append(r"\end{paracol}"); three = False
