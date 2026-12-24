@@ -13,6 +13,7 @@ export const standardArithmetic=new Set([
  'HDiv.hDiv:Real,Real,Real,instHDiv(Real,DivInvMonoid.toDiv(Real,DivisionRing.toDivInvMonoid(Real,Field.toDivisionRing(Real,Real.instField))))',
  'HDiv.hDiv:Real,Real,Real,instHDiv(Real,DivInvMonoid.toDiv(Real,GroupWithZero.toDivInvMonoid(Real,DivisionSemiring.toGroupWithZero(Real,Semifield.toDivisionSemiring(Real,Field.toSemifield(Real,Real.instField))))))',
  'HDiv.hDiv:Real,Real,Real,instHDiv(Real,DivInvMonoid.toDiv(Real,Real.instDivInvMonoid))',
+ 'HMul.hMul:Int,Int,Int,instHMul(Int,Int.instMul)',
  'HMul.hMul:Real,Real,Real,instHMul(Real,Distrib.toMul(Real,instDistribOfSemiring(Real,CommSemiring.toSemiring(Real,Real.instCommSemiring))))',
  'HMul.hMul:Real,Real,Real,instHMul(Real,Distrib.toMul(Real,instDistribOfSemiring(Real,DivisionSemiring.toSemiring(Real,Semifield.toDivisionSemiring(Real,Field.toSemifield(Real,Real.instField))))))',
  'HMul.hMul:Real,Real,Real,instHMul(Real,Distrib.toMul(Real,instDistribOfSemiring(Real,Real.semiring)))',

@@ -166,6 +166,7 @@ assert.equal(formula(fixture(0),'type/body/fn/arg'),'(((−(x)) ^ 2) + (x ^ 2))'
 assert.equal(formula(fixture(1),'type/fn/arg'),'(((−(1)) ^ 2) + (1 ^ 2))')
 assert.equal(arithmeticTree(fixture(2),'type/fn/arg'),undefined)
 assert.equal(formula(fixture(2),'type/fn/arg'),'…')
+assert.equal(formula(fixture(3),'type/fn/arg'),'(2 × 3)')
 if(!process.argv[2])process.exit(0)
 
 const read=path=>readFileSync(process.argv[2]+path)

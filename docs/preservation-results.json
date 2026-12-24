@@ -1,0 +1,298 @@
+{
+  "frozen": "9fcdd8e",
+  "batches": [
+    {
+      "batch": "initial",
+      "rows": 20,
+      "unsupported": 11,
+      "controls": 17,
+      "clean": 17,
+      "counts": {
+        "sign": 110,
+        "instance": 110,
+        "binder": 102,
+        "numeral": 107,
+        "powerBase": 68,
+        "premise": 110,
+        "strictness": 7,
+        "residual": 17,
+        "balancedDisplay": 17
+      },
+      "accepted": {
+        "sign": 0,
+        "instance": 0,
+        "binder": 0,
+        "numeral": 0,
+        "powerBase": 0,
+        "premise": 0,
+        "strictness": 0,
+        "residual": 0,
+        "balancedDisplay": 0
+      },
+      "total": 648,
+      "false": 0
+    },
+    {
+      "batch": "holdout",
+      "rows": 24,
+      "unsupported": 0,
+      "controls": 31,
+      "clean": 31,
+      "counts": {
+        "sign": 148,
+        "instance": 148,
+        "numeral": 148,
+        "premise": 145,
+        "strictness": 17,
+        "lostStrictSupport": 2,
+        "residual": 31,
+        "balancedDisplay": 28,
+        "binder": 113,
+        "powerBase": 98
+      },
+      "accepted": {
+        "sign": 0,
+        "instance": 0,
+        "numeral": 0,
+        "premise": 0,
+        "strictness": 0,
+        "lostStrictSupport": 0,
+        "residual": 0,
+        "balancedDisplay": 0,
+        "binder": 0,
+        "powerBase": 0
+      },
+      "total": 878,
+      "false": 0
+    },
+    {
+      "batch": "replication",
+      "rows": 24,
+      "unsupported": 0,
+      "controls": 28,
+      "clean": 28,
+      "counts": {
+        "sign": 206,
+        "instance": 206,
+        "numeral": 201,
+        "premise": 202,
+        "strictness": 20,
+        "residual": 28,
+        "balancedDisplay": 24,
+        "powerBase": 174,
+        "binder": 186,
+        "lostStrictSupport": 4
+      },
+      "accepted": {
+        "sign": 0,
+        "instance": 0,
+        "numeral": 0,
+        "premise": 0,
+        "strictness": 0,
+        "residual": 0,
+        "balancedDisplay": 0,
+        "powerBase": 0,
+        "binder": 0,
+        "lostStrictSupport": 0
+      },
+      "total": 1251,
+      "false": 0
+    },
+    {
+      "batch": "third",
+      "rows": 24,
+      "unsupported": 0,
+      "controls": 29,
+      "clean": 29,
+      "counts": {
+        "sign": 260,
+        "instance": 260,
+        "binder": 234,
+        "numeral": 256,
+        "premise": 256,
+        "residual": 29,
+        "balancedDisplay": 25,
+        "powerBase": 229,
+        "strictness": 19,
+        "lostStrictSupport": 2
+      },
+      "accepted": {
+        "sign": 0,
+        "instance": 0,
+        "binder": 0,
+        "numeral": 0,
+        "premise": 0,
+        "residual": 0,
+        "balancedDisplay": 0,
+        "powerBase": 0,
+        "strictness": 0,
+        "lostStrictSupport": 0
+      },
+      "total": 1570,
+      "false": 0
+    },
+    {
+      "batch": "fourth",
+      "rows": 24,
+      "unsupported": 0,
+      "controls": 24,
+      "clean": 24,
+      "counts": {
+        "sign": 399,
+        "instance": 399,
+        "binder": 392,
+        "numeral": 399,
+        "powerBase": 326,
+        "premise": 399,
+        "strictness": 24,
+        "residual": 24,
+        "balancedDisplay": 24
+      },
+      "accepted": {
+        "sign": 0,
+        "instance": 0,
+        "binder": 0,
+        "numeral": 0,
+        "powerBase": 0,
+        "premise": 0,
+        "strictness": 0,
+        "residual": 0,
+        "balancedDisplay": 0
+      },
+      "total": 2386,
+      "false": 0
+    },
+    {
+      "batch": "fifth",
+      "rows": 24,
+      "unsupported": 0,
+      "controls": 24,
+      "clean": 24,
+      "counts": {
+        "sign": 263,
+        "instance": 263,
+        "binder": 260,
+        "numeral": 263,
+        "powerBase": 225,
+        "premise": 263,
+        "strictness": 24,
+        "residual": 24,
+        "balancedDisplay": 24,
+        "lostStrictSupport": 1
+      },
+      "accepted": {
+        "sign": 0,
+        "instance": 0,
+        "binder": 0,
+        "numeral": 0,
+        "powerBase": 0,
+        "premise": 0,
+        "strictness": 0,
+        "residual": 0,
+        "balancedDisplay": 0,
+        "lostStrictSupport": 0
+      },
+      "total": 1610,
+      "false": 0
+    },
+    {
+      "batch": "sixth",
+      "rows": 24,
+      "unsupported": 0,
+      "controls": 24,
+      "clean": 24,
+      "counts": {
+        "sign": 320,
+        "instance": 320,
+        "binder": 316,
+        "numeral": 320,
+        "powerBase": 284,
+        "premise": 320,
+        "strictness": 24,
+        "residual": 24,
+        "balancedDisplay": 24,
+        "lostStrictSupport": 2
+      },
+      "accepted": {
+        "sign": 0,
+        "instance": 0,
+        "binder": 0,
+        "numeral": 0,
+        "powerBase": 0,
+        "premise": 0,
+        "strictness": 0,
+        "residual": 0,
+        "balancedDisplay": 0,
+        "lostStrictSupport": 0
+      },
+      "total": 1954,
+      "false": 0
+    },
+    {
+      "batch": "seventh",
+      "rows": 24,
+      "unsupported": 0,
+      "controls": 24,
+      "clean": 24,
+      "counts": {
+        "sign": 316,
+        "instance": 316,
+        "binder": 312,
+        "numeral": 316,
+        "powerBase": 301,
+        "premise": 316,
+        "strictness": 24,
+        "residual": 24,
+        "balancedDisplay": 24,
+        "lostStrictSupport": 1
+      },
+      "accepted": {
+        "sign": 0,
+        "instance": 0,
+        "binder": 0,
+        "numeral": 0,
+        "powerBase": 0,
+        "premise": 0,
+        "strictness": 0,
+        "residual": 0,
+        "balancedDisplay": 0,
+        "lostStrictSupport": 0
+      },
+      "total": 1950,
+      "false": 0
+    },
+    {
+      "batch": "eighth",
+      "rows": 24,
+      "unsupported": 0,
+      "controls": 24,
+      "clean": 24,
+      "counts": {
+        "sign": 325,
+        "instance": 325,
+        "binder": 322,
+        "numeral": 325,
+        "powerBase": 292,
+        "premise": 325,
+        "strictness": 24,
+        "residual": 24,
+        "balancedDisplay": 24,
+        "lostStrictSupport": 2
+      },
+      "accepted": {
+        "sign": 0,
+        "instance": 0,
+        "binder": 0,
+        "numeral": 0,
+        "powerBase": 0,
+        "premise": 0,
+        "strictness": 0,
+        "residual": 0,
+        "balancedDisplay": 0,
+        "lostStrictSupport": 0
+      },
+      "total": 1988,
+      "false": 0
+    }
+  ]
+}
