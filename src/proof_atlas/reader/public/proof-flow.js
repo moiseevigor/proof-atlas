@@ -664,7 +664,7 @@ arithmetic('lt_irrefl',4,'Contradiction by irreflexivity','Strict self-inequalit
 for(const [name,n] of [['add_lt_of_neg_of_le',9],['add_lt_of_le_of_neg',9],['add_nonpos',8],['add_neg',8]]){
  arithmetic(name,n,'Add bounds','First bound','Second bound')
 }
-for(const name of ['lt_of_lt_of_eq','le_of_le_of_eq','lt_of_eq_of_lt']){
+for(const name of ['lt_of_lt_of_eq','le_of_le_of_eq','lt_of_eq_of_lt','le_of_eq_of_le']){
  arithmetic(name,7,'Combine a bound and an equality','First fact','Second fact')
 }
 for(const name of ['mul_nonpos','mul_neg','mul_eq']){
@@ -909,6 +909,10 @@ function signReader(z,inputs){
   if(z.kind[node]===0)return scope[z.payloads[node].index]?.path
   const {name,args}=spine(z,node)
   if(name==='OfNat.ofNat'&&args.length===3&&z.kind[args[1]]===9)return String(z.payloads[args[1]].value)
+  if(name==='Real.sqrt'&&args.length===1){
+   const operand=key(path+'/arg')
+   if(operand)return 'sqrt('+operand+')'
+  }
   if(operators.has(name)&&args.length===6){
    const a=key(path+'/fn/arg'),b=key(path+'/arg')
    if(a&&b)return '('+a+operators.get(name)+b+')'
