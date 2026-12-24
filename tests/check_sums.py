@@ -126,6 +126,12 @@ for r in rows:
                     and r['visible'] == r['used'] and r['linked'] == r['squares'])
     r['gap'] = sum(gap_check(c) for c in r['sums'])
     plans = [c['plan'] for c in r['sums'] if c.get('plan')]
+    for block in r['sums']:
+        if block.get('plan'):
+            for sq in block['plan']['weighted']:
+                assert int(sq['weight'])>0
+                assert cancels([block['terms'][sq['index']], {'text': sq['weight']+' × ('+sq['base']+') ^ 2'}])
+    r['weighted'] = sum(len(p['weighted']) for p in plans)
     r['plans'] = len(plans)
     r['facts'] = sum(p['hypotheses'] for p in plans)
     r['bases'] = sum(p['squares'] for p in plans)
@@ -137,9 +143,10 @@ for r in rows:
                     and plans[0]['contrary'] and r['facts']==r['used'] and r['bases']==r['squares']
                     and grouped_check(r['sums'][0]))
     r['reused'] = sum(len(p['opposite'])>1 for p in plans)
+    r['sos'] = r['strategy'] and len(plans[0]['weighted'])==len(plans[0]['other'])
     print(r['name'], r['body'], r['verified'], r['contradictions'], r['terms'], r['covered'], r['strategy'])
 for label in ['linarith', 'nlinarith', 'all']:
     group = [r for r in rows if not r.get('failed') and label in (r['tactic'], 'all')]
     print(label, len(group), {k: sum(r[k] for r in group) for k in (
         'body', 'stored', 'contradictions', 'blocks', 'terms', 'verified', 'used',
-        'visible', 'squares', 'linked', 'covered', 'truncated', 'plans', 'gap', 'facts', 'bases', 'supports', 'traced', 'strategy', 'grouped', 'reused')})
+        'visible', 'squares', 'linked', 'covered', 'truncated', 'plans', 'gap', 'facts', 'bases', 'supports', 'traced', 'strategy', 'grouped', 'reused', 'weighted', 'sos')})

@@ -285,7 +285,11 @@ export function proofFlow(host,z,inputs,visit){
   add(panel,'b','Argument behind the sum')
   link(panel,'Goal',s.lower+(s.strict?' < ':' ≤ ')+s.upper,s.root)
   const opposite=s.parts.filter(p=>p.kind==='Opposite bound')
-  link(panel,'Assume the opposite',s.upper+(s.strict?' ≤ ':' < ')+s.lower,s.contrary)
+  if(s.independent){
+   add(panel,'b','Contradiction without the goal')
+   add(panel,'p','The proof derives a contradiction without using the opposite bound. Check the hypotheses below.')
+   link(panel,'Unused assumption',preview(z,s.contrary+'/domain'),s.contrary)
+  }else link(panel,'Assume the opposite',s.upper+(s.strict?' ≤ ':' < ')+s.lower,s.contrary)
   const groups=new Map()
   for(const p of s.parts){
    if(!groups.has(p.kind))groups.set(p.kind,[])
@@ -298,8 +302,20 @@ export function proofFlow(host,z,inputs,visit){
    for(const w of witnesses)link(list,'Supports term '+w.number,'0 ≤ ('+w.label+')²',w.route)
   }
   const strict=s.parts.filter(p=>p.term.sign==='<').map(p=>p.term.number)
-  add(panel,'p',opposite.length===1?'The opposite bound enters term '+opposite[0].term.number+'.':opposite.length?'The opposite bound enters terms '+opposite.map(p=>p.term.number).join(', ')+'.':'No direct use of the opposite bound was traced.')
+  if(!s.independent)add(panel,'p',opposite.length===1?'The opposite bound enters term '+opposite[0].term.number+'.':opposite.length?'The opposite bound enters terms '+opposite.map(p=>p.term.number).join(', ')+'.':'No direct use of the opposite bound was traced.')
   const support=s.parts.filter(p=>p.kind!=='Opposite bound')
+  const explicit=support.filter(p=>p.square)
+  if(explicit.length){
+   const squares=add(panel,'details','')
+   const direct=opposite.length===1&&explicit.length===support.length
+   squares.open=direct&&explicit.length<=4
+   add(squares,'summary',direct?'Sum of squares · '+explicit.length:'Weighted squares · '+explicit.length)
+   add(squares,'p',direct?'The isolated term equals the sum of these squares, with the displayed weights.':'These squares contribute to the rearranged sum. Other terms are listed separately.')
+   for(const {square,term} of explicit){
+    const coefficient=square.weight==='1'?'':square.weight+' × '
+    link(squares,'From term '+term.number,coefficient+'('+square.base+')²',square.route)
+   }
+  }
   if(opposite.length&&support.length&&!s.parts.some(p=>p.contribution.includes('…'))){
    const single=opposite.length===1
    const gap=add(panel,'details','')
@@ -817,6 +833,34 @@ export function certificate(z,route){
  return {route,tree,terms,identity:rewrite[2],sum:bound[2]}
 }
 
+// Recognize only literal positive integer multiples of 0 − b². The
+// coefficient and base come from the signed expression, and the witness
+// must use the same base in the same binder scope.
+function weightedSquare(z,term,bases){
+ if(term.sign!=='≤'||!bases.length)return
+ const {node,scope}=follow(z,term.expr)
+ let power=node,weight='1'
+ function numeral(i){
+  const n=spine(z,i)
+  if(n.name==='OfNat.ofNat'&&n.args.length===3&&z.kind[n.args[1]]===9)return z.payloads[n.args[1]].value
+ }
+ const product=spine(z,node)
+ if(product.name==='HMul.hMul'&&product.args.length===6){
+  weight=numeral(product.args[4])
+  if(!weight||!/^[1-9][0-9]*$/.test(weight))return
+  power=product.args[5]
+ }
+ const diff=spine(z,power)
+ if(diff.name!=='HSub.hSub'||diff.args.length!==6||numeral(diff.args[4])!=='0')return
+ const square=spine(z,diff.args[5])
+ if(square.name!=='HPow.hPow'||square.args.length!==6||numeral(square.args[5])!=='2')return
+ for(const b of bases){
+  const witness=follow(z,b.base)
+  if(witness.scope.length!==scope.length||!scope.every((v,i)=>v.path===witness.scope[i].path))continue
+  if(!b.label.includes('…')&&sameArithmetic(z,witness.node,square.args[4]))return {weight,base:b.label,route:b.route}
+ }
+}
+
 // A strategy is a reading of one compiled inequality proof. Attribute evidence
 // to the summand whose sign proof contains the exact occurrence.
 export function strategy(z,argument,c){
@@ -854,8 +898,8 @@ export function strategy(z,argument,c){
   const kind=usesGoal?'Opposite bound':t.sign==='='?'Identities':bases.length?'Square bounds':facts.length?'Hypothesis bounds':'Other bounds'
   const expr=formula(z,t.expr)
   const contribution=expr.startsWith('(0 − ')&&expr.endsWith(')')?expr.slice(5,-1):'−('+expr+')'
-  return {kind,facts,bases,term:t,contribution}
+  return {kind,facts,bases,term:t,contribution,square:weightedSquare(z,t,bases)}
  })
- return {parts,contrary,root,strict:call.name==='lt_of_not_ge',
+ return {parts,contrary,root,independent:hits.total===0,strict:call.name==='lt_of_not_ge',
   lower:formula(z,call.args[2]),upper:formula(z,call.args[3])}
 }

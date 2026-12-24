@@ -68,3 +68,5 @@ Use proof-atlas citations --help to inspect the available scan and export modes.
 Use pack --path-guide with a portable joint scan. The comparison records an editorial interpretation of a specific excerpt and a formal premise. Readers still need to decide whether they agree.
 
 In a recognized arithmetic contradiction the reader groups signed terms above a cancellation link. Select a term to inspect its proof, or select the equality to see the rewrite that closes the argument. See the [arithmetic evaluation](arithmetic.md) for the scope of these labels.
+
+For direct inequality proofs, **Argument behind the sum** groups terms by use of the opposite bound and traces supporting squares and hypotheses. Select a fact to open its occurrence in the sign proof. [Strategy evidence](strategy.md) defines the two coverage measures and explains when a contradiction can be independent of the goal.

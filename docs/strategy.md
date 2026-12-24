@@ -25,3 +25,9 @@ All 399 signed terms retained their routes. The Chrome component test at 360 px 
 ### A contradiction independent of the goal
 
 In plus_33177, the negated goal has no references. Of five outer hypotheses, the proof uses the two equalities abc = 1 and a² + b² + c² + 2abc = 1. Substitution gives a² + b² + c² = −1, contradicting nonnegativity. A separate Lean theorem derived False from only these equalities and reported propext, Classical.choice and Quot.sound. This proof passed the cancellation check and failed both goal-dependent criteria. It remains in their denominators. An independent contradiction is a different proof strategy, not an invalid Lean theorem.
+
+## Follow-up after inspection
+
+The reader separately marks an unused contrary binder when its complete scoped reference count is zero. It recognizes a direct square contribution only for an unweighted or positive integer multiple of zero minus a square, with a matching square proof in the same scope. The audit independently expands the displayed weighted base and checks it against the original signed term. In batch four this found 35 direct square contributions. Four proofs passed the constant-gap check with every supporting term of this form. These are exploratory counts. More involved products of squares are outside this template. The updated Chrome test checked 3,413 links.
+
+For reproducibility use the arithmetic commands with the three prior output directories named holdout, replication and third beside the new destination. The initial result uses commit 747e929. The accompanying checker uses exact polynomial arithmetic with matching function applications and symbolic quotients treated as atoms. The sample comes from Goedel-LM/Lean-workbook-proofs at b731852af8d8ab11498fda27bce9020738c01c59. Attribution to Goedel-Prover-SFT comes from the publisher. This evaluation did not observe the original generation runs.

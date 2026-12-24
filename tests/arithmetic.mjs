@@ -19,7 +19,7 @@ function strategyAudit(z,argument,c,used,squares){
  assert.equal(plan.lower,lower)
  assert.equal(plan.upper,upper)
  assert.equal(plan.strict,['LT.lt','GT.gt'].includes(target.name))
- const evidence=new Set(),matched=new Set(),opposite=[],other=[]
+ const evidence=new Set(),matched=new Set(),opposite=[],other=[],weighted=[]
  let supported=0
  for(const part of plan.parts){
   const t=part.term
@@ -38,10 +38,12 @@ function strategyAudit(z,argument,c,used,squares){
   if(part.kind==='Opposite bound')opposite.push(t.number-1)
   else{
    other.push({text:part.contribution})
+   if(part.square)weighted.push({index:t.number-1,weight:part.square.weight,base:part.square.base})
    if(part.bases.length||part.facts.length)supported++
   }
  }
- return {lower,upper,opposite,other,supported,
+ assert.equal(plan.independent,binderUses(z,plan.contrary).total===0)
+ return {lower,upper,opposite,other,supported,weighted,independent:plan.independent,
   contrary:evidence.has(plan.contrary),hypotheses:used.filter(p=>evidence.has(p)).length,
   squares:matched.size}
 }
