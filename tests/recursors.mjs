@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import {createHash} from 'node:crypto'
-import {stepIndex} from '../src/proof_atlas/reader/public/proof-flow.js'
+import {composition,stepIndex} from '../src/proof_atlas/reader/public/proof-flow.js'
 import {catalogue} from '../src/proof_atlas/reader/public/recursors.js'
 import {follow} from '../src/proof_atlas/reader/public/term.js'
 
@@ -42,6 +42,15 @@ for(const [name,n,roles] of [['List.casesOn',5,['input','input']],['List.rec',5,
  const z=call(name,n)
  assert.deepEqual(stepIndex(z).ruleAt(z.value).branches[1][2],roles)
 }
+// A shared proof argument retains a distinct occurrence in each premise.
+const chain=call('Eq.trans',6)
+chain.children[chain.value][1]=chain.children[chain.value-2][1]
+const tree=composition(chain)
+assert.deepEqual(tree.rows.map(r=>r.route),['value','value/fn/arg','value/arg'])
+assert.equal(tree.rows[0].edges[0].path,'value/fn/fn/fn/arg')
+assert.equal(composition(chain,1).truncated,true)
+for(const n of [5,7])assert.equal(composition(call('Eq.trans',n)).rows[0].title,undefined)
+assert.equal(composition(call('Unknown.intro',4)).rows[0].title,undefined)
 const shared=call('Or.casesOn',6)
 for(let i=0;i<64;i++){
  shared.children.push([shared.value,shared.value])
@@ -131,12 +140,12 @@ async function testBrowser(browser){
   if(file==='proof.json')return route.fulfill({contentType:'application/json',body:packet})
   return route.fulfill({path:'src/proof_atlas/reader/public/'+file})
  })
- let packet,rendered=0
+ let packet,rendered=0,squareClicks=0,proofViews=0
  await page.goto('http://localhost/')
  for(const d of rows.filter(d=>d.kind==='theorem'&&d.bodyAvailable)){
   packet=gunzipSync(read(d.indexFile))
   assert.equal(hash(packet),d.indexSha256)
-  rendered+=await page.evaluate(async()=>{
+  const result=await page.evaluate(async()=>{
    const {proofFlow,stepIndex}=await import('/proof-flow.js')
    const {readerInputs}=await import('/inputs.js')
    const {follow}=await import('/term.js')
@@ -162,9 +171,38 @@ async function testBrowser(browser){
      if(host.scrollWidth>host.clientWidth+1)throw Error('Overflow '+rule.name)
     }
    }
-   return checked
+   if(checked)return {checked}
+   host.onclick=e=>{
+    const button=e.target.closest('button[data-route]')
+    if(button)show(button.dataset.route)
+   }
+   const panel=()=>host.querySelector('.composition')
+   if(!panel())throw Error('Missing composition')
+   const squares=()=>[...panel().querySelectorAll('details button')].filter(b=>b.querySelector('small').textContent==='Square bound')
+   const paths=squares().map(b=>b.dataset.route)
+   for(const path of paths){
+    const button=squares().find(b=>b.dataset.route===path)
+    button.closest('details').open=true
+    button.click()
+    const active=panel().querySelector(':scope > button[aria-current]')
+    if(active?.dataset.route!==path||active.querySelector('span').textContent!=='sq_nonneg')throw Error('Wrong square')
+    if(host.scrollWidth>host.clientWidth+1)throw Error('Composition overflow')
+    const parent=panel().querySelector(':scope > button')
+    const route=parent.dataset.route
+    parent.click()
+    if(panel().querySelector(':scope > button[aria-current]')?.dataset.route!==route)throw Error('Wrong parent')
+   }
+   return {checked,squares:paths.length}
   })
+  rendered+=result.checked
+  if(!result.checked){
+   proofViews++
+   squareClicks+=result.squares
+  }
  }
+ assert.equal(proofViews,16)
+ assert.equal(squareClicks,75)
+ console.log('Chrome verified',proofViews,'compositions and',squareClicks,'square links and returns')
  assert.equal(rendered,links)
  console.log('Chrome verified',rendered,'rendered links')
 }

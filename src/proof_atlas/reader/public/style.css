@@ -562,6 +562,30 @@
   opacity: 0.45;
   cursor: default;
 }
+.se2_atlas .proofFlow .composition .premiseList {
+  border-left: 2px solid #699892;
+  padding-left: 12px;
+  margin: 6px 0 8px 8px;
+}
+.se2_atlas .proofFlow .composition .premiseList button {
+  position: relative;
+}
+.se2_atlas .proofFlow .composition .premiseList button::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: 13px;
+  border-top: 1px solid #699892;
+}
+.se2_atlas .proofFlow .composition details {
+  margin-top: 10px;
+  max-height: 18rem;
+  overflow: auto;
+}
+.se2_atlas .proofFlow .composition summary {
+  font: 600 13px/1.5 system-ui;
+}
 .se2_atlas .proofFlow .flowBranches {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

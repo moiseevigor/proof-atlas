@@ -107,7 +107,7 @@ export function stepIndex(z){
 const binary=new Map([
  ['Eq',[3,'=']],['Ne',[3,'≠']],['LT.lt',[4,'<']],['LE.le',[4,'≤']],
  ['And',[2,'∧']],['Or',[2,'∨']],['Iff',[2,'↔']],['HMod.hMod',[6,'%']],
- ['HAdd.hAdd',[6,'+']],['HMul.hMul',[6,'×']],['HPow.hPow',[6,'^']]
+ ['HSub.hSub',[6,'−']],['HDiv.hDiv',[6,'/']],['HAdd.hAdd',[6,'+']],['HMul.hMul',[6,'×']],['HPow.hPow',[6,'^']]
 ])
 const propositions=new Map([['Eq',3],['Ne',3],['LT.lt',4],['LE.le',4],['And',2],['Or',2],['Iff',2],['Not',1],['Exists',2],['True',0],['False',0]])
 function localName(z,node){
@@ -158,6 +158,18 @@ function preview(z,path){
 
 export function proofFlow(host,z,inputs,visit){
  const index=stepIndex(z)
+ const argument=composition(z)
+ const byRoute=new Map(argument.rows.map(row=>[row.route,row]))
+ const squares=argument.rows.filter(row=>row.name==='sq_nonneg')
+ const sources=new Map()
+ for(const step of argument.rows){
+  for(const edge of step.edges){
+   if(edge.role!=='Function'&&edge.role!=='Binder')continue
+   const ref=follow(z,edge.role==='Function'?edge.path:step.route)
+   const binder=ref.scope[z.payloads[ref.node].index]
+   if(binder&&z.kind[binder.node]===6&&!sources.has(binder.path))sources.set(binder.path,step.route)
+  }
+ }
  const selected={reductions:1n,cases:1n,locals:1n}
  let current,selection
  function add(parent,tag,text){
@@ -260,6 +272,57 @@ export function proofFlow(host,z,inputs,visit){
    if(args.open&&!offset)page()
   }
  }
+ function showComposition(){
+  const {rows,truncated}=argument
+  if(!rows[0].title)return
+  const group=add(host,'section','')
+  group.className='composition'
+  add(group,'b','Proof composition')
+  let step=rows[0]
+  for(const row of rows){
+   if((current===row.route||current.startsWith(row.route+'/'))&&row.route.length>=step.route.length)step=row
+  }
+  if(step.parent){
+   link(group,'Return to inference',byRoute.get(step.parent).title,step.parent)
+  }
+  link(group,step.title||'Unresolved inference',step.name||step.opaque||preview(z,step.route),step.route)
+  if(step.name){
+   const {args}=applicationSpine(z,step.route)
+   const term=i=>'('+preview(z,args[i])+')'
+   if(step.name==='Eq.trans')add(group,'p',term(1)+' = '+term(2)+' = '+term(3))
+   if(step.name==='sq_nonneg')add(group,'p','0 ≤ '+term(6)+'²')
+   if(step.name==='le_of_not_gt')add(group,'p',term(2)+' ≤ '+term(3))
+   if(step.name==='Mathlib.Tactic.Linarith.lt_irrefl')add(group,'p',term(2)+' < '+term(2))
+  }
+  if(step.route!==rows[0].route)link(group,'Return to result',rows[0].title,rows[0].route)
+  if(step.edges.length){
+   const premises=add(group,'div','')
+   premises.className='premiseList'
+   for(const {role,path,target} of step.edges){
+    const row=byRoute.get(target)
+    const label=row?.title||row?.opaque||preview(z,target)
+    link(premises,role,label,target)
+    if(path!==target)link(premises,'Full premise',preview(z,path),path)
+   }
+  }
+  if(step.opaque)add(group,'p','The rule for this term is unknown. Inspect the application below.')
+  if(sources.size){
+   const list=add(group,'details','')
+   add(list,'summary','Inputs reached · '+sources.size)
+   for(const [path,use] of sources){
+    const binder=follow(z,path).node
+    link(list,'Referenced input',localName(z,binder)+' : '+preview(z,path+'/domain'),use)
+   }
+  }
+  if(squares.length){
+   const facts=add(group,'details','')
+   add(facts,'summary','Nonnegative squares · '+squares.length+' uses')
+   for(const row of squares){
+    link(facts,'Square bound','0 ≤ ('+preview(z,row.edges[0].path)+')²',row.route)
+   }
+  }
+  if(truncated)add(group,'p','Showing the first 1,536 steps. Further terms remain in the tree.')
+ }
  function render(route){
   current=route
   selection=follow(z,route)
@@ -283,6 +346,7 @@ export function proofFlow(host,z,inputs,visit){
   if(offset)link(start,'Earlier inputs','← '+offset+' preceding',inputs.rows[offset-6].proof)
   if(offset+6<inputs.rows.length)link(start,'More inputs','Next →',inputs.rows[offset+6].proof)
   if(inputs.remaining)link(start,'Statement','Inspect unpaired inputs','type')
+  showComposition()
   let localGroup,localPath
   if(index.locals.total){
    const [group,path]=section('locals','Local step')
@@ -372,4 +436,141 @@ export function proofFlow(host,z,inputs,visit){
   add(host,'p','Structural previews omit arguments. Counts include nested types. Only recognized eliminations are shown. Slots use Lean 4.33.1 conventions. Select any label to inspect its exact term.')
  }
  return render
+}
+
+// Follow only explicit premise positions. Stop at unfamiliar calls, even if
+// a familiar proof constant occurs somewhere in their arguments.
+const compositionRules=new Map()
+function register(name,arity,title,...roles){
+ compositionRules.set(name,{arity,title,roles})
+}
+register('Exists.intro',4,'Give a witness','Witness','Verify')
+register('Iff.intro',4,'Prove both implications','Forward','Reverse')
+register('And.intro',4,'Prove the conjunction','Left fact','Right fact')
+register('Not.intro',2,'Prove a negation','Derivation')
+register('le_of_not_gt',5,'Exclude the strict reverse inequality','Contradiction')
+register('lt_of_not_ge',5,'Exclude the reverse bound','Contradiction')
+register('of_eq_true',2,'Reduce the proposition to True','Equality')
+register('Eq.trans',6,'Chain equalities','First equality','Second equality')
+register('Eq.mp',4,'Rewrite a proof','Type equality','Original proof')
+register('Eq.mpr',4,'Rewrite a proof backwards','Type equality','Original proof')
+register('Eq.symm',4,'Reverse equality','Equality')
+register('Iff.mp',4,'Use equivalence forwards','Equivalence','Premise')
+register('Iff.mpr',4,'Use equivalence backwards','Equivalence','Premise')
+register('congrArg',6,'Apply a function to equal inputs','Input equality')
+register('congr',8,'Replace function and input','Function equality','Input equality')
+register('sq_nonneg',7,'Square is nonnegative','Base')
+register('mul_pos',8,'Positive product','Left factor positive','Right factor positive')
+function arithmetic(name,n,title,...roles){
+ register('Mathlib.Tactic.Linarith.'+name,n,title,...roles)
+}
+arithmetic('eq_of_not_lt_of_not_gt',6,'Exclude both strict inequalities','Exclude <','Exclude >')
+arithmetic('lt_irrefl',4,'Contradiction by irreflexivity','Strict self-inequality')
+for(const [name,n] of [['add_lt_of_neg_of_le',9],['add_lt_of_le_of_neg',9],['add_nonpos',8],['add_neg',8]]){
+ arithmetic(name,n,'Add bounds','First bound','Second bound')
+}
+for(const name of ['lt_of_lt_of_eq','le_of_le_of_eq','lt_of_eq_of_lt']){
+ arithmetic(name,7,'Combine a bound and an equality','First fact','Second fact')
+}
+for(const name of ['mul_nonpos','mul_neg','mul_eq']){
+ arithmetic(name,8,'Scale a relation','Relation','Coefficient sign')
+}
+for(const name of ['sub_nonpos_of_le','sub_neg_of_lt']){
+ arithmetic(name,7,'Move terms to one side','Bound')
+}
+
+register('mul_nonneg_of_nonpos_of_nonpos',11,'Product of nonpositive factors','First bound','Second bound')
+register('mul_pos_of_neg_of_neg',11,'Product of negative factors','First bound','Second bound')
+register('sub_eq_zero_of_eq',5,'Subtract equal terms','Equality')
+register('le_of_lt',5,'Weaken a strict inequality','Strict bound')
+register('eq_self',2,'Reflexivity','Term')
+register('eq_true',2,'Prove a proposition true','Proof')
+register('Real.sq_sqrt',2,'Square a square root','Nonnegative input')
+register('Mathlib.Tactic.Ring.of_eq',6,'Compare ring normal forms','Left normalization','Right normalization')
+register('Mathlib.Tactic.CancelDenoms.derive_trans',8,'Clear denominators','First equality','Second equality')
+register('Mathlib.Tactic.CancelDenoms.sub_subst',9,'Substitute in a difference','First substitution','Second substitution')
+register('Mathlib.Tactic.Linarith.mul_zero_eq',7,'Zero product','First fact','Second fact')
+register('Mathlib.Tactic.Linarith.zero_mul_eq',7,'Zero product','First fact','Second fact')
+register('Int.emod_eq_of_lt',4,'Reduce the remainder','Lower bound','Upper bound')
+register('Mathlib.Tactic.CancelDenoms.add_subst',9,'Substitute in a sum','First substitution','Second substitution')
+
+register("congrFun'",6,'Apply equal functions','Function equality','Input')
+register('Finset.sum_congr',9,'Compare finite sums','Same index set','Pointwise equality')
+register('Mathlib.Tactic.FieldSimp.eq_eq_cancel_eq',11,'Cancel a common denominator','Left rewrite','Right rewrite','Nonzero denominator')
+register('Mathlib.Tactic.FieldSimp.eq_mul_of_eq_eq_eq_mul',12,'Rewrite a product','First equality','Second equality','Third equality','Product identity')
+register('Mathlib.Tactic.FieldSimp.subst_add',13,'Rewrite a sum of fractions','First rewrite','Second rewrite','Third rewrite','Fourth rewrite')
+
+// Routes, not node IDs, distinguish repeated uses under different binders.
+export function composition(z,limit=1536){
+ const rows=[],seen=new Set()
+ function descend(path){
+  let node=follow(z,path).node
+  while([6,8,10].includes(z.kind[node])){
+   path+=z.kind[node]===10?'/expr':'/body'
+   node=z.children[node].at(-1)
+  }
+  return path
+ }
+ function enqueue(path,parent,role){
+  const route=descend(path)
+  if(seen.has(route))return route
+  seen.add(route)
+  rows.push({route,parent,role,edges:[]})
+  return route
+ }
+ enqueue('value',null,'Result')
+ let truncated=false
+ for(const row of rows){
+  const {route,edges}=row
+  const {node,scope}=follow(z,route)
+  const call=applicationSpine(z,route)
+  const rule=call&&compositionRules.get(call.name)
+  function edge(role,path,recurse=true){
+   if(recurse&&rows.length>=limit)truncated=true
+   const target=recurse&&rows.length<limit?enqueue(path,route,role):path
+   edges.push({role,path,target})
+  }
+  if(z.kind[node]===0){
+   const binder=scope[z.payloads[node].index]
+   if(binder&&z.kind[binder.node]===8){
+    row.title='Use local fact '+localName(z,binder.node)
+    edge('Definition',binder.path+'/value')
+   }else if(binder){
+    row.title='Use '+localName(z,binder.node)
+    edge('Binder',binder.path,false)
+   }
+  }else if(z.kind[node]===5&&!call){
+   let head=node,path=route
+   while(z.kind[head]===5){
+    head=z.children[head][0]
+    path+='/fn'
+   }
+   if(z.kind[head]===6&&path===route+'/fn'){
+    row.title='Apply an anonymous function'
+    edge('Function body',path+'/body')
+    edge('Input',route+'/arg',false)
+   }else if(z.kind[head]===0){
+    const binder=scope[z.payloads[head].index]
+    if(binder){
+     row.title='Apply '+localName(z,binder.node)
+     edge('Function',path,false)
+     edge('Last input',route+'/arg',false)
+    }
+   }
+  }else if(call?.name==='Mathlib.Tactic.FieldSimp.NF.eval_cons_mul_eval_cons_neg'&&call.args.length===9){
+   row.title='Cancel opposite powers'
+   row.name=call.name
+   edge('Nonzero base',call.args[4])
+   edge('Remaining product',call.args[8])
+  }else if(rule&&rule.arity===call.args.length){
+   row.title=rule.title
+   row.name=call.name
+   if(call.name==='Eq.trans')edge('Middle term',call.args[2],false)
+   for(const [i,role] of rule.roles.entries()){
+    edge(role,call.args[call.args.length-rule.roles.length+i],!['Witness','Base','Term','Input'].includes(role))
+   }
+  }
+  if(!row.title)row.opaque=call?.name||preview(z,route)
+ }
+ return {rows,truncated}
 }
