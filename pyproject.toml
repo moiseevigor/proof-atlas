@@ -3,8 +3,8 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "proof-atlas"
-version = "0.128.0"
+name = "lean-proof-atlas"
+version = "0.128.1"
 readme = "README.md"
 authors = [{name = "Igor Moiseev"}]
 description = "Standalone manuscript and Lean evidence reader for ProofAtlas/2 projects"
@@ -21,6 +21,7 @@ package-dir = {"" = "src"}
 proof_atlas = ["editor/*.html", "editor/editor.js", "editor/reading.js", "editor/*.css", "admissions-records.zip", "SubsetCoverage.lean", "admissions-coverage.zip", "admissions-subsets.zip", "admissions-linked.zip", "reversals.zip", "admissions-audit.zip", "units.zip", "echo.zip", "replay.zip", "drift.zip", "transfer.zip", "calibration.zip", "weighing.zip", "weighing-modules.zip", "weighing-guided.zip", "weighing-applied.zip", "study/menu.zip", "study/habitats.zip", "study/guide.js", "survey.zip", "order.zip", "identity.zip", "samples.zip", "models.zip", "logged.zip", "touching.zip", "precision.zip", "digits.zip", "nearest.zip", "Nearest.lean", "PrintedBand.lean", "probe-errors.zip", "Replacement.lean", "overlap.zip", "ponds.zip", "plots.zip", "returned.zip", "prevalence.zip", "allocations.zip", "Allocation.lean", "admissions.zip", "sensitivity.zip", "expansion.json", "expansion-proofs.json", "study/*.json", "study/table.js", "study/worked.js", "study/table.css", "study/comparison.css", "study/premises.css", "study/premises.html", "study/premises.js", "study/page.js", "study/single.js", "study/steps.js", "study/steps.css", "study/multiple.js", "study/quantity.js", "study/page.html", "study/cases.html", "study/cases.js", "study/bindings.js", "study/bindings.html", "study/bindings.css", "study/review.js", "study/review.html", "study/study.css", "Export.lean", "ProofModules.lean", "Helpers.lean", "ProofReferences.lean", "HelperPackets.lean", "LocalDefinitions.lean", "CheckCases.lean", "JointPaths.lean", "HelperDetails.lean", "InputRoles.lean", "CallTypes.lean", "OccurrenceTypes.lean", "study/judgment.css", "study/judgment.html", "study/judgment.js", "Omit.lean", "AxiomRoutes.lean", "Returned.lean", "RunWindows.lean", "RunSensitivity.lean", "SharedOffset.lean", "Rule.lean", "ResolveGrid.lean", "Grid.lean", "Counterexample.lean", "Alternative.lean", "tags.zip", "Bridge.lean", "InputRolesV1.lean", "LibraryInputs.lean", "mendel.json", "mendel-proofs.json", "temperature.json", "warming.json", "reader/LICENSE", "reader/NOTICE.md", "reader/template.json", "reader/public/*", "reader/public/fonts/*"]
 
 [project.urls]
+Homepage = "https://proofatlas.dev/"
 Repository = "https://github.com/moiseevigor/proof-atlas"
 Documentation = "https://github.com/moiseevigor/proof-atlas/blob/main/docs/module.md"
 Issues = "https://github.com/moiseevigor/proof-atlas/issues"

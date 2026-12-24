@@ -4,18 +4,18 @@
 
 Follow a sentence in a scientific paper to its data, assumptions, and exact position in a Lean proof. Readers can inspect the proof term, see which variable a symbol refers to and record whether a formal result matches the prose.
 
-[Open the reader and draft editor](https://moiseevigor.github.io/proof-atlas/) · [Release files](https://github.com/moiseevigor/proof-atlas/releases/tag/v0.128.0)
+[Open the reader and draft editor](https://proofatlas.dev/) · [Release files](https://github.com/moiseevigor/proof-atlas/releases)
 
-[![Proof Atlas shows the proof map, the selected temperature claim and the corresponding Lean source side by side.](docs/reader.png)](https://moiseevigor.github.io/proof-atlas/example/#book=0&claim=1&mode=geometry)
+[![Proof Atlas shows the proof map, the selected temperature claim and the corresponding Lean source side by side.](https://raw.githubusercontent.com/moiseevigor/proof-atlas/main/docs/reader.png)](https://proofatlas.dev/example/#book=0&claim=1&mode=geometry)
 
 **Did the sample warm?** Select the claim to compare the instrument error bound with the assumptions in Lean. Open **Proof term** to follow the exact inference, or **Confirm or dispute** to record your assessment.
 
 ## Read an example
 
-Use Python 3.10 or later in a virtual environment. Install the pinned release directly from GitHub or run python -m pip install . from a checkout.
+Use Python 3.10 or later in a virtual environment. Install the PyPI distribution **lean-proof-atlas**. The command is `proof-atlas` and the Python import is `proof_atlas`.
 
 ~~~sh
-python -m pip install https://github.com/moiseevigor/proof-atlas/releases/download/v0.128.0/proof_atlas-0.128.0-py3-none-any.whl
+python -m pip install lean-proof-atlas==0.128.1
 proof-atlas init admissions --example reversals
 proof-atlas check admissions
 proof-atlas serve admissions
@@ -26,7 +26,7 @@ Open http://127.0.0.1:8766/. In the Berkeley admissions example, compare the poo
 Alternatively, run the prebuilt admissions example with Docker.
 
 ~~~sh
-docker run --rm -p 127.0.0.1:8766:8766 ghcr.io/moiseevigor/proof-atlas:0.128.0
+docker run --rm -p 127.0.0.1:8766:8766 ghcr.io/moiseevigor/proof-atlas:0.128.1
 ~~~
 
 ## Prepare a paper
