@@ -75,6 +75,14 @@ class ReviewCopy(unittest.TestCase):
         self.assertEqual(links, set(re.findall(r"\\defhead\{([^}]*)\}", source)))
         self.assertEqual(counts["definitions"], 3)
 
+    def test_nested_let_keeps_its_lines(self):
+        self.lean()
+        nested = LEAN.replace("    let w := p.width\n", "    let w := let x := p.width\n      let y := x + 0\n      y\n")
+        (self.data / "lean/Demo.lean").write_text(nested)
+        text = [line for _, line in printed(review_pdf.latex(self.data)[0])]
+        at = text.index("let w := let x := p.width")
+        self.assertEqual(text[at + 1:at + 3], ["let y := x + 0", "y"])
+
     def test_private_folder_is_marked_and_never_added(self):
         self.lean()
         folder = self.root / "project"

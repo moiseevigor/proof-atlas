@@ -141,7 +141,7 @@ def bound(toks):
     return out
 
 def word(k, v, names, file, head):
-    e = lambda s: re.sub("([ℓℰ⋃⋂\U00010000-\U0010ffff]+)", r"{\\fallback \1}", plainesc(s)).replace(r"\_", r"\_\lbr ")
+    e = lambda s: re.sub("([ℓℰ⋃⋂⟪⟫\U00010000-\U0010ffff]+)", r"{\\fallback \1}", plainesc(s)).replace(r"\_", r"\_\lbr ")
     if k == "com": return rf"\lcom{{{e(v)}}}"
     if k == "num": return rf"\lnum{{{e(v) if len(v) < 13 else (chr(92) + 'allowbreak ').join(re.findall(r'.{1,8}', v))}}}"
     if k == "op": return rf"\lkey{{{e(v)}}}" if v in LOGIC else e(v)
@@ -227,7 +227,16 @@ def pieces(toks):
             k, v = toks[j]; depth += (v in OPEN) - (v in SHUT)
             if depth == 0 and (k == "nl" and len(v) - 1 <= base or v == ";"): break
             j += 1
-        out.append((0, toks[i:j + (j < len(toks) and toks[j][1] == ";")])); i = j + 1
+        piece = toks[i:j + (j < len(toks) and toks[j][1] == ";")]; i = j + 1
+        if sum(v in ("let", "have") for _, v in piece) > 1:      # a `let` whose value holds further `let`s: keep the source's own lines, since a line end closes each
+            rows, cur = [], []
+            for x in piece + [("nl", "\n")]:
+                if x[0] == "nl":
+                    if solid(cur): rows.append((2 * bool(rows), cur))
+                    cur = []
+                else: cur.append(x)
+            out += rows
+        else: out.append((0, piece))
 
 def claim(ty, file):
     """Is this type a statement, not an object? True for a definition of the project that returns Prop, and for Mathlib's own predicates."""
@@ -441,7 +450,9 @@ def centre(a, b):
     t = re.sub(r"(\\includegraphics(?:\[[^\]]*\])?\{|\\bibliography\{)([^}]*)\}", lambda m: m[1] + ",".join(outside(p.strip()) for p in m[2].split(",")) + "}", t)
     t = re.sub(r"\\begin\{(figure|table)\}(\[[^\]]*\])?", r"\\begin{\1}[H]", t)
     return t
-tex = "\n".join(lines[:begin]) if whole else r"\documentclass{article}\usepackage{amsmath,amssymb,amsthm,graphicx}\newtheorem{statement}{Statement}" + "".join(
+# `\dot\cP` with \newcommand{\cP}{\mathcal P} works with the classic fonts and fails with unicode-math, where \mathcal takes an argument: brace such bodies
+braced = lambda s: re.sub(r"(\\(?:re)?newcommand\*?\{\\\w+\})\{(\\math(?:cal|frak|bb|sf|bf|rm|scr) ?(?:\w|\{\w+\})(?:[_^]\w)?)\}", r"\1{{\2}}", s)
+tex = braced("\n".join(lines[:begin])) if whole else r"\documentclass{article}\usepackage{amsmath,amssymb,amsthm,graphicx}\newtheorem{statement}{Statement}" + "".join(
     rf"\newtheorem{{{e}}}[statement]{{{e.capitalize()}}}" for e in sorted({m for l in lines for m in re.findall(r"\\begin\{([a-z]+)\}\[", l)} - {"proof", "statement", "figure", "table", "tabular", "itemize", "enumerate"}))
 tex = re.sub(r"\\documentclass(\[[^\]]*\])?", r"\\documentclass[11pt]", tex); tex = re.sub(r"\\usepackage(\[[^\]]*\])?\{(geometry|microtype)\}\n", "", tex)
 tex = re.sub(r"\\usepackage(\[[^\]]*\])?\{hyperref\}", "", tex)
