@@ -29,5 +29,5 @@ jobs:
           proof-atlas init example --example reversals
           proof-atlas check example
           proof-atlas pack example example.zip
-          proof-atlas build example.zip site
-          test -s site/index.html
+          proof-atlas build example.zip smoke-output
+          test -s smoke-output/index.html
