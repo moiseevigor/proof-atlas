@@ -25,6 +25,7 @@ jobs:
           node-version: '22'
       - run: |
           python -m pip install .
+          python site/test_suggest.py
           python site/build.py
           npm ci --prefix site
           node site/style.cjs
