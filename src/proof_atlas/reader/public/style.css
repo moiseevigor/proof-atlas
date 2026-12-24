@@ -569,6 +569,16 @@
   padding-top: 10px;
   position: relative;
 }
+.se2_atlas .proofFlow .flowBranches[data-layout=stack] {
+  display: flex;
+  flex-direction: column;
+  border-left: 2px solid #699892;
+  padding: 0 0 0 8px;
+  margin: 8px 0;
+}
+.se2_atlas .proofFlow .flowBranches[data-layout=stack]::before, .se2_atlas .proofFlow .flowBranches[data-layout=stack]::after {
+  display: none;
+}
 .se2_atlas .proofFlow .flowBranches::before {
   content: "";
   position: absolute;

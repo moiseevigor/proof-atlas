@@ -17,7 +17,9 @@ Choose a fresh destination outside the edition. The generated site includes the 
 
 Open **Proof term → Proof structure**. Select a binder, choose **Trace uses**, and enter an occurrence number. The selected variable links back to the binder in scope at that exact path. Two occurrences can share a stored node and refer to different binders. The URL records the path within the current edition. **Exact route** shows it alongside the node number.
 
-Local steps are compiled let bindings. Case splits use the argument positions of fully applied `Or.casesOn`, `Or.elim`, `Or.rec`, `Decidable.casesOn`, `Nat.rec`, `Nat.recAux`, `ite` and `dite`. The two columns show the branch arguments. For natural number induction, the successor branch also links to the induction hypothesis when its two lambdas are explicit. Select a call to inspect its function and ordered arguments.
+Local steps are compiled let bindings. **Case split** links the major premise and each constructor alternative. Two alternatives appear side by side. Longer lists use a vertical rail. **Non-branching elimination** has a separate counter for operations such as equality transport and elimination from False. A branch exposes inputs only where the corresponding lambdas occur. For example, the successor branch of `Nat.rec` receives the predecessor and a recursive result, while `Nat.casesOn` receives only the predecessor. Select a call to inspect its function and ordered arguments.
+
+[Recursor coverage and reproduction](recursors.md) describes the Lean version, slot checks and limits.
 
 The counters follow expression order in the compiled body, including nested types. Shared subterms count once per route. The reader abbreviates formulas and labels familiar proposition heads as assumptions. Other inputs retain the generic input label. The raw tree remains available for unfamiliar forms. This structural view cannot establish which assumptions were mathematically necessary or recover the original sequence of tactics.
 

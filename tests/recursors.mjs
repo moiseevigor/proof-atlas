@@ -1,0 +1,176 @@
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {gunzipSync} from 'node:zlib'
+import {createHash} from 'node:crypto'
+import {stepIndex} from '../src/proof_atlas/reader/public/proof-flow.js'
+import {catalogue} from '../src/proof_atlas/reader/public/recursors.js'
+import {follow} from '../src/proof_atlas/reader/public/term.js'
+
+function call(name,n){
+ const z={kind:[4],payloads:[{name}],children:[[]],value:0}
+ for(let i=0;i<n;i++){
+  z.kind.push(9,5)
+  z.payloads.push({value:i},{})
+  z.children.push([],[z.value,z.value+1])
+  z.value+=2
+ }
+ return z
+}
+const slots=r=>[r.major,...r.branches.map(b=>b[0])]
+assert.equal(new Map(catalogue).size,catalogue.length)
+for(const [name,[arity,major,branches]] of catalogue){
+ const key=branches.length>1?'cases':'reductions'
+ assert.equal(stepIndex(call(name,arity-1))[key].total,0n)
+ const z=call(name,arity+1)
+ const index=stepIndex(z)
+ assert.equal(index[key].total,1n)
+ assert.equal(index[key].at(1n),'value/fn')
+ const positions=slots(index.ruleAt(z.value-2))
+ assert.equal(new Set(positions).size,branches.length+1)
+ for(const i of positions)assert.ok(i>=0&&i<arity&&Number.isInteger(i))
+}
+assert.equal(stepIndex(call('Unknown.casesOn',6)).cases.total,0n)
+for(const [name,n,expected] of [
+ ['List.Perm.rec',9,[8,2,3,4,5]],['Ordering.casesOn',5,[1,2,3,4]],
+ ['Nat.recOn',4,[1,2,3]],['False.elim',2,[1]],['Eq.ndrec',6,[5,3]]
+]){
+ const z=call(name,n)
+ assert.deepEqual(slots(stepIndex(z).ruleAt(z.value)),expected)
+}
+for(const [name,n,roles] of [['List.casesOn',5,['input','input']],['List.rec',5,['input','input','ih']],
+ ['Nat.casesOn',4,['input']],['Nat.rec',4,['input','ih']]]){
+ const z=call(name,n)
+ assert.deepEqual(stepIndex(z).ruleAt(z.value).branches[1][2],roles)
+}
+const shared=call('Or.casesOn',6)
+for(let i=0;i<64;i++){
+ shared.children.push([shared.value,shared.value])
+ shared.kind.push(5)
+ shared.value++
+}
+const huge=stepIndex(shared).cases
+assert.equal(huge.total,2n**64n)
+assert.equal(huge.at(huge.total),'value'+'/arg'.repeat(64))
+assert.equal(huge.enclosing(huge.at(huge.total)),huge.total)
+console.log(catalogue.length,'generated rules passed')
+if(!process.argv[2])process.exit(0)
+
+const read=path=>readFileSync(process.argv[2]+path)
+const hash=data=>createHash('sha256').update(data).digest('hex')
+const raw=read('/public/data/proof-atlas/goedel-sample-manifest.js').toString()
+assert.equal(hash(raw),'12aa51e78c3758a1dd23aa9b3bbec66934c163e7d4c8b6034ad0c1bd3520e3d1')
+const rows=JSON.parse(raw.slice(raw.indexOf('=')+1).trim().replace(/;$/,'')).edition.declarations
+// Separate oracle for the forms in this pinned sample. Walk backwards from
+// applications and propagate path multiplicities down from the proof root.
+const expected=new Map([['Or.casesOn',[6,3,4,5]],['Eq.ndrec',[6,5,3]],['False.elim',[2,1]]])
+const totals={}
+let proofs=0,nodes=0,expanded=0,covered=0,links=0,ms=0
+for(const d of rows.filter(d=>d.kind==='theorem'&&d.bodyAvailable)){
+ const bytes=gunzipSync(read(d.indexFile))
+ assert.equal(hash(bytes),d.indexSha256)
+ const z=JSON.parse(bytes)
+ ;[z.type,z.value]=z.roots
+ const start=performance.now()
+ const {cases,reductions,ruleAt}=stepIndex(z)
+ ms+=performance.now()-start
+ const weight=Array(z.kind.length).fill(0n)
+ weight[z.value]=1n
+ let count=0n
+ for(let i=z.value;i>=0;i--){
+  if(!weight[i])continue
+  for(const c of z.children[i])weight[c]+=weight[i]
+  let head=i
+  const args=[]
+  while(z.kind[head]===5){
+   args.push(z.children[head][1])
+   head=z.children[head][0]
+  }
+  const name=z.payloads[head].name
+  if(z.kind[head]!==4||expected.get(name)?.[0]!==args.length){
+   assert.ok(!ruleAt(i),name)
+   continue
+  }
+  assert.equal(ruleAt(i).name,name)
+  count+=weight[i]
+  totals[name]=(totals[name]||0)+Number(weight[i])
+ }
+ assert.equal(count,cases.total+reductions.total)
+ assert.equal(weight.reduce((a,b)=>a+b),BigInt(d.proofOccurrences))
+ for(const navigation of [cases,reductions])for(let i=1n;i<=navigation.total;i++){
+  const path=navigation.at(i)
+  assert.equal(navigation.enclosing(path),i)
+  const {node}=follow(z,path)
+  const rule=ruleAt(node)
+  const args=[]
+  let head=node
+  while(z.kind[head]===5){
+   args.unshift(z.children[head][1])
+   head=z.children[head][0]
+  }
+  assert.deepEqual([args.length,...slots(rule)],expected.get(z.payloads[head].name))
+  for(const slot of slots(rule)){
+   const route=path+'/fn'.repeat(rule.arity-1-slot)+'/arg'
+   assert.equal(follow(z,route).node,args[slot])
+   links++
+  }
+ }
+ proofs++
+ nodes+=z.kind.length
+ expanded+=Number(d.proofOccurrences)
+ if(count)covered++
+ console.log(d.name,d.proofOccurrences,String(count))
+}
+console.log({proofs,nodes,expanded,covered,totals,links,indexMs:Math.round(ms),peakKiB:process.resourceUsage().maxRSS})
+
+// Exercise the actual reader component at phone width, with no external server.
+async function testBrowser(browser){
+ const page=await browser.newPage({viewport:{width:360,height:800}})
+ await page.route('**/*',route=>{
+  const file=new URL(route.request().url()).pathname.slice(1)
+  if(!file)return route.fulfill({contentType:'text/html',body:'<link rel="stylesheet" href="/style.css"><div class="se2_atlas"><details open class="proofFlow"></details></div>'})
+  if(file==='proof.json')return route.fulfill({contentType:'application/json',body:packet})
+  return route.fulfill({path:'src/proof_atlas/reader/public/'+file})
+ })
+ let packet,rendered=0
+ await page.goto('http://localhost/')
+ for(const d of rows.filter(d=>d.kind==='theorem'&&d.bodyAvailable)){
+  packet=gunzipSync(read(d.indexFile))
+  assert.equal(hash(packet),d.indexSha256)
+  rendered+=await page.evaluate(async()=>{
+   const {proofFlow,stepIndex}=await import('/proof-flow.js')
+   const {readerInputs}=await import('/inputs.js')
+   const {follow}=await import('/term.js')
+   const z=await (await fetch('/proof.json',{cache:'no-store'})).json()
+   ;[z.type,z.value]=z.roots
+   const host=document.querySelector('details')
+   const show=proofFlow(host,z,readerInputs(z,''),path=>show(path))
+   show('value')
+   const index=stepIndex(z)
+   let checked=0
+   for(const group of [index.cases,index.reductions]){
+    for(let i=1n;i<=group.total;i++){
+     const path=group.at(i)
+     show(path)
+     const rule=index.ruleAt(follow(z,path).node)
+     const panel=[...host.querySelectorAll('button[aria-current]')].find(b=>b.querySelector('small')?.textContent==='Rule')?.closest('section')
+     if(!panel)throw Error('Missing rule '+path)
+     const targets=new Set([...panel.querySelectorAll('button[data-route]')].map(b=>b.dataset.route))
+     for(const slot of [rule.major,...rule.branches.map(b=>b[0])]){
+      if(!targets.has(path+'/fn'.repeat(rule.arity-1-slot)+'/arg'))throw Error('Missing argument')
+      checked++
+     }
+     if(host.scrollWidth>host.clientWidth+1)throw Error('Overflow '+rule.name)
+    }
+   }
+   return checked
+  })
+ }
+ assert.equal(rendered,links)
+ console.log('Chrome verified',rendered,'rendered links')
+}
+if(process.argv.includes('--browser')){
+ const {createRequire}=await import('node:module')
+ const {chromium}=createRequire(import.meta.url)('playwright')
+ const browser=await chromium.launch(process.env.CHROME?{channel:'chrome'}:{})
+ try{await testBrowser(browser)}finally{await browser.close()}
+}

@@ -98,6 +98,8 @@ pre,code{background:#f3f6f5;padding:10px}
  .flowBar button{padding:4px 8px;min-width:32px}
  .flowBar button:disabled{opacity:.45;cursor:default}
  .flowBranches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-top:10px;position:relative}
+ .flowBranches[data-layout=stack]{display:flex;flex-direction:column;border-left:2px solid #699892;padding:0 0 0 8px;margin:8px 0}
+ .flowBranches[data-layout=stack]::before,.flowBranches[data-layout=stack]::after{display:none}
  .flowBranches::before{content:'';position:absolute;left:25%;right:25%;top:6px;height:8px;border:1px solid #699892;border-bottom:0}
  .flowBranches::after{content:'';position:absolute;top:0;left:50%;height:6px;border-left:1px solid #699892}
  p{color:var(--muted);font-size:12px;margin:6px 0}

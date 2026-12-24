@@ -30,6 +30,7 @@ jobs:
           npm ci --prefix site
           node site/style.cjs
           npx --prefix site playwright install --with-deps chromium
+          node tests/recursors.mjs
           node site/check.cjs
           node site/gallery-check.cjs
       - uses: actions/upload-pages-artifact@v3

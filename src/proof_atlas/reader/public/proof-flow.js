@@ -4,16 +4,18 @@ import {follow,ports} from './term.js'
 
 // Zero-based argument positions in fully applied Lean constants. Count the
 // saturated prefix once, even when its result is itself applied.
-const rules=new Map([
- ['Or.casesOn',{arity:6,major:3,branches:[[4,'Left'],[5,'Right']]}],
- ['Or.elim',{arity:6,major:3,branches:[[4,'Left'],[5,'Right']]}],
- ['Or.rec',{arity:6,major:5,branches:[[3,'Left'],[4,'Right']]}],
- ['Decidable.casesOn',{arity:5,major:2,branches:[[3,'False'],[4,'True']]}],
- ['Nat.recAux',{arity:4,major:3,branches:[[1,'Zero'],[2,'Successor']]}],
- ['Nat.rec',{arity:4,major:3,branches:[[1,'Zero'],[2,'Successor']]}],
- ['ite',{arity:5,major:1,branches:[[3,'Then'],[4,'Else']]}],
- ['dite',{arity:5,major:1,branches:[[3,'Then'],[4,'Else']]}]
-])
+import {catalogue} from './recursors.js'
+
+const labels=new Map([['Nat.zero','Zero'],['Nat.succ','Successor'],['Or.inl','Left'],['Or.inr','Right'],
+ ['Decidable.isFalse','False'],['Decidable.isTrue','True']])
+// Library combinators outside the permutation exporter.
+const rules=new Map([...catalogue,
+ ['Or.elim',[6,3,[[4,'Left',['input']],[5,'Right',['input']]]]],
+ ['False.elim',[2,1,[]]],
+ ['Eq.ndrec',[6,5,[[3,'Transported premise',[]]]]],
+ ['ite',[5,1,[[3,'Then',[]],[4,'Else',[]]]]],
+ ['dite',[5,1,[[3,'Then',['input']],[4,'Else',['input']]]]]
+].map(([name,[arity,major,branches]])=>[name,{name,arity,major,branches}]))
 
 function spine(z,node){
  const args=[]
@@ -25,26 +27,34 @@ function spine(z,node){
  return {node,name:z.kind[node]===4?z.payloads[node].name:null,args:args.reverse()}
 }
 
-function splitAt(z,node){
- if(z.kind[node]!==5)return null
- const {name,args}=spine(z,node)
- const rule=rules.get(name)
- return rule && args.length===rule.arity?{name,...rule}:null
-}
-
 // Index the stored graph once. Unrank a path by subtracting whole subtrees.
 // Sharing changes the number of occurrences, never the identity of a route.
 export function stepIndex(z){
- const cases=[],locals=[]
+ const cases=[],reductions=[],locals=[],pending=new Map(),matches=new Map()
+ const ruleAt=i=>matches.get(i)
  for(let i=0;i<z.kind.length;i++){
-  let splits=splitAt(z,i)?1n:0n
+  if(z.kind[i]===4){
+   const rule=rules.get(z.payloads[i].name)
+   if(rule)pending.set(i,{rule,count:0})
+  }else if(z.kind[i]===5){
+   const prefix=pending.get(z.children[i][0])
+   if(prefix){
+    const {rule,count}=prefix
+    if(count+1===rule.arity)matches.set(i,rule)
+    else pending.set(i,{rule,count:count+1})
+   }
+  }
+  let splits=ruleAt(i)?.branches.length>1?1n:0n
+  let others=ruleAt(i)?.branches.length<=1?1n:0n
   let lets=z.kind[i]===8?1n:0n
   for(const child of z.children[i]){
    if(!Number.isInteger(child)||child<0||child>=i)throw Error('Invalid proof graph')
    splits+=cases[child]
+   others+=reductions[child]
    lets+=locals[child]
   }
   cases.push(splits)
+  reductions.push(others)
   locals.push(lets)
  }
  function index(counts,match){
@@ -90,7 +100,8 @@ export function stepIndex(z){
   }
   return {total,at,enclosing,firstInside}
  }
- return {cases:index(cases,i=>splitAt(z,i)),locals:index(locals,i=>z.kind[i]===8)}
+ return {ruleAt,cases:index(cases,i=>ruleAt(i)?.branches.length>1),
+  reductions:index(reductions,i=>ruleAt(i)?.branches.length<=1),locals:index(locals,i=>z.kind[i]===8)}
 }
 
 const binary=new Map([
@@ -147,7 +158,7 @@ function preview(z,path){
 
 export function proofFlow(host,z,inputs,visit){
  const index=stepIndex(z)
- const selected={cases:1n,locals:1n}
+ const selected={reductions:1n,cases:1n,locals:1n}
  let current,selection
  function add(parent,tag,text){
   const element=document.createElement(tag)
@@ -252,7 +263,7 @@ export function proofFlow(host,z,inputs,visit){
  function render(route){
   current=route
   selection=follow(z,route)
-  for(const key of Object.keys(index))selected[key]=index[key].enclosing(route)??selected[key]
+  for(const key of ['cases','reductions','locals'])selected[key]=index[key].enclosing(route)??selected[key]
   host.replaceChildren()
   add(host,'summary','Proof structure')
   const start=add(host,'section','')
@@ -282,46 +293,53 @@ export function proofFlow(host,z,inputs,visit){
    references(group,path)
    link(group,'Value',preview(z,path+'/value'),path+'/value')
   }
-  if(index.cases.total){
-   const [group,path]=section('cases','Case split')
-   const rule=splitAt(z,follow(z,path).node)
+  for(const key of ['reductions','cases']){
+   if(!index[key].total)continue
+   const [group,path]=section(key,key==='cases'?'Case split':'Non-branching elimination')
+   const rule=index.ruleAt(follow(z,path).node)
+   const size=rule.branches.length
+   if(size<2)add(group,'b',!size?'Empty elimination':rule.name.startsWith('Eq.')?'Equality transport':'Single case')
    const arg=i=>path+'/fn'.repeat(rule.arity-1-i)+'/arg'
    link(group,'Rule',rule.name,path)
-   link(group,'Split on',preview(z,arg(rule.major)),arg(rule.major))
+   link(group,size>1?'Split on':'Major premise',preview(z,arg(rule.major)),arg(rule.major))
    const branches=add(group,'div','')
    branches.className='flowBranches'
-   for(const [slot,label] of rule.branches){
+   if(!size)add(group,'p','No constructors. There are no cases to prove.')
+   if(size!==2)branches.dataset.layout='stack'
+   if(!size)branches.remove()
+   for(const [slot,ctor,roles] of rule.branches){
+    const label=labels.get(ctor)||ctor
     const target=arg(slot)
     const {node}=follow(z,target)
-    const text=z.kind[node]===6?localName(z,node)+' : '+preview(z,target+'/domain'):preview(z,target)
+    const text=roles.length&&z.kind[node]===6?localName(z,node)+' : '+preview(z,target+'/domain'):preview(z,target)
     const column=add(branches,'div','')
-    if(localPath&&(localPath===target||localPath.startsWith(target+'/'))){
+    if(size>1&&localPath&&(localPath===target||localPath.startsWith(target+'/'))){
      host.append(localGroup)
      const origin=link(localGroup,'Inside '+label.toLowerCase()+' branch',rule.name,target)
      localGroup.querySelector('.flowBar').after(origin)
     }
     link(column,label,text,target)
-    if(z.kind[node]===6)references(column,target)
     let body=target
-    if(z.kind[node]===6){
-     body+='/body'
-     const next=follow(z,body).node
-     if((rule.name==='Nat.rec'||rule.name==='Nat.recAux')&&slot===2&&z.kind[next]===6){
-      link(column,'Induction hypothesis',localName(z,next)+' : '+preview(z,body+'/domain'),body)
-      references(column,body)
-      body+='/body'
+    for(const [i,role] of roles.entries()){
+     const binder=follow(z,body).node
+     if(z.kind[binder]!==6)break
+     if(i){
+      const kind=role==='ih'?(ctor==='Nat.succ'?'Induction hypothesis':'Recursive result'):'Case input'
+      link(column,kind,localName(z,binder)+' : '+preview(z,body+'/domain'),body)
      }
+     references(column,body)
+     body+='/body'
     }
-    const nested=index.cases.firstInside(body)
-    if(body!==target)link(column,nested===body?'Nested split':'Body',preview(z,body),body)
-    if(nested&&nested!==body)link(column,'Nested split',splitAt(z,follow(z,nested).node).name,nested)
+    const nested=index.cases.firstInside(body)??index.reductions.firstInside(body)
+    if(body!==target)link(column,nested===body?'Nested elimination':'Body',preview(z,body),body)
+    if(nested&&nested!==body)link(column,'Nested elimination',index.ruleAt(follow(z,nested).node).name,nested)
    }
   }
   if(localPath){
    const parent=index.cases.enclosing(localPath)
    if(parent&&parent!==selected.cases&&!localPath.startsWith(index.cases.at(selected.cases)+'/')){
     const owner=index.cases.at(parent)
-    const origin=link(localGroup,'Enclosing split',splitAt(z,follow(z,owner).node).name,owner)
+    const origin=link(localGroup,'Enclosing elimination',index.ruleAt(follow(z,owner).node).name,owner)
     localGroup.querySelector('.flowBar').after(origin)
    }
   }
@@ -351,7 +369,7 @@ export function proofFlow(host,z,inputs,visit){
   const position=add(host,'details','')
   add(position,'summary','Exact route · node '+selection.node)
   add(position,'code',current)
-  add(host,'p','Structural previews omit arguments. Counts include nested types. Only recognized split forms are shown. Select any label to inspect its exact term.')
+  add(host,'p','Structural previews omit arguments. Counts include nested types. Only recognized eliminations are shown. Slots use Lean 4.33.1 conventions. Select any label to inspect its exact term.')
  }
  return render
 }
