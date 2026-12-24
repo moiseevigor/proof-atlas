@@ -1,4 +1,4 @@
-"""Generate only the public landing page and the synthetic example."""
+"""Generate the public site and both bundled reader examples."""
 from pathlib import Path
 from string import Template
 from tempfile import TemporaryDirectory
@@ -19,3 +19,7 @@ with TemporaryDirectory() as work:
     paper = Path(work) / "paper"
     starter.init(paper)
     project.build(paper, site / "example")
+    admissions = Path(work) / "admissions"
+    starter.init(admissions, example="reversals")
+    project.build(admissions, site / "admissions")
+shutil.copytree("site/demo", site / "demo", dirs_exist_ok=True)

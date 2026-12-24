@@ -4,11 +4,13 @@
 
 Follow a sentence in a scientific paper to its data, assumptions, and exact position in a Lean proof. Readers can inspect the proof term, see which variable a symbol refers to and record whether a formal result matches the prose.
 
-[Open the reader and draft editor](https://proofatlas.dev/) · [Release files](https://github.com/moiseevigor/proof-atlas/releases)
+[Try the interactive demo](https://proofatlas.dev/demo/) · [Open the reader and draft editor](https://proofatlas.dev/) · [Release files](https://github.com/moiseevigor/proof-atlas/releases)
 
 [![Proof Atlas shows the proof map, the selected temperature claim and the corresponding Lean source side by side.](https://raw.githubusercontent.com/moiseevigor/proof-atlas/main/docs/reader.png)](https://proofatlas.dev/example/#book=0&claim=1&mode=geometry)
 
-**Did the sample warm?** Select the claim to compare the instrument error bound with the assumptions in Lean. Open **Proof term** to follow the exact inference, or **Confirm or dispute** to record your assessment.
+**Did the sample warm?** [Change the instrument error](https://proofatlas.dev/demo/) to see where the conclusion stops following. Select the claim to compare the instrument error bound with the assumptions in Lean. Open **Proof term** to follow the exact inference, or **Confirm or dispute** to record your assessment.
+
+The **Admissions** example lets you test 259 and 260 changed decisions against the same table. Both examples run locally in the browser. The Lean links open archived proofs for the original inputs.
 
 ## Read an example
 

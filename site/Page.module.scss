@@ -26,3 +26,31 @@
   dialog::backdrop{background:#13251f80}#close{float:right}label,input,#output a{display:block;margin:16px 0}input{width:100%;padding:12px;border:1px solid #ced5ce;border-radius:8px}
   @media(max-width:820px){.hero,.row{grid-template-columns:minmax(0,1fr);gap:24px}header,nav,footer{gap:14px;font-size:14px}.brand{font-size:18px}h1{font-size:clamp(46px,10vw,76px)}}
 }
+
+.page :global {
+  .lab {
+    padding:36px 0;
+    .choices{display:flex;gap:24px;border-bottom:1px solid #ced5ce}
+    .choices button{padding:10px 0;background:none;color:#425650;border-radius:0;border-bottom:3px solid transparent}
+    .choices [aria-pressed=true]{color:#116450;border-color:currentColor}
+    .workbench{display:grid;grid-template-columns:1fr 1.15fr;gap:6vw;align-items:center;padding:44px 0}
+    h1{font-size:clamp(44px,5vw,76px);margin:18px 0}
+    h2{font-size:clamp(28px,3vw,40px)}
+    label,.ends{display:flex;justify-content:space-between;font-weight:600}
+    output,.ends{font:16px ui-monospace,monospace;color:#116450}
+    input{padding:0;margin:0;height:32px;accent-color:#116450;cursor:pointer}
+    .ends{font-size:13px}
+    .actions{margin-top:24px}
+    svg{font:13px system-ui;fill:#263e36;margin-top:18px}
+    .trace{border-top:1px solid #ced5ce;padding:28px 0}
+    ol{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;padding-left:22px}
+    li::marker{font-family:monospace;color:#116450}
+    .trace p{font-size:15px;max-width:85ch}
+    @media(max-width:820px){
+      padding:18px 0;
+      .workbench,ol{grid-template-columns:minmax(0,1fr);gap:16px}
+      .workbench{padding:24px 0}
+      .actions{margin:14px 0}
+    }
+  }
+}

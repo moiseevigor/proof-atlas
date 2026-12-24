@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
+<title>Proof Atlas · Interactive examples</title>
+<link rel="stylesheet" href="../page.css"><script type="module" src="demo.js"></script>
+</head><body class="atlas_page">
+<header><a class="brand" href="../"><svg width="30" height="32" viewBox="0 0 30 32" aria-hidden="true"><path d="M1 22l14-8 14 8-14 8zM1 16l14-8 14 8-14 8zM1 10l14-8 14 8-14 8z" stroke="currentColor" fill="#f8f8f4" stroke-width="1.7"/></svg> Proof Atlas</a>
+<nav><a href="../#install">Install</a><a href="https://github.com/moiseevigor/proof-atlas">GitHub ↗</a></nav></header>
+<main class="lab">
+<div class="choices" aria-label="Worked examples" role="group">
+<button id="heat" aria-pressed="true">Temperature</button>
+<button id="rates" aria-pressed="false">Admissions</button>
+</div>
+<div class="workbench">
+<section>
+<small id="case"></small>
+<h1 id="question"></h1>
+<p id="setup"></p>
+<label for="knob"><span id="parameter"></span> <output id="number" for="knob"></output></label>
+<input id="knob" type="range" min="0">
+<div class="ends"><span>0</span><span id="limit"></span></div>
+<div class="actions"><button id="edge">Try the boundary</button><button id="reset" class="plain">Reset</button></div>
+</section>
+<figure>
+<figcaption>Live calculation</figcaption>
+<svg viewBox="0 0 400 180" role="img" aria-labelledby="graphTitle" id="chart"></svg>
+<div aria-live="polite"><h2 id="verdict"></h2><p id="reason"></p></div>
+</figure>
+</div>
+<section class="trace">
+<small>Follow the argument</small>
+<ol id="steps"></ol>
+<div><a id="openReader">Inspect the archived Lean proof →</a><p id="scope"></p></div>
+</section>
+</main></body></html>

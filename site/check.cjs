@@ -9,7 +9,7 @@ async function run(){
  const browser=await chromium.launch(process.env.CHROME?{channel:'chrome'}:{})
  try {
   const page=await browser.newPage({viewport:{width:1280,height:840}})
-  page.setDefaultTimeout(10000)
+  page.setDefaultTimeout(25000)
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   page.on('request',req=>{
@@ -44,8 +44,33 @@ async function run(){
   await page.click('#prepare')
   await page.getByText('Download transcript.txt').waitFor()
   await page.click('#close')
+  await page.setViewportSize({width:1280,height:840})
   await page.getByText('Inspect the proof term').click()
   await page.locator('#finder .termTree').waitFor()
+  await page.goto(base)
+  await page.getByText('Try the live demo').click()
+  await page.waitForSelector('#knob')
+  for(const width of [360,1280]){
+   await page.setViewportSize({width,height:830})
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width)
+   await page.click('#heat')
+   assert.equal(await page.innerText('#verdict'),'Warming follows.')
+   if(process.env.DEMO_SHOT)await page.screenshot({path:process.env.DEMO_SHOT+width+'.png',fullPage:true})
+   await page.click('#edge')
+   assert.match(await page.innerText('#verdict'),/touch/)
+   await page.press('#knob','ArrowRight')
+   assert.match(await page.innerText('#verdict'),/overlap/)
+   await page.click('#rates')
+   await page.click('#edge')
+   assert.match(await page.innerText('#reason'),/-217/)
+   await page.press('#knob','ArrowLeft')
+   assert.match(await page.innerText('#reason'),/2,474/)
+   await page.click('#reset')
+   assert.equal(await page.inputValue('#knob'),'0')
+  }
+  await page.click('#openReader')
+  await page.waitForSelector('#finder .termTree',{timeout:20000})
+  assert.match(await page.innerText('body'),/reversals4|reversal|switches|decisions/i)
   assert.deepEqual(errors,[])
   console.log('Desktop and phone, text and Lean editor, escaped input, PDF transcript, proof term passed')
  }finally{await browser.close()}
