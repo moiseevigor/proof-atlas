@@ -83,6 +83,14 @@ class ReviewCopy(unittest.TestCase):
         at = text.index("let w := let x := p.width")
         self.assertEqual(text[at + 1:at + 3], ["let y := x + 0", "y"])
 
+    def test_combining_accent_in_a_formula(self):
+        terms = json.loads((self.data / "atlas.json").read_bytes())
+        terms[0]["scope"] = "The bound uses λ̇₃(0) > 0 and x̄ = y."
+        (self.data / "atlas.json").write_text(json.dumps(terms))
+        source, _ = review_pdf.latex(self.data)
+        self.assertIn(r"\dot{λ}_{3}", source)
+        self.assertNotIn("\u0307", source)
+
     def test_private_folder_is_marked_and_never_added(self):
         self.lean()
         folder = self.root / "project"

@@ -29,7 +29,9 @@ esc = lambda s: re.sub("([ℰ\U0001d400-\U0001d7ff]+)", r"{\\fallback \1}", plai
 plainesc = lambda s: re.sub(r"([#$%&_{}])", r"\\\1", s.replace("\\", r"\textbackslash ")).replace("~", r"\textasciitilde ").replace("^", r"\textasciicircum ")
 greek = lambda c: "GREEK" in unicodedata.name(c, "")
 
+ACCENT = {"\u0307": "dot", "\u0308": "ddot", "\u0304": "bar", "\u0302": "hat", "\u0303": "tilde"}
 def math(s):
+    s = re.sub("(.)([\u0302-\u0304\u0307\u0308])", lambda m: rf"\{ACCENT[m[2]]}{{{m[1]}}}", s)      # a combining accent typed after its letter: the math font has none
     s = re.sub(r"_([A-Za-z]{2,})", r"_{\\mathrm{\1}}", s)
     s = re.sub(f"([{SUBS}]+)", lambda m: "_{" + m[1].translate(SUB) + "}", s); s = re.sub(f"([{SUPS}]+)", lambda m: "^{" + m[1].translate(SUP) + "}", s)
     s = re.sub(r"(?<![A-Za-z\\{])([a-z]{2,6})(?![A-Za-z])", lambda m: rf"\operatorname{{{m[1]}}}" if m[1] in FUN else m[1], s)
@@ -463,7 +465,8 @@ def centre(a, b):
 braced = lambda s: re.sub(r"(\\(?:re)?newcommand\*?\{\\\w+\})\{(\\math(?:cal|frak|bb|sf|bf|rm|scr) ?(?:\w|\{\w+\})(?:[_^]\w)?)\}", r"\1{{\2}}", s)
 tex = braced("\n".join(lines[:begin])) if whole else r"\documentclass{article}\usepackage{amsmath,amssymb,amsthm,graphicx}\newtheorem{statement}{Statement}" + "".join(
     rf"\newtheorem{{{e}}}[statement]{{{e.capitalize()}}}" for e in sorted({m for l in lines for m in re.findall(r"\\begin\{([a-z]+)\}\[", l)} - {"proof", "statement", "figure", "table", "tabular", "itemize", "enumerate"}))
-tex = re.sub(r"\\documentclass(\[[^\]]*\])?", r"\\documentclass[12pt]", tex); tex = re.sub(r"\\usepackage(\[[^\]]*\])?\{(geometry|microtype)\}\n", "", tex)
+# a wide page read on a screen wants large type: 14pt where the class has it
+tex = re.sub(r"\\documentclass(\[[^\]]*\])?", r"\\documentclass[12pt]", tex).replace(r"\documentclass[12pt]{article}", r"\documentclass[14pt]{extarticle}"); tex = re.sub(r"\\usepackage(\[[^\]]*\])?\{(geometry|microtype)\}\n", "", tex)
 tex = re.sub(r"\\usepackage(\[[^\]]*\])?\{hyperref\}", "", tex)
 style = (Path(__file__).parent / "review_sheet.tex").read_text()
 doc = [tex, style, r"\begin{document}", rf"\sheettitle{{{esc(conf['name'])}}}{{{prose(tale['title'])}}}"]; three = False
