@@ -348,8 +348,23 @@ def place(at, lo, hi):
         i += 1
     return last
 
+def head(x):
+    """Where a statement's own text starts: after \\begin{lemma}[its title]\\label{its label}. A result about the whole statement is marked there."""
+    l = lines[x["line"] - 1]; m = re.match(r"\s*\\begin\{[a-z]+\*?\}", l)
+    if not m: return None
+    i = m.end()
+    if l[i:i + 1] == "[":
+        depth = 0
+        for j in range(i, len(l)):
+            depth += (l[j] in "[{") - (l[j] in "]}")
+            if depth == 0: i = j + 1; break
+        else: return None
+    if m := re.match(r"\s*\\label\{[^}]*\}", l[i:]): i += m.end()
+    return (x["line"], i)
+
 def lean(c, x, passage=False):
     global count
+    top = None if passage else head(x)
     if not x["ids"]: return "" if passage else r"\nolean{No Lean result is linked to this statement.}" + "\n"
     label = "" if passage else conf.get("levels", {}).get(x["id"], "")
     out = [rf"\colhead{{{'In the text' if passage else 'What Lean proves'} · {len(x['ids'])} result{'s' if len(x['ids']) > 1 else ''}}}" + (rf"\level{{{prose(label)}}}" if label else "")]
@@ -365,6 +380,7 @@ def lean(c, x, passage=False):
         d = decls[i]; again = seen.get(i)
         if again is None: count += 1; seen[i] = count
         if free and put and k == len(free) and any(j not in seen for _, _, j in put) and out[-1].endswith(('onepiece}', '4.2mm}')): out.append(r"\leanwhere{At a marked clause:}")
+        if n == (0, 0) and top: n = top      # about the statement as a whole: its number stands at the head of the statement
         if n != (0, 0): marks.setdefault(n, set()).add(seen[i])
         if again is not None: repeat.append(rf"\leanagain{{{again}}}{{{prose(d['title'])}}}"); continue
         url = f"{o.link}{urllib.parse.quote(f'book={o.book}&claim={c}&id={i}&mode=lean', safe='')}" if o.link else ""
