@@ -13,6 +13,14 @@ project.build("edition", "site")
 
 Choose a fresh destination outside the edition. The generated site includes the exact reader files listed in atlas.template()["files"]. Keep manuscript-specific guides and the data in the consuming repository. Run the package tests when upgrading and compare each generated reader asset to atlas.read(path).
 
+## Inspect a proof
+
+Open **Proof term → Proof structure**. Select a binder, choose **Trace uses**, and enter an occurrence number. The selected variable links back to the binder in scope at that exact path. Two occurrences can share a stored node and refer to different binders. The URL records the path within the current edition. **Exact route** shows it alongside the node number.
+
+Local steps are compiled let bindings. Case splits use the argument positions of fully applied `Or.casesOn`, `Or.elim`, `Or.rec`, `Decidable.casesOn`, `Nat.rec`, `Nat.recAux`, `ite` and `dite`. The two columns show the branch arguments. For natural number induction, the successor branch also links to the induction hypothesis when its two lambdas are explicit. Select a call to inspect its function and ordered arguments.
+
+The counters follow expression order in the compiled body, including nested types. Shared subterms count once per route. The reader abbreviates formulas and labels familiar proposition heads as assumptions. Other inputs retain the generic input label. The raw tree remains available for unfamiliar forms. This structural view cannot establish which assumptions were mathematically necessary or recover the original sequence of tactics.
+
 ## Print a review copy
 
 `proof-atlas review-pdf` typesets each LaTeX article on wide A3 pages in three columns. The ideas behind a statement are on the left, the article is in the centre and the Lean statements are on the right. A numbered mark in the text and the same number on the right belong together. Install [Tectonic](https://tectonic-typesetting.github.io) first.

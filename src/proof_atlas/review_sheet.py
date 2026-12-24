@@ -29,7 +29,9 @@ esc = lambda s: re.sub("([ℰ\U0001d400-\U0001d7ff]+)", r"{\\fallback \1}", plai
 plainesc = lambda s: re.sub(r"([#$%&_{}])", r"\\\1", s.replace("\\", r"\textbackslash ")).replace("~", r"\textasciitilde ").replace("^", r"\textasciicircum ")
 greek = lambda c: "GREEK" in unicodedata.name(c, "")
 
+ACCENT = {"\u0307": "dot", "\u0308": "ddot", "\u0304": "bar", "\u0302": "hat", "\u0303": "tilde"}
 def math(s):
+    s = re.sub("(.)([\u0302-\u0304\u0307\u0308])", lambda m: rf"\{ACCENT[m[2]]}{{{m[1]}}}", s)      # a combining accent typed after its letter: the math font has none
     s = re.sub(r"_([A-Za-z]{2,})", r"_{\\mathrm{\1}}", s)
     s = re.sub(f"([{SUBS}]+)", lambda m: "_{" + m[1].translate(SUB) + "}", s); s = re.sub(f"([{SUPS}]+)", lambda m: "^{" + m[1].translate(SUP) + "}", s)
     s = re.sub(r"(?<![A-Za-z\\{])([a-z]{2,6})(?![A-Za-z])", lambda m: rf"\operatorname{{{m[1]}}}" if m[1] in FUN else m[1], s)
@@ -141,7 +143,7 @@ def bound(toks):
     return out
 
 def word(k, v, names, file, head):
-    e = lambda s: re.sub("([ℓℰ⋃⋂\U00010000-\U0010ffff]+)", r"{\\fallback \1}", plainesc(s)).replace(r"\_", r"\_\lbr ")
+    e = lambda s: re.sub("([ℓℰ⋃⋂⟪⟫\U00010000-\U0010ffff]+)", r"{\\fallback \1}", plainesc(s)).replace(r"\_", r"\_\lbr ")
     if k == "com": return rf"\lcom{{{e(v)}}}"
     if k == "num": return rf"\lnum{{{e(v) if len(v) < 13 else (chr(92) + 'allowbreak ').join(re.findall(r'.{1,8}', v))}}}"
     if k == "op": return rf"\lkey{{{e(v)}}}" if v in LOGIC else e(v)
@@ -227,7 +229,16 @@ def pieces(toks):
             k, v = toks[j]; depth += (v in OPEN) - (v in SHUT)
             if depth == 0 and (k == "nl" and len(v) - 1 <= base or v == ";"): break
             j += 1
-        out.append((0, toks[i:j + (j < len(toks) and toks[j][1] == ";")])); i = j + 1
+        piece = toks[i:j + (j < len(toks) and toks[j][1] == ";")]; i = j + 1
+        if sum(v in ("let", "have") for _, v in piece) > 1:      # a `let` whose value holds further `let`s: keep the source's own lines, since a line end closes each
+            rows, cur = [], []
+            for x in piece + [("nl", "\n")]:
+                if x[0] == "nl":
+                    if solid(cur): rows.append((2 * bool(rows), cur))
+                    cur = []
+                else: cur.append(x)
+            out += rows
+        else: out.append((0, piece))
 
 def claim(ty, file):
     """Is this type a statement, not an object? True for a definition of the project that returns Prop, and for Mathlib's own predicates."""
@@ -337,8 +348,23 @@ def place(at, lo, hi):
         i += 1
     return last
 
+def head(x):
+    """Where a statement's own text starts: after \\begin{lemma}[its title]\\label{its label}. A result about the whole statement is marked there."""
+    l = lines[x["line"] - 1]; m = re.match(r"\s*\\begin\{[a-z]+\*?\}", l)
+    if not m: return None
+    i = m.end()
+    if l[i:i + 1] == "[":
+        depth = 0
+        for j in range(i, len(l)):
+            depth += (l[j] in "[{") - (l[j] in "]}")
+            if depth == 0: i = j + 1; break
+        else: return None
+    if m := re.match(r"\s*\\label\{[^}]*\}", l[i:]): i += m.end()
+    return (x["line"], i)
+
 def lean(c, x, passage=False):
     global count
+    top = None if passage else head(x)
     if not x["ids"]: return "" if passage else r"\nolean{No Lean result is linked to this statement.}" + "\n"
     label = "" if passage else conf.get("levels", {}).get(x["id"], "")
     out = [rf"\colhead{{{'In the text' if passage else 'What Lean proves'} · {len(x['ids'])} result{'s' if len(x['ids']) > 1 else ''}}}" + (rf"\level{{{prose(label)}}}" if label else "")]
@@ -354,14 +380,18 @@ def lean(c, x, passage=False):
         d = decls[i]; again = seen.get(i)
         if again is None: count += 1; seen[i] = count
         if free and put and k == len(free) and any(j not in seen for _, _, j in put) and out[-1].endswith(('onepiece}', '4.2mm}')): out.append(r"\leanwhere{At a marked clause:}")
+        if n == (0, 0) and top: n = top      # about the statement as a whole: its number stands at the head of the statement
         if n != (0, 0): marks.setdefault(n, set()).add(seen[i])
         if again is not None: repeat.append(rf"\leanagain{{{again}}}{{{prose(d['title'])}}}"); continue
         url = f"{o.link}{urllib.parse.quote(f'book={o.book}&claim={c}&id={i}&mode=lean', safe='')}" if o.link else ""
         used, sig = signature(d); file = d["module"].split(".")[-1] + ".lean"; space = spaces.get((file, d["line"]), ""); known = {k: v for u in used for k, v in typed(lex(u)).items()}; around = set().union(*(bound(lex(v)) for v in used)) if used else set(); name = esc(d["name"]).replace(".", r".\allowbreak ").replace(r"\_", r"\_\allowbreak ")
         foot = rf"{name} · {esc(d['module'].split('.')[-1])}.lean, line {d['line']}"
         if url: foot = rf"\href{{{url.replace('%', chr(92) + '%')}}}{{{foot}}}"
+        result_scope = ""
+        if d["scope"] and d["scope"] != x["scope"]:
+            result_scope = rf"\leansays{{{prose(d['scope'])}}}"
         whole = "".join(used + [sig]).count("\n") < 28      # a result stays on one page unless it is very long
-        out.append((r"\begin{onepiece}" if whole else "") + rf"\leanhead{{{count}}}{{{prose(d['title'])}}}\leansays{{{prose(d['scope'])}}}" + "".join(code(v, around, file, label="context" if n == 0 else r"\relax", space=space, types=known) for n, v in enumerate(used)) + code(sig, around, file, True, space=space, types=known) + rf"\leanfoot{{{foot}}}" + (r"\end{onepiece}" if whole else r"\vspace{4.2mm}"))
+        out.append((r"\begin{onepiece}" if whole else "") + rf"\leanhead{{{count}}}{{{prose(d['title'])}}}{{{f'mark{count}' if n != (0, 0) else '' if passage else f'claim{c}'}}}" + result_scope + "".join(code(v, around, file, label="context" if n == 0 else r"\relax", space=space, types=known) for n, v in enumerate(used)) + code(sig, around, file, True, space=space, types=known) + rf"\leanfoot{{{foot}}}" + (r"\end{onepiece}" if whole else r"\vspace{4.2mm}"))
     if repeat: out.append(r"\leanrepeat{" + r"\quad ".join(repeat) + "}")
     if brief:
         items = []
@@ -407,25 +437,61 @@ def concepts(c, x):
 
 # ---------- rows ----------
 begin, end = (next(i for i, l in enumerate(lines) if l.startswith(rf"\{w}{{document}}")) for w in ("begin", "end")) if whole else (-1, len(lines))
-at = {x["line"]: c for c, x in enumerate(claims)}
-heads = [i + 1 for i, l in enumerate(lines[:end]) if re.match(r"\\(section|bibliographystyle|begin\{thebibliography)", l) and i > begin]
-cuts = sorted(set(at) | set(heads))
-rows = [(None, begin + 2, cuts[0] - 1)] + [(at.get(a), a, b - 1) for a, b in zip(cuts, cuts[1:] + [end + 1])]
+# a row never starts inside a list of the article: the columns cannot be switched there. A statement inside one starts its row where the list begins
+list_depth, list_start, snap = 0, 0, {}
+proof_stack, proof_ends = [], {}
+for i, l in enumerate(lines[:end], 1):
+    if list_depth: snap[i] = list_start
+    active = re.split(r"(?<!\\)%", l, maxsplit=1)[0]
+    for match in re.finditer(r"\\(begin|end)\{proof\}", active):
+        if match[1] == "begin":
+            proof_stack.append(i)
+        elif proof_stack:
+            proof_ends[proof_stack.pop()] = i
+    for m in re.finditer(r"\\(begin|end)\{(itemize|enumerate|description)\}", active):
+        if m[1] == "begin": list_start, list_depth = (list_start if list_depth else i), list_depth + 1
+        else: list_depth -= 1
+at = {}
+for c, x in enumerate(claims): at.setdefault(snap.get(x["line"], x["line"]), []).append(c)
+heads = [snap.get(i + 1, i + 1) for i, l in enumerate(lines[:end]) if re.match(r"\\(section|bibliographystyle|begin\{thebibliography)", l) and i > begin]
+cuts = set(at) | set(heads)
+# what follows a statement and its proof is another piece of the article: it starts a row of its own, so it waits until the statement's Lean results have ended
+for x in claims:
+    last = x["end"]
+    for pa, pb in x.get("proofs") or []:
+        if last < pa <= last + 3: last = pb
+    nxt = min((u for u in cuts if u > x["line"]), default=end + 1)
+    # ProofAtlas/2 gives the start of the proof and its PDF location.
+    # Only add a row break when the end of that proof is known.
+    if x.get("proof") and last < x["proof"][0] < nxt:
+        last = proof_ends.get(x["proof"][0], nxt - 1)
+    if last + 1 < nxt and last + 1 not in snap and any(l.strip() for l in lines[last:nxt - 1]): cuts.add(last + 1)
+cuts = sorted(cuts)
+rows = [(None, begin + 2, cuts[0] - 1 if cuts else end)] + [(at.get(a), a, b - 1) for a, b in zip(cuts, cuts[1:] + [end + 1])]
 body = []
-for c, a, b in rows:
-    L, R = (concepts(c, claims[c]), lean(c, claims[c])) if c is not None else ("", "")
+for cs, a, b in rows:
+    c = cs[0] if cs else None
+    L, R = ("".join(concepts(j, claims[j]) for j in cs), "".join(lean(j, claims[j]) for j in cs)) if cs else ("", "")
     R += "".join(lean(len(claims) + k, p, True) for k, p in enumerate(bk["passages"]) if a <= p["line"] <= b)
     if c is None and a == begin + 2:
         L = rf"\chainq{{{prose(tale['question'])}}}\concept{{Where this goes}}{{{prose(tale['lead'])}}}"
         L += r"\concept{The ideas, in order}{" + r"\par ".join(rf"\hangindent=4mm {i}.\enspace {prose(t)}" for i, (_, t, _) in enumerate(tale["groups"], 1)) + "}"
-        R = r"\howto"
-    body.append((c, a, b, L, R))
+        R = r"\howto" + "\n" + R
+    body.append((c, a, b, L, R, cs or []))
+marks_by_line = {}
+for (line_number, column), numbers in sorted(marks.items()):
+    marks_by_line.setdefault(line_number, []).append((column, numbers))
+marked = set()
 def spans(ns):
-    out = []
-    for n in sorted(ns):
-        if out and n == out[-1][1] + 1: out[-1][1] = n
-        else: out.append([n, n])
-    return "".join(rf"\leanmark{{{a}}}{{{a if a == b else f'{a}–{b}'}}}" for a, b in out)
+    """Each result has a clickable badge and one return destination."""
+    badges = []
+    for number in sorted(ns):
+        if number not in marked:
+            badges.append(rf"\marktarget{{{number}}}")
+            marked.add(number)
+        badges.append(rf"\leanmark{{{number}}}{{{number}}}")
+    return "".join(badges)
+
 def outside(path):
     """A file the article takes from beside itself. The edition does not carry it."""
     if not o.folder: raise ValueError(f"{bk['file']} uses {path}. Give the folder the article is in with --folder.")
@@ -434,26 +500,36 @@ def centre(a, b):
     out = []
     for n in range(a, b + 1):
         l = lines[n - 1]
-        for (ln, col), ns in sorted(marks.items(), reverse=True):
-            if ln == n: l = l[:col] + spans(ns) + l[col:]
-        out.append(l)
+        start = 0
+        parts = []
+        for col, numbers in marks_by_line.get(n, []):
+            parts.extend((l[start:col], spans(numbers)))
+            start = col
+        parts.append(l[start:])
+        out.append("".join(parts))
     t = "\n".join(out).replace(r"\textwidth", r"\linewidth")
     t = re.sub(r"(\\includegraphics(?:\[[^\]]*\])?\{|\\bibliography\{)([^}]*)\}", lambda m: m[1] + ",".join(outside(p.strip()) for p in m[2].split(",")) + "}", t)
     t = re.sub(r"\\begin\{(figure|table)\}(\[[^\]]*\])?", r"\\begin{\1}[H]", t)
     return t
-tex = "\n".join(lines[:begin]) if whole else r"\documentclass{article}\usepackage{amsmath,amssymb,amsthm,graphicx}\newtheorem{statement}{Statement}" + "".join(
+# `\dot\cP` with \newcommand{\cP}{\mathcal P} works with the classic fonts and fails with unicode-math, where \mathcal takes an argument: brace such bodies
+braced = lambda s: re.sub(r"(\\(?:re)?newcommand\*?\{\\\w+\})\{(\\math(?:cal|frak|bb|sf|bf|rm|scr) ?(?:\w|\{\w+\})(?:[_^]\w)?)\}", r"\1{{\2}}", s)
+tex = braced("\n".join(lines[:begin])) if whole else r"\documentclass{article}\usepackage{amsmath,amssymb,amsthm,graphicx}\newtheorem{statement}{Statement}" + "".join(
     rf"\newtheorem{{{e}}}[statement]{{{e.capitalize()}}}" for e in sorted({m for l in lines for m in re.findall(r"\\begin\{([a-z]+)\}\[", l)} - {"proof", "statement", "figure", "table", "tabular", "itemize", "enumerate"}))
-tex = re.sub(r"\\documentclass(\[[^\]]*\])?", r"\\documentclass[11pt]", tex); tex = re.sub(r"\\usepackage(\[[^\]]*\])?\{(geometry|microtype)\}\n", "", tex)
+# a wide page read on a screen wants large type: 14pt where the class has it
+tex = re.sub(r"\\documentclass(\[[^\]]*\])?", r"\\documentclass[12pt]", tex).replace(r"\documentclass[12pt]{article}", r"\documentclass[14pt]{extarticle}"); tex = re.sub(r"\\usepackage(\[[^\]]*\])?\{(geometry|microtype)\}\n", "", tex)
 tex = re.sub(r"\\usepackage(\[[^\]]*\])?\{hyperref\}", "", tex)
 style = (Path(__file__).parent / "review_sheet.tex").read_text()
-doc = [tex, style, r"\begin{document}", rf"\sheettitle{{{esc(conf['name'])}}}{{{prose(tale['title'])}}}"]; three = False
-for k, (c, a, b, L, R) in enumerate(body):
+running_title = esc(conf["name"])
+if conf["name"].strip().casefold() != tale["title"].strip().casefold():
+    running_title += " · " + prose(tale["title"])
+doc = [tex, style, r"\begin{document}", rf"\sheettitle{{{running_title}}}"]; three = False
+for k, (c, a, b, L, R, cs) in enumerate(body):
     if not L and not R and (b - a > 40 or lines[a - 1].startswith((r"\bibliographystyle", r"\begin{thebib"))):      # a long stretch with nothing to say beside it takes the whole page, in two columns
         if three: doc.append(r"\end{paracol}"); three = False
         doc += [r"\begin{multicols}{2}", centre(a, b), r"\end{multicols}"]; continue
     if not three: doc.append(r"\begin{paracol}{3}"); three = True
-    else: doc.append(r"\rowspace\switchcolumn[0]*" + (r"[\rowrule]" if c is not None and not (body[k - 1][3] == "" and body[k - 1][2] - body[k - 1][1] < 8) else ""))
-    doc += [rf"\hypertarget{{claim{c}}}{{}}" if c is not None else "", r"\begin{leftcol}", L, r"\end{leftcol}", r"\switchcolumn", centre(a, b), r"\switchcolumn", r"\begin{rightcol}", R, r"\end{rightcol}"]
+    else: doc.append((r"\rowspace" if cs or lines[a - 1].startswith(r"\section") else "") + r"\switchcolumn[0]*" + (r"[\rowrule]" if c is not None and not (body[k - 1][3] == "" and body[k - 1][2] - body[k - 1][1] < 8) else ""))
+    doc += ["".join(rf"\hypertarget{{claim{j}}}{{}}" for j in cs), r"\begin{leftcol}", L, r"\end{leftcol}", r"\switchcolumn", centre(a, b), r"\switchcolumn", r"\begin{rightcol}", R, r"\end{rightcol}"]
 if three: doc.append(r"\end{paracol}")
 defs, ndefs = definitions()
 if defs: doc += [r"\begin{multicols}{2}\RaggedRight\small", defs, r"\end{multicols}"]

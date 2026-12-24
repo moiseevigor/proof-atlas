@@ -22,6 +22,7 @@
   "explorer.js",
   "facts.js",
   "finder.js",
+  "proof-flow.js",
   "fonts/KaTeX_AMS-Regular.ttf",
   "fonts/KaTeX_AMS-Regular.woff",
   "fonts/KaTeX_AMS-Regular.woff2",

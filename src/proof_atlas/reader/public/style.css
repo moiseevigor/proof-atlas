@@ -463,6 +463,135 @@
   background: #f3f6f5;
   padding: 10px;
 }
+.se2_atlas .proofFlow {
+  margin: 10px 0 14px;
+  font-size: 13px;
+}
+.se2_atlas .proofFlow summary {
+  font: 600 17px var(--serif);
+  cursor: pointer;
+}
+.se2_atlas .proofFlow section {
+  position: relative;
+  margin: 14px 0 0 5px;
+  padding: 0 0 0 14px;
+  border-left: 2px solid #87aba6;
+}
+.se2_atlas .proofFlow section::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: 6px;
+  width: 8px;
+  height: 8px;
+  background: var(--green);
+  border-radius: 50%;
+}
+.se2_atlas .proofFlow section + section::after {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: -14px;
+  height: 14px;
+  border-left: 2px solid #87aba6;
+}
+.se2_atlas .proofFlow button[data-route]:has(span) {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  margin: 4px 0 0;
+  padding: 6px 9px;
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
+.se2_atlas .proofFlow button span {
+  font: 15px/1.35 var(--serif);
+  max-width: 100%;
+}
+.se2_atlas .proofFlow button small {
+  color: #405c64;
+  font-size: 12px;
+}
+.se2_atlas .proofFlow button[aria-current] {
+  background: #e2f1ed;
+  border-color: var(--green);
+  box-shadow: inset 3px 0 var(--green);
+}
+.se2_atlas .proofFlow .containsPosition {
+  border-color: #76a29b;
+}
+.se2_atlas .proofFlow .flowRefs {
+  padding: 5px 0 6px 8px;
+  border-left: 2px solid #87aba6;
+}
+.se2_atlas .proofFlow .flowRefs form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.se2_atlas .proofFlow .flowRefs input {
+  width: 7em;
+  max-width: 100%;
+}
+.se2_atlas .proofFlow details {
+  margin-top: 10px;
+}
+.se2_atlas .proofFlow details summary {
+  font: inherit;
+}
+.se2_atlas .proofFlow code {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.se2_atlas .proofFlow .flowBar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.se2_atlas .proofFlow .flowBar span {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.se2_atlas .proofFlow .flowBar button {
+  padding: 4px 8px;
+  min-width: 32px;
+}
+.se2_atlas .proofFlow .flowBar button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.se2_atlas .proofFlow .flowBranches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 10px;
+  position: relative;
+}
+.se2_atlas .proofFlow .flowBranches::before {
+  content: "";
+  position: absolute;
+  left: 25%;
+  right: 25%;
+  top: 6px;
+  height: 8px;
+  border: 1px solid #699892;
+  border-bottom: 0;
+}
+.se2_atlas .proofFlow .flowBranches::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 6px;
+  border-left: 1px solid #699892;
+}
+.se2_atlas .proofFlow p {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 6px 0;
+}
 .se2_atlas .branch {
   border-left: 1px solid #84b3a8;
   padding-left: 9px;

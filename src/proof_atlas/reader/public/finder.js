@@ -1,3 +1,4 @@
+import {proofFlow} from './proof-flow.js'
 import {bindingPanel} from './bindings.js'
 import {compareOccurrences} from './occurrence-groups.js'
 import {inputContext,readerInputs} from './inputs.js'
@@ -300,13 +301,15 @@ function showContext(host,z,route,positions,back){
 }
 
 export function finder(root,z,t,path,navigate,annotate,positions=[]){
- root.innerHTML='<form class="lookup"><input aria-label="Constant in this proof" type="search" placeholder="Find a constant in this proof" required><button>Search</button></form>'+
+ root.innerHTML='<details class="proofFlow" open></details><form class="lookup"><input aria-label="Constant in this proof" type="search" placeholder="Find a constant in this proof" required><button>Search</button></form>'+
   '<div class="results" role="status"></div><div class="context"></div><div class="termTree"></div>'
  const calls=kernelCalls(t,z)
  const form=root.querySelector('form'),query=form.querySelector('input')
  const results=root.querySelector('.results'),context=root.querySelector('.context')
  const tree=root.querySelector('.termTree')
  const inputs=readerInputs(z,t.sha)
+ const flow=root.querySelector(".proofFlow")
+ const updateFlow=proofFlow(flow,z,inputs,visit)
  const selectExplanation=explanationList(context,positions)
  const compare=compareOccurrences(z,visit)
  const bindings=bindingPanel(z)
@@ -314,6 +317,7 @@ export function finder(root,z,t,path,navigate,annotate,positions=[]){
  try{markers=markerPositions(z)}catch{markers=null}
  function inspect(route){
   const {node}=follow(z,route)
+  updateFlow(route)
   selectExplanation(route)
   tree.innerHTML=geometry(z,t,route)
   context.replaceChildren()
@@ -379,7 +383,14 @@ export function finder(root,z,t,path,navigate,annotate,positions=[]){
   const button=event.target.closest('[data-route]')
   if(!button)return
   event.stopPropagation()
+  const fromFlow=flow.contains(button)
   visit(button.dataset.route)
+  if(fromFlow){
+   const selected=flow.querySelector('[aria-current]')
+   selected?.focus({preventScroll:true})
+   selected?.scrollIntoView({block:'nearest'})
+   return
+  }
   context.scrollIntoView({block:'nearest'})
   const active=tree.querySelector('.active')
   if(context.querySelector('.crossingContext'))active?.scrollIntoView({block:'nearest'})
