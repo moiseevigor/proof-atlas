@@ -304,6 +304,17 @@ export function proofFlow(host,z,inputs,visit){
   const strict=s.parts.filter(p=>p.term.sign==='<').map(p=>p.term.number)
   if(!s.independent)add(panel,'p',opposite.length===1?'The opposite bound enters term '+opposite[0].term.number+'.':opposite.length?'The opposite bound enters terms '+opposite.map(p=>p.term.number).join(', ')+'.':'No direct use of the opposite bound was traced.')
   const support=s.parts.filter(p=>p.kind!=='Opposite bound')
+  if(s.factor){
+   const {weights,expression}=s.factor
+   const fold=add(panel,'details','')
+   fold.className='factor'
+   fold.open=true
+   add(fold,'summary','One difference in '+weights.length+' terms')
+   add(fold,'p',expression+' = R')
+   const positive=support.filter(p=>p.term.sign!=='=').length
+   add(fold,'p','R adds '+positive+' nonnegative contributions. '+(support.length>positive?'The remaining identities contribute zero. ':'')+'Keep the multiplier intact. Its sign has not been established separately.')
+   for(const w of weights)link(fold,'Shared factor in '+w.number+' · weight',w.text,w.path)
+  }
   const explicit=support.filter(p=>p.square)
   if(explicit.length){
    const squares=add(panel,'details','')
@@ -861,6 +872,62 @@ function weightedSquare(z,term,bases){
  }
 }
 
+// Distribute signs only through real products and subtraction from zero.
+// Keep each occurrence, including a second copy of the same factor.
+function factorOpposite(z,parts){
+ const terms=parts.filter(p=>p.kind==='Opposite bound').map(p=>p.term)
+ if(terms.length<2||terms.length===parts.length||parts.some(p=>p.contribution.includes('…')))return
+ const real=i=>spine(z,i).name==='Real'
+ const zero=i=>{
+  const {name,args}=spine(z,i)
+  return name==='OfNat.ofNat'&&args.length===3&&z.kind[args[1]]===9&&String(z.payloads[args[1]].value)==='0'
+ }
+ const products=[]
+ for(const t of terms){
+  const atoms=[],pending=[t.expr]
+  let negative=false
+  while(pending.length){
+   if(atoms.length+pending.length>64)return
+   const path=pending.pop()
+   const {node}=follow(z,path)
+   const {name,args}=spine(z,node)
+   if(args.length===6&&args.slice(0,3).every(real)){
+    if(name==='HMul.hMul'){
+     pending.push(path+'/arg',path+'/fn/arg')
+     continue
+    }
+    if(name==='HSub.hSub'&&(zero(args[4])||(zero(args[5])&&spine(z,args[4]).name==='HMul.hMul'))){
+     const reverse=zero(args[4])
+     if(reverse)negative=!negative
+     pending.push(path+(reverse?'/arg':'/fn/arg'))
+     continue
+    }
+   }
+   if(name==='Neg.neg'&&args.length===3&&real(args[0])){
+    negative=!negative
+    pending.push(path+'/arg')
+    continue
+   }
+   atoms.push({node,path,text:formula(z,path)})
+  }
+  products.push({atoms,negative,number:t.number})
+ }
+ const candidates=products[0].atoms.filter(a=>spine(z,a.node).name==='HSub.hSub')
+ for(const base of candidates){
+  const weights=[]
+  for(const {atoms,negative,number} of products){
+   const match=atoms.find(a=>sameArithmetic(z,a.node,base.node))
+   if(!match)break
+   const product=atoms.filter(a=>a!==match&&a.text!=='1').map(a=>a.text).join(' × ')||'1'
+   weights.push({number,path:match.path,text:negative?'−('+product+')':product})
+  }
+  if(weights.length!==terms.length)continue
+  const expression=base.text+' × ('+weights.map(w=>w.text).join(' + ')+')'
+  if(expression.length<terms.map(t=>formula(z,t.expr)).join(' + ').length)
+   return {base:base.text,weights,expression}
+ }
+}
+
 // A strategy is a reading of one compiled inequality proof. Attribute evidence
 // to the summand whose sign proof contains the exact occurrence.
 export function strategy(z,argument,c){
@@ -900,6 +967,6 @@ export function strategy(z,argument,c){
   const contribution=expr.startsWith('(0 − ')&&expr.endsWith(')')?expr.slice(5,-1):'−('+expr+')'
   return {kind,facts,bases,term:t,contribution,square:weightedSquare(z,t,bases)}
  })
- return {parts,contrary,root,independent:hits.total===0,strict:call.name==='lt_of_not_ge',
+ return {parts,factor:factorOpposite(z,parts),contrary,root,independent:hits.total===0,strict:call.name==='lt_of_not_ge',
   lower:formula(z,call.args[2]),upper:formula(z,call.args[3])}
 }

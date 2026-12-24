@@ -43,7 +43,15 @@ function strategyAudit(z,argument,c,used,squares){
   }
  }
  assert.equal(plan.independent,binderUses(z,plan.contrary).total===0)
- return {lower,upper,opposite,other,supported,weighted,independent:plan.independent,
+ if(plan.factor){
+  assert.deepEqual(plan.factor.weights.map(w=>w.number-1),opposite)
+  for(const w of plan.factor.weights){
+   const expr=c.terms[w.number-1].expr
+   assert.ok(w.path===expr||w.path.startsWith(expr+'/'))
+   assert.equal(formula(z,w.path),plan.factor.base)
+  }
+ }
+ return {factor:plan.factor,lower,upper,opposite,other,supported,weighted,independent:plan.independent,
   contrary:evidence.has(plan.contrary),hypotheses:used.filter(p=>evidence.has(p)).length,
   squares:matched.size}
 }

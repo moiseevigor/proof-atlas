@@ -69,6 +69,25 @@ def grouped_check(block):
     return cancels(terms + [{'text':'−('+x['text']+')'} for x in plan['other']])
 
 
+def factor_check(block):
+    plan = block['plan']
+    factor = plan.get('factor')
+    if not factor:
+        return False
+    terms = [block['terms'][i]['text'] for i in plan['opposite']]
+    base = parse(factor['base'])
+    target = parse('(' + plan['upper'] + ') − (' + plan['lower'] + ')')
+    assert len(terms) == len(factor['weights']) > 1
+    for term, weight in zip(terms, factor['weights']):
+        assert parse(term) == multiply(base, parse(weight['text']))
+    assert cancels(plan['other'] + [{'text':'−('+factor['expression']+')'}])
+    assert len(factor['expression']) < len(' + '.join(terms))
+    if not base or not target or set(base) != set(target):
+        return False
+    ratios = {Fraction(base[k], target[k]) for k in target}
+    return next(iter(ratios)) if len(ratios)==1 and min(ratios)>0 else False
+
+
 def gap_check(block):
     plan = block.get('plan')
     if not plan or len(plan['opposite']) != 1 or not plan['other']:
@@ -143,10 +162,14 @@ for r in rows:
                     and plans[0]['contrary'] and r['facts']==r['used'] and r['bases']==r['squares']
                     and grouped_check(r['sums'][0]))
     r['reused'] = sum(len(p['opposite'])>1 for p in plans)
+    scale = r['grouped'] and factor_check(r['sums'][0])
+    r['exact'] = scale == 1
+    r['factored'] = bool(scale)
+    r['combined'] = r['strategy'] or r['factored']
     r['sos'] = r['strategy'] and len(plans[0]['weighted'])==len(plans[0]['other'])
-    print(r['name'], r['body'], r['verified'], r['contradictions'], r['terms'], r['covered'], r['strategy'])
+    print(r['name'], r['body'], r['verified'], r['contradictions'], r['terms'], r['covered'], r['strategy'], r['factored'])
 for label in ['linarith', 'nlinarith', 'all']:
     group = [r for r in rows if not r.get('failed') and label in (r['tactic'], 'all')]
     print(label, len(group), {k: sum(r[k] for r in group) for k in (
         'body', 'stored', 'contradictions', 'blocks', 'terms', 'verified', 'used',
-        'visible', 'squares', 'linked', 'covered', 'truncated', 'plans', 'gap', 'facts', 'bases', 'supports', 'traced', 'strategy', 'grouped', 'reused', 'weighted', 'sos')})
+        'visible', 'squares', 'linked', 'covered', 'truncated', 'plans', 'gap', 'facts', 'bases', 'supports', 'traced', 'strategy', 'grouped', 'reused', 'weighted', 'sos', 'exact', 'factored', 'combined')})
