@@ -3,6 +3,7 @@ from html import escape
 from pathlib import Path
 import gzip
 import json
+from public_reader import add_navigation, publish_studies
 from proof_atlas import project, starter
 from proof_atlas.lean import axiom_commands
 
@@ -78,8 +79,33 @@ def graphic(module):
     return f'<svg viewBox="0 0 300 140" aria-hidden="true" fill="currentColor" text-anchor="middle">{marks}</svg>'
 
 
-def edition(site, work, item):
-    module = item["module"]
+FOLLOW_UPS = {
+    "Collatz": ("OddTurn", "Where halving stops",
+                "Starting at 12, the second value after the start is 3 and the third is 10.",
+                "The first two steps divide 12 and 6 by two. At 3 the odd rule takes over, giving 3 × 3 + 1 = 10.",
+                "Lean evaluates two finite walks using the same step function as the first proof.",
+                "A change of direction neither proves nor disproves eventual convergence."),
+    "Cubes": ("Perturbation", "What changes if the last base increases by one?",
+              "The sum increases by 476440534803748467899480278511377.",
+              "The first two cubes cancel when we subtract the original sum. For the last base z, expand (z + 1)³ − z³ to get 3z² + 3z + 1.",
+              "Lean computes the difference of the two integer cubes at this particular z.",
+              "The calculation does not address other triples with the same sum."),
+    "Twins": ("FalseConverse", "Does every multiple of six sit between primes?",
+              "24 passes the divisibility test, yet its right neighbour 25 equals 5 × 5.",
+              "The neighbours are 23 and 25. One composite endpoint is enough to rule out a twin prime pair.",
+              "Lean checks the remainder of 24 and the factorization of 25.",
+              "The residue test leaves candidates that still need primality checks."),
+}
+
+STUDIES = [
+    ("admissions", "reversals", 2, "Simpson’s paradox", "Compare pooled and standardized admissions rates"),
+    ("mendel", "mendel", 2, "Mendel’s peas", "Allocate ten disputed cases and watch the ratio change"),
+    ("expansion", "expansion", 2, "Cosmic expansion", "Widen two intervals until they overlap"),
+    ("example", None, 1, "Temperature bounds", "Find the error that could explain a simulated rise"),
+]
+
+
+def load_record(module):
     src = ROOT / "editions" / module
     record = json.loads(gzip.decompress(src.with_suffix(".json.gz").read_bytes()))
     theorem = record["packet"]["name"]
@@ -87,46 +113,63 @@ def edition(site, work, item):
         raise ValueError(f"Recompile the changed Lean source for {module}")
     if set(record["axioms"]) - {"propext", "Quot.sound", "Classical.choice"}:
         raise ValueError(f"Review axioms for {module}")
+    return record
+
+
+def edition(site, work, item):
+    module = item["module"]
+    record = load_record(module)
+    theorem = record["packet"]["name"]
+    other, title, text, proof, scope, limit = FOLLOW_UPS[module]
+    follow = load_record(other)
     slug = item["slug"]
     path = "gallery/" + slug
     statement = {k:item[k] for k in ("title", "text", "proof", "scope", "challenge", "answer")}
-    statement.update(id="result", number="1", kind="inference", limit=item["scope"])
+    statement.update(id="result", number="1", kind="inference")
+    second = dict(id="comparison", number="2", kind="inference", title=title, text=text,
+                  proof=proof, scope=scope, limit=limit)
     paper = dict(name=item["name"], key=slug, file=module+".tex", question=item["question"],
-                 lead=item["example"], groups=[[0, item["label"], item["scope"]]], statements=[statement])
+                 lead=item["example"], start=0, groups=[[0, item["label"], item["example"]],
+                 [1, "Test the boundary", title]], statements=[statement, second])
     folder = work / slug
-    starter.build(paper, folder, formal={"result":record})
+    starter.build(paper, folder, formal={"result":record, "comparison":follow})
     detail = f"""<article class="note"><a href="/gallery/">← All atlases</a>
 <small>{item['name']} · {item['label']}</small><h1>{item['title']}</h1>
 <p>{item['question']}</p><p><strong>{item['text']}</strong></p>
 <h2>Argument</h2><p>{item['proof']}</p><p>{item['example']}</p>
 <aside><strong>What Lean checks</strong><p>{item['scope']}</p>
 <a class="read" href="reader/#book=0&amp;claim=0&amp;mode=geometry&amp;view=tree&amp;id=0&amp;route={record['path']}">Explore the proof →</a></aside>
+<h2>{title}</h2><p>{text}</p><p>{proof}</p>
+<p><a class="comparison" href="reader/#book=0&amp;claim=1&amp;mode=geometry&amp;view=tree&amp;id=1&amp;route={follow['path']}">Inspect the second proof →</a></p>
 <details><summary>{item['challenge']}</summary><p>{item['answer']}</p></details>
-<p>Lean {record['version']} · <a href="reader/lean/{module}.lean">{theorem}</a> · <a href="{slug}.zip" download>Download edition</a></p>
+<p>Lean {record['version']} · <a href="reader/lean/{module}.lean">{theorem}</a> · <a href="reader/lean/{other}.lean">{follow["packet"]["name"]}</a> · <a href="{slug}.zip" download>Download edition</a></p>
 <p><a href="{item['reference']}">{item['author']} ↗</a><br>
 <a href="{BISTRO}/gallery/{slug}">Explore the wider problem at Bistro Research ↗</a></p></article>"""
     page(site, path, item["name"]+" in Lean · "+item["title"], item["text"], detail)
     project.build(folder, site / path / "reader")
+    add_navigation(site, path + "/reader")
     project.pack(folder, site / path / (slug+".zip"))
-    return f"""<a class="entry" href="{slug}/">{graphic(module)}
+    return f"""<a class="entry" href="/gallery/{slug}/">{graphic(module)}
 <small>{item['label']}</small><h2>{item['name']}</h2><p>{item['title']} →</p></a>"""
 
 
 def gallery(site, work):
     entries = "".join(edition(site, work, item) for item in PROBLEMS)
-    for slug in ("mendel", "expansion"):
-        starter.init(work / slug, example=slug)
-        project.build(work / slug, site / slug)
+    publish_studies(site, work, STUDIES)
+    rows = "".join(f'<a class="study" href="/{slug}/#book=0&amp;claim={claim}&amp;mode=article">{title} <span>{description} →</span></a>'
+                   for slug, _, claim, title, description in STUDIES)
+    shelf = f'<div class="shelf">{entries}</div><h2>Evidence in science</h2>{rows}'
+    home = site / "index.html"
+    preview = f"""<section class="collection preview" aria-labelledby="galleryTitle">
+<small>Public collection</small>
+<div class="galleryHeading"><h2 id="galleryTitle">Proof gallery</h2><a href="/gallery/">Browse all seven atlases →</a></div>
+{shelf}</section>"""
+    home.write_text(home.read_text().replace("<!-- public gallery -->", preview))
     page(site, "gallery", "Proof gallery · Famous problems in Lean",
          "Explore Collatz, twin primes and sums of three cubes. Follow a short argument into a compiled Lean proof, then inspect its assumptions.",
          f"""<small>Public collection · Lean 4</small><h1>Proof gallery</h1>
 <p class="intro">Pick a famous problem. Read one precise claim, follow its proof in Lean and see where the argument stops.</p>
-<div class="shelf">{entries}</div>
-<h2>Evidence in science</h2>
-<a class="study" href="/admissions/">Simpson’s paradox <span>Berkeley admissions and the effect of weighting →</span></a>
-<a class="study" href="/mendel/">Mendel’s peas <span>Seven ratios and a disputed count →</span></a>
-<a class="study" href="/expansion/">Cosmic expansion <span>Two reported intervals and their separation →</span></a>
-<a class="study" href="/example/">Temperature bounds <span>A simulated measurement with uncertain readings →</span></a>
+{shelf}
 <h2>Contribute an edition</h2>
 <p class="intro">Find a question in the <a href="{BISTRO}/gallery">Bistro Research problem gallery</a>.
 <a href="https://github.com/moiseevigor/proof-atlas/issues/new">Suggest a public atlas</a> with a source, a precise claim, a reproducible Lean file and permission to publish. Each entry is reviewed before inclusion.</p>""")

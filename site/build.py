@@ -5,7 +5,6 @@ from tempfile import TemporaryDirectory
 import shutil
 from gallery import gallery
 import proof_atlas
-from proof_atlas import project, starter
 
 site = Path("build/pages")
 site.mkdir(parents=True, exist_ok=True)
@@ -18,10 +17,4 @@ template = Template((editor / "index.html").read_text())
 ))
 with TemporaryDirectory() as work:
     gallery(site, Path(work))
-    paper = Path(work) / "paper"
-    starter.init(paper)
-    project.build(paper, site / "example")
-    admissions = Path(work) / "admissions"
-    starter.init(admissions, example="reversals")
-    project.build(admissions, site / "admissions")
 shutil.copytree("site/demo", site / "demo", dirs_exist_ok=True)
