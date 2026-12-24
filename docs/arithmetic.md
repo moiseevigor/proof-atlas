@@ -55,3 +55,7 @@ Two statements repeated a development statement (plus_20667 and 25898) and plus_
 The seven remaining failures include three exponential statements, one floor expression, two nonlinear examples with omitted terms (plus_2797 and 31544) and a missed hypothesis in 51518. Unknown operators and long expressions can produce an ellipsis. The largest proof, 31544, has 29,931,489 expanded body occurrences and 57 signed rows. It failed the polynomial test. Size reduction alone does not establish mathematical coverage.
 
 In the first batch, 17879 reduces to the strict inequality (a + b)² − 4ab < 0 and the square bound −(a − b)² ≤ 0. Their sum is identically zero, contradicting strict negativity. Both signs have exact Lean premise links. The coefficient check establishes the cancellation, not the signs independently of Lean.
+
+## Third sample protocol
+
+Freeze the hierarchy and evaluator before reading new scripts. Take remaining eligible linarith rows in order after the first 24, then fill to 24 from nlinarith starting at rank 25. Skip duplicate whitespace-normalized source statements from the first two batches or within this one. Exclude any additional compiled signature repeats against all three previous sets in the primary analysis. Report failures without replacing them. Reuse the cancellation and reference criteria, and require every internal addition to preserve the two premise paths, operand paths, order and sign. Treat identical function applications as formal atoms. This tests cancellation only, with sign evidence still supplied by Lean.

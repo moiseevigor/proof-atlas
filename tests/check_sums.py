@@ -25,6 +25,11 @@ def multiply(a, b):
 
 
 def polynomial(node):
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+        if node.func.id not in ('exp','sqrt','floor','cast') or len(node.args)!=1 or node.keywords:
+            raise ValueError
+        # Identical applications may cancel. No analytic identity is assumed.
+        return {(ast.dump(node),): Fraction(1)}
     if isinstance(node, ast.Name):
         return {(node.id,): Fraction(1)}
     if isinstance(node, ast.Constant) and type(node.value) is int:
@@ -55,7 +60,7 @@ def cancels(terms):
     for term in terms:
         text = term['text'].replace('×', '*').replace('−', '-').replace('^', '**')
         # Encode each complete Lean identifier injectively before Python parsing.
-        text = re.sub(r"[^\W\d]\w*", lambda m: "v" + m[0].encode().hex(), text)
+        text = re.sub(r"[^\W\d]\w*", lambda m: m[0] if m[0] in ("exp","sqrt","floor","cast") else "v" + m[0].encode().hex(), text)
         try:
             total = add(total, polynomial(ast.parse(text, mode='eval').body))
         except (ValueError, SyntaxError):
@@ -68,6 +73,9 @@ assert not cancels([{'text': '1/3'}, {'text': '−(1/4)'}])
 assert not cancels([{'text': '…'}])
 assert cancels([{'text': 'ε₁'}, {'text': '−(ε₁)'}])
 assert not cancels([{'text': 'ε₁'}, {'text': '−(ε1)'}])
+assert cancels([{'text': 'exp(x) − exp(x)'}])
+assert not cancels([{'text': 'sqrt(x) ^ 2 − x'}])
+assert not cancels([{'text': 'floor(x) − floor(y)'}])
 rows = json.load(sys.stdin)
 assert len(rows) == 24
 for r in rows:

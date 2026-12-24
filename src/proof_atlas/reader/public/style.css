@@ -570,6 +570,24 @@
   border-left: 2px solid #699892;
   border-bottom: 2px solid #395766;
 }
+.se2_atlas .proofFlow .balance .sumBranch {
+  max-height: none;
+  overflow: visible;
+  margin: 7px 0;
+}
+.se2_atlas .proofFlow .balance .sumBranch summary {
+  padding: 9px 4px;
+  color: var(--green);
+  background: #edf4f2;
+}
+.se2_atlas .proofFlow .balance .sumBranch > .sumBranch {
+  border-left: 2px solid #699892;
+  padding-left: 8px;
+}
+.se2_atlas .proofFlow .balance .sumBranch .sumBranch .sumBranch .sumBranch {
+  padding-left: 0;
+  border-left: 0;
+}
 .se2_atlas .proofFlow .balance > div button.strict {
   border-left: 4px solid #9a521a;
 }

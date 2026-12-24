@@ -11,7 +11,7 @@ def digest(data):
 
 source, prior, destination = map(Path, sys.argv[1:4])
 batch = int(sys.argv[4]) if len(sys.argv)>4 else 0
-assert batch in (0, 1)
+assert batch in (0, 1, 2)
 assert digest(source.read_bytes()) == '24fcb50eecc2ccbcc52a58c6412c6d10edbeaa9483a97d30e207fb20ef6e2677'
 old = json.loads(prior.read_text())
 assert len(old) == 24
@@ -33,10 +33,25 @@ for row in pq.read_table(source, columns=['problem_id', 'full_proof']).to_pylist
 
 destination.mkdir()
 selected = []
+def statement(code):
+    return "".join(code.split(":=", 1)[0].split()[2:])
+
+
+seen = {statement(code) for candidates in strata.values() for _, _, code, _ in sorted(candidates)[:24]}
 for tactic, candidates in strata.items():
-    assert len(candidates)>=12*(batch+1)
-    for _, name, code, sha in sorted(candidates)[12*batch:12*(batch+1)]:
+    if batch < 2:
+        assert len(candidates) >= 12*(batch+1)
+    for _, name, code, sha in sorted(candidates)[12*batch:]:
+        if batch == 2:
+            if len(selected) == 24:
+                break
+            if statement(code) in seen:
+                continue
+            seen.add(statement(code))
+        elif len(selected) == (12 if tactic == 'linarith' else 24):
+            break
         selected.append(dict(name=name, tactic=tactic, sha=sha, code=code))
+assert len(selected) == 24
 (destination/'selection.json').write_text(json.dumps(selected, ensure_ascii=False))
 (destination/'Held.lean').write_text('import Mathlib\nopen Real\nset_option maxHeartbeats 3200000\n'+
     '\n\n'.join(r['code']+'\n#print axioms '+r['name'] for r in selected)+'\n')

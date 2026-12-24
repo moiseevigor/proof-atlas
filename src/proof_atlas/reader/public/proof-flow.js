@@ -284,11 +284,60 @@ export function proofFlow(host,z,inputs,visit){
   if(pos+1<certificates.length)link(panel,'Next certificate',(pos+2)+' →',certificates[pos+1].route)
   add(panel,'p',selected.terms.length===1?'The expression is strictly negative, yet simplifies to zero.':'Each row is nonpositive. At least one is strictly negative. Select a row for its proof.')
   const list=add(panel,'div','')
-  for(const [i,t] of selected.terms.entries()){
-   const row=link(list,'Term '+(i+1),formula(z,t.expr)+' '+t.sign+' 0',t.proof)
-   if(t.sign==='<')row.className='strict'
+  function branch(term,parent,depth){
+   const below=current===term.proof||current.startsWith(term.proof+'/')
+   if(!term.children){
+    const row=link(parent,'Term '+term.number,formula(z,term.expr)+' '+term.sign+' 0',term.proof)
+    if(term.sign==='<')row.className='strict'
+    return
+   }
+   const fold=add(parent,'details','')
+   fold.className='sumBranch'
+   const label='Terms '+term.first+'–'+term.last
+   add(fold,'summary',label+' · sum '+term.sign+' 0')
+   fold.open=depth===0||below||current===term.expr||term.last-term.first<3
+   link(fold,'Combine bounds',term.children.map(child=>child.sign+' 0').join('  and  ')+'  ⇒  sum '+term.sign+' 0',term.proof)
+   link(fold,'Subtotal',label,term.expr)
+   for(const child of term.children)branch(child,fold,depth+1)
+  }
+  branch(selected.tree,list,0)
+  if(selected.tree.children){
+   const toggle=add(panel,'button','Expand all terms')
+   toggle.type='button'
+   toggle.onclick=()=>{
+    const expand=toggle.textContent==='Expand all terms'
+    for(const fold of list.querySelectorAll('details'))fold.open=expand||fold.parentNode===list
+    toggle.textContent=expand?'Collapse terms':'Expand all terms'
+   }
   }
   link(panel,'Cancellation','Sum = 0',selected.identity)
+  const equalities=add(panel,'details','')
+  add(equalities,'summary','How the sum is rewritten')
+  let remaining=63
+  function identity(parent,path){
+   const call=applicationSpine(z,path)
+   const name=call?.name
+   const args=call?.args
+   const chain=name==='Eq.trans'&&args.length===6
+   const lifted=name==='congrArg'&&args.length===6
+   const reverse=name==='Eq.symm'&&args.length===4
+   if(remaining--<=0||(!chain&&!lifted&&!reverse)){
+    link(parent,'Inspect equality',name||preview(z,path),path)
+    return
+   }
+   const detail=add(parent,'details','')
+   detail.className='sumBranch'
+   detail.open=parent===equalities||current.startsWith(path+'/')
+   add(detail,'summary',chain?'Chain two equalities':lifted?'Apply the same function':'Reverse an equality')
+   link(detail,'Rule',name,path)
+   if(chain){
+    link(detail,'Intermediate expression',preview(z,args[2]),args[2])
+    identity(detail,args[4])
+   }
+   identity(detail,args.at(-1))
+  }
+  identity(equalities,selected.identity)
+  equalities.open=current===selected.identity||current.startsWith(selected.identity+'/')
   link(panel,'Contradiction','0 < 0',selected.route)
   add(panel,'p','The equality link opens the rewrite. Ellipses mark omitted expressions.')
  }
@@ -486,6 +535,7 @@ function arithmetic(name,n,title,...roles){
  register('Mathlib.Tactic.Linarith.'+name,n,title,...roles)
 }
 arithmetic('eq_of_eq_of_eq',6,'Add equalities','First equality','Second equality')
+register('pow_pos',8,'Positive power','Positive base','Exponent')
 register('mul_nonneg',8,'Product of nonnegative factors','First bound','Second bound')
 register('LT.lt.le',5,'Weaken a strict inequality','Strict bound')
 arithmetic('eq_of_not_lt_of_not_gt',6,'Exclude both strict inequalities','Exclude <','Exclude >')
@@ -591,7 +641,7 @@ export function composition(z,limit=1536){
    row.name=call.name
    if(call.name==='Eq.trans')edge('Middle term',call.args[2],false)
    for(const [i,role] of rule.roles.entries()){
-    edge(role,call.args[call.args.length-rule.roles.length+i],!['Witness','Base','Term','Input'].includes(role))
+    edge(role,call.args[call.args.length-rule.roles.length+i],!['Witness','Base','Term','Input','Exponent'].includes(role))
    }
   }
   if(!row.title)row.opaque=call?.name||preview(z,route)
@@ -621,7 +671,7 @@ function sameArithmetic(z,a,b){
 
 export function formula(z,path){
  const {node,scope}=follow(z,path)
- let budget=100
+ let budget=4096
  function show(i){
   if(--budget<0)return '…'
   const p=z.payloads[i]
@@ -630,6 +680,10 @@ export function formula(z,path){
   const {name,args}=spine(z,i)
   if(name==='OfNat.ofNat'&&args.length===3)return show(args[1])
   if(name==='Neg.neg'&&args.length===3)return '−('+show(args[2])+')'
+  if(name==='Real.exp'&&args.length===1)return 'exp('+show(args[0])+')'
+  if(name==='Real.sqrt'&&args.length===1)return 'sqrt('+show(args[0])+')'
+  if(name==='Int.floor'&&args.length===5)return 'floor('+show(args[4])+')'
+  if(name==='Int.cast'&&args.length===3)return 'cast('+show(args[2])+')'
   if(operators.has(name)&&args.length===6)return '('+show(args[4])+' '+operators.get(name)+' '+show(args[5])+')'
   return '…'
  }
@@ -663,7 +717,8 @@ export function certificate(z,route){
  if(!rewrite)return
  const bound=match(rewrite[0],'LT.lt',4)
  if(!bound||!sameZero(bound[3]))return
- const terms=[],pending=[{expr:bound[2],proof:rewrite[3],sign:'<'}]
+ const tree={expr:bound[2],proof:rewrite[3],sign:'<'}
+ const terms=[],pending=[tree],levels=[]
  while(pending.length){
   if(terms.length+pending.length>128)return
   const term=pending.pop()
@@ -671,6 +726,7 @@ export function certificate(z,route){
   const rule=call?.name.startsWith(linear)&&additions.get(call.name.slice(linear.length))
   if(!rule){
    if(term.other&&!sameArithmetic(z,at(term.expr),at(term.other)))return
+   term.number=terms.length+1
    terms.push(term)
    continue
   }
@@ -682,8 +738,15 @@ export function certificate(z,route){
   if(arity===9&&!sameZero(args[6]))return
   const other=term.other?match(term.other,'HAdd.hAdd',6):null
   if(term.other&&(!other||!sameArithmetic(z,at(other[4]),at(args[a]))||!sameArithmetic(z,at(other[5]),at(args[b]))))return
-  pending.push({expr:sum[5],other:args[b],proof:args.at(-1),sign:right},{expr:sum[4],other:args[a],proof:args.at(-2),sign:left})
+  term.children=[{expr:sum[4],other:args[a],proof:args.at(-2),sign:left},
+                 {expr:sum[5],other:args[b],proof:args.at(-1),sign:right}]
+  levels.push(term)
+  pending.push(term.children[1],term.children[0])
  }
  if(!terms.some(t=>t.sign==='<'))return
- return {route,terms,identity:rewrite[2],sum:bound[2]}
+ for(const term of levels.reverse()){
+  term.first=term.children[0].number??term.children[0].first
+  term.last=term.children[1].number??term.children[1].last
+ }
+ return {route,tree,terms,identity:rewrite[2],sum:bound[2]}
 }

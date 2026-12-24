@@ -60,6 +60,23 @@ for(const {name,tactic} of chosen){
   if(!byPath.has(route))continue
   const c=certificate(z,route)
   if(!c)continue
+  const queue=[c.tree],leaves=[]
+  let internals=0
+  while(queue.length){
+   const term=queue.pop()
+   if(!term.children){leaves.push(term);continue}
+   const [left,right]=term.children
+   const signs=term.children.map(t=>t.sign)
+   assert.equal(term.sign,signs.includes('<')?'<':signs.includes('≤')?'≤':'=')
+   assert.equal(left.proof,term.proof+'/fn/arg')
+   assert.equal(right.proof,term.proof+'/arg')
+   assert.equal(left.expr,term.expr+'/fn/arg')
+   assert.equal(right.expr,term.expr+'/arg')
+   queue.push(right,left)
+   internals++
+  }
+  assert.equal(internals,c.terms.length-1)
+  assert.deepEqual(leaves,c.terms)
   const terms=c.terms.map(t=>{
    follow(z,t.proof)
    return {sign:t.sign,text:formula(z,t.expr)}
@@ -106,8 +123,14 @@ if(process.argv.includes('--browser')){
     for(const block of record.sums){
      const c=certificate(z,block.route)
      const targets=[...c.terms.map(t=>t.proof),c.identity,c.route]
+     const stack=[c.tree]
+     while(stack.length){
+      const t=stack.pop()
+      if(t.children){targets.push(t.proof,t.expr);stack.push(...t.children)}
+     }
      for(const [i,target] of targets.entries()){
       show(block.route)
+      for(const fold of host.querySelectorAll('.balance details'))fold.open=true
       const buttons=host.querySelectorAll('.balance>div button, .balance>button')
       const b=[...buttons].find(b=>b.dataset.route===target)
       if(!b)throw Error('Missing link '+record.name)
