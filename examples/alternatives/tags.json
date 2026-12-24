@@ -1,0 +1,63 @@
+{
+  "name": "Counting tags",
+  "key": "counting-tags",
+  "file": "tags.md",
+  "sha256": "2b27c4baef4429435028f335faf30d453e6499a68f1a2983964d7fc9b6585e66",
+  "lead": "A simulated bird survey.",
+  "question": "Does matching the tags require classical choice?",
+  "groups": [
+    [
+      0,
+      "Field log",
+      "Which assumptions matter for the count?"
+    ]
+  ],
+  "statements": [
+    {
+      "id": "log",
+      "number": "1",
+      "title": "Which records are assumed?",
+      "kind": "assumption",
+      "excerpt": "In this simulated bird survey the field team lists each observed tag number once. Every listed number occurs in the registry.",
+      "text": "In this simulated bird survey the field team lists each observed tag number once. Every listed number occurs in the registry.",
+      "rests_on": [],
+      "limit": "The field log and registration are assumed."
+    },
+    {
+      "id": "tags",
+      "number": "2",
+      "title": "Compare the counts",
+      "kind": "inference",
+      "excerpt": "The number of listed tags cannot exceed the number of registry entries.",
+      "text": "The number of listed tags cannot exceed the number of registry entries.",
+      "rests_on": [
+        "log"
+      ],
+      "limit": "The registry may contain duplicates. A tag count alone does not identify the number of birds.",
+      "proof": "Match each observed tag to one registry entry. Distinct tags require distinct entries.",
+      "scope": "The inequality follows for lists satisfying both assumptions.",
+      "formal": {
+        "module": "Tags",
+        "name": "tagCapacity",
+        "sha256": "6b9a521f98f49529eaf16ede0a7c6a259462a1104c138ff60d575abac8fd6280",
+        "dependency": "List.Nodup.length_le_of_subset"
+      },
+      "alignment": [
+        {
+          "lean": "distinct : observed.Nodup",
+          "meaning": "No listed tag occurs twice.",
+          "premises": [
+            "log"
+          ]
+        },
+        {
+          "lean": "registered : observed ⊆ registry",
+          "meaning": "Every observed tag is registered.",
+          "premises": [
+            "log"
+          ]
+        }
+      ]
+    }
+  ]
+}

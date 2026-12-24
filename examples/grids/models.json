@@ -1,0 +1,101 @@
+{
+  "target": "sampleWarmed",
+  "axes": [
+    {
+      "parameter": "x",
+      "label": "Early sample",
+      "choices": [
+        {
+          "label": "0",
+          "lean": "0"
+        },
+        {
+          "label": "1",
+          "lean": "1"
+        }
+      ]
+    },
+    {
+      "parameter": "y",
+      "label": "Later sample",
+      "choices": [
+        {
+          "label": "0",
+          "lean": "0"
+        },
+        {
+          "label": "1",
+          "lean": "1"
+        }
+      ]
+    },
+    {
+      "parameter": "before",
+      "label": "Early reading for both samples",
+      "choices": [
+        {
+          "label": "20.2 °C",
+          "lean": "fun _ => 202"
+        },
+        {
+          "label": "20.4 °C",
+          "lean": "fun _ => 204"
+        },
+        {
+          "label": "20.5 °C",
+          "lean": "fun _ => 205"
+        }
+      ]
+    },
+    {
+      "parameter": "after",
+      "label": "Later readings for samples 0 and 1",
+      "choices": [
+        {
+          "label": "20.1 °C and 20.4 °C",
+          "lean": "fun i => if i = 0 then 201 else 204"
+        },
+        {
+          "label": "20.4 °C and 20.1 °C",
+          "lean": "fun i => if i = 0 then 204 else 201"
+        },
+        {
+          "label": "20.2 °C and 20.2 °C",
+          "lean": "fun i => if i = 0 then 202 else 202"
+        },
+        {
+          "label": "20.4 °C and 20.4 °C · Model A",
+          "lean": "fun i => if i = 0 then 204 else 204"
+        },
+        {
+          "label": "20.5 °C and 20.5 °C",
+          "lean": "fun i => if i = 0 then 205 else 205"
+        },
+        {
+          "label": "20.4 °C and 20.4 °C · Model B",
+          "lean": "fun i => if i = 2 then 201 else 204"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    "Do the labels agree?",
+    "Is the early sample at most 20.2 °C initially?",
+    "Is the later sample at least 20.4 °C on the second visit?",
+    "Did the sample selected at the first visit warm up?"
+  ],
+  "probes": [
+    {
+      "values": [
+        {
+          "label": "2",
+          "lean": "2"
+        },
+        0,
+        0,
+        5
+      ],
+      "explanation": "Sample 2 cools from 20.2 °C to 20.1 °C under model B. The two displayed labels still give 20.4 °C."
+    }
+  ]
+}

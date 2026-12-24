@@ -1,0 +1,31 @@
+{
+  "report": "89703d4a78ebad1335a57d4ad416ab8a526425a87dfc4bde19d49187a3544687",
+  "entries": [
+    {
+      "article": "first_caustic_se2.tex",
+      "statement": "prop:leading",
+      "declaration": "SE2Fold.Late.error_identity",
+      "route": "type/body/body/body/body/body/body/body/body/body/body/body/domain",
+      "domain": "0 < E",
+      "source": "prop:leading",
+      "start": 996,
+      "end": 1002,
+      "quote": "$4g(1-g^2)(1-m+mg^2)\\,\\mathsf u$ and no linear term in $\\mathsf v$.  On the\ncell $n$ at $p=2nK+\\sigma$, $|\\sigma|<K$, exactly\n$q=2n(K-E)+\\sigma-\\epsi(\\sigma)$ and $e=2nE+\\epsi(\\sigma)$, hence\n\\begin{equation}\\label{eq:Q-leading}\n Q=\\frac{2\\,\\sn^3p\\,\\dn p\\,(-\\cn p)\\,(1-m+m\\cn^2p)}{n\\,(K-E)}+O(n^{-2}),\n\\end{equation}\nuniformly for $\\sigma$ in compact subsets of $(-K,0)\\cup(0,K)$.  Its",
+      "explanation": "For the identity, B already gives max E (2E + hη) = 2E + hη. The proof substitutes that equality. Only the D term contributes to the linear correction and needs denominator cancellation. The kernel accepted deletion of 0 < E here. For instance, s = D = h = 1, g = δ = 0, E = −1 and η = 3 satisfy the remaining assumptions. This is an algebraic example outside the intended elliptic integral model.",
+      "question": "What happens to the second denominator if you try to use this identity to deduce a uniform bound as the inputs vary?"
+    },
+    {
+      "article": "first_caustic_se2.tex",
+      "statement": "prop:leading",
+      "declaration": "SE2Fold.Late.error_continuous",
+      "route": "type/body/body/body/domain",
+      "domain": "0 < E",
+      "source": "prop:leading",
+      "start": 996,
+      "end": 1002,
+      "quote": "$4g(1-g^2)(1-m+mg^2)\\,\\mathsf u$ and no linear term in $\\mathsf v$.  On the\ncell $n$ at $p=2nK+\\sigma$, $|\\sigma|<K$, exactly\n$q=2n(K-E)+\\sigma-\\epsi(\\sigma)$ and $e=2nE+\\epsi(\\sigma)$, hence\n\\begin{equation}\\label{eq:Q-leading}\n Q=\\frac{2\\,\\sn^3p\\,\\dn p\\,(-\\cn p)\\,(1-m+m\\cn^2p)}{n\\,(K-E)}+O(n^{-2}),\n\\end{equation}\nuniformly for $\\sigma$ in compact subsets of $(-K,0)\\cup(0,K)$.  Its",
+      "explanation": "For continuity the inputs vary. The proof bounds max E (2E + hη) below by E. Positivity of E keeps that denominator away from zero throughout the box. This step supports the uniform remainder estimate. The nearby algebraic identity can omit this hypothesis. The displayed passage identifies the expansion but does not itself establish positivity.",
+      "question": "Which part of the proof supplies E > 0 for actual Jacobi data, and where does the continuity argument use it?"
+    }
+  ]
+}

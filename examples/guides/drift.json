@@ -1,0 +1,70 @@
+{
+  "report": "24dcb4d7ff548343511fe86fc5fd4d8d8cab7688d5669a60c7d2bd5f5892380e",
+  "entries": [
+    {
+      "article": "drift.tex",
+      "statement": "rise",
+      "declaration": "measurement3",
+      "route": "type/body/body/body/body/body/body/body/fn/arg/body/body/body/body/domain",
+      "domain": "x + e = 20",
+      "source": "readings",
+      "start": 5,
+      "end": 5,
+      "quote": "One probe recorded $20.0^\\circ$C at noon and",
+      "explanation": "At noon the model adds signed error e to the unknown temperature x. The displayed value 20.0 becomes the exact rational 20.",
+      "question": "Where is rounding included in the error budget?"
+    },
+    {
+      "article": "drift.tex",
+      "statement": "rise",
+      "declaration": "measurement3",
+      "route": "type/body/body/body/body/body/body/body/fn/arg/body/body/body/body/body/domain",
+      "domain": "y + f = 103 / 5",
+      "source": "readings",
+      "start": 5,
+      "end": 6,
+      "quote": "One probe recorded $20.0^\\circ$C at noon and\n$20.6^\\circ$C ten minutes later.",
+      "explanation": "The second reading is 20.6 °C, or 103/5 in exact arithmetic. The same sign convention gives the reading as y + f.",
+      "question": "What evidence would establish that both observations refer to the same sample?"
+    },
+    {
+      "article": "drift.tex",
+      "statement": "rise",
+      "declaration": "measurement3",
+      "route": "type/body/body/body/body/body/body/body/fn/arg/body/body/body/body/body/body/domain",
+      "domain": "-3 / 10 ≤ e ∧ e ≤ 3 / 10",
+      "source": "error",
+      "start": 10,
+      "end": 11,
+      "quote": "The absolute error of each reading, including drift and rounding,\nis assumed to be at most $0.3^\\circ$C.",
+      "explanation": "A bound on absolute error gives both a lower and an upper bound on the signed noon error e. At e = −0.3 the true temperature is 20.3 °C.",
+      "question": "If the second error is also −0.3, which claimed endpoint fails even though the drift is zero?"
+    },
+    {
+      "article": "drift.tex",
+      "statement": "rise",
+      "declaration": "measurement3",
+      "route": "type/body/body/body/body/body/body/body/fn/arg/body/body/body/body/body/body/body/domain",
+      "domain": "-3 / 10 ≤ f ∧ f ≤ 3 / 10",
+      "source": "error",
+      "start": 10,
+      "end": 11,
+      "quote": "The absolute error of each reading, including drift and rounding,\nis assumed to be at most $0.3^\\circ$C.",
+      "explanation": "The same absolute limit applies separately to the later signed error f. With f = 0.3 the true temperature is 20.3 °C.",
+      "question": "Can the second temperature fall below 20.4 °C while both errors remain equal?"
+    },
+    {
+      "article": "drift.tex",
+      "statement": "rise",
+      "declaration": "measurement3",
+      "route": "type/body/body/body/body/body/body/body/fn/arg/body/body/body/body/body/body/body/body/domain",
+      "domain": "-1 / 10 ≤ f - e ∧ f - e ≤ 1 / 10",
+      "source": "drift",
+      "start": 12,
+      "end": 12,
+      "quote": "The signed errors differ by at most $0.1^\\circ$C.",
+      "explanation": "Subtract the two observation equations. The true rise is 0.6 − (f − e) °C. Its minimum is 0.5 °C because the signed error can increase by at most 0.1 °C.",
+      "question": "Can the absolute error limits alone rule out zero warming? Try e = −0.3 and f = 0.3."
+    }
+  ]
+}

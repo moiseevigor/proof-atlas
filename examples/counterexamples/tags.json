@@ -1,0 +1,14 @@
+[
+  {
+    "target":"tagCapacity",
+    "drop":"distinct",
+    "values":{"observed":"[7, 7]","registry":"[7]"},
+    "explanation":"Both entries refer to a registered tag, but counting tag 7 twice gives two observations for one registry entry."
+  },
+  {
+    "target":"tagCapacity",
+    "drop":"registered",
+    "values":{"observed":"[7, 8]","registry":"[7]"},
+    "explanation":"The two observed tags are distinct. Tag 8 is absent from the registry, so the two observed tags outnumber its one entry."
+  }
+]

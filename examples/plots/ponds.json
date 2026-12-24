@@ -1,0 +1,61 @@
+{
+  "name": "Ice on two visits",
+  "file": "ponds.md",
+  "sha256": "c053c0c784cf52ee32dc20dabba29e0ddcd397c2505354cccdab22f9094f30d0",
+  "key": "ponds",
+  "lead": "Simulated observations of surface ice.",
+  "question": "What can the decrease tell us about individual ponds?",
+  "groups": [
+    [
+      0,
+      "Ice cover",
+      "Follow the same ponds across two visits."
+    ]
+  ],
+  "statements": [
+    {
+      "id": "panel",
+      "number": "1",
+      "title": "The paired survey",
+      "kind": "observation",
+      "excerpt": "The same 250 ponds were classified for visible surface ice on two visits. All records were complete.",
+      "text": "The same 250 ponds were classified for visible surface ice on two visits. All records were complete."
+    },
+    {
+      "id": "counts",
+      "number": "2",
+      "title": "Recorded ice cover",
+      "kind": "observation",
+      "excerpt": "Ice was present at 191 ponds on the first visit and 104 on the second.",
+      "text": "Ice was present at 191 ponds on the first visit and 104 on the second."
+    },
+    {
+      "id": "change",
+      "number": "3",
+      "title": "How many ponds changed?",
+      "kind": "inference",
+      "excerpt": "The number with ice fell by 87. Did exactly 87 ponds change status?",
+      "rests_on": [
+        "panel",
+        "counts"
+      ],
+      "paired_counts": {
+        "total": {
+          "source": "panel",
+          "offset": 9,
+          "digits": "250"
+        },
+        "first": {
+          "source": "counts",
+          "offset": 19,
+          "digits": "191"
+        },
+        "second": {
+          "source": "counts",
+          "offset": 52,
+          "digits": "104"
+        }
+      }
+    }
+  ]
+}

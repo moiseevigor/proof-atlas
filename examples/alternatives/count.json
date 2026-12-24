@@ -1,0 +1,11 @@
+{
+  "original": "List.Nodup.length_le_of_subset",
+  "replacement": "countNatLabels",
+  "arity": 1,
+  "targets": [
+    {
+      "name": "tagCapacity",
+      "explanation": "Take the first observed tag. Its membership proof lets us remove one matching entry from the registry. Every other observed tag remains registered because the observed tags are distinct. Repeating this argument uses one registry entry per tag, even if the registry contains duplicates."
+    }
+  ]
+}

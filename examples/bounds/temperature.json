@@ -1,0 +1,16 @@
+{
+  "name": "What is the smallest temperature rise?",
+  "key": "temperature-continuous",
+  "unit": "°C",
+  "question": "Does the stronger conclusion hold beyond integer tenths?",
+  "lead": "Use a synthetic pair of observations. Assume errors are bounded by the stated half-widths.",
+  "inputs": [
+    {"label":"Noon","center":"20.0","radius":"0.2","context":"Synthetic first observation."},
+    {"label":"Later","center":"20.6","radius":"0.2","context":"Synthetic observation ten minutes later."}
+  ],
+  "tests": [
+    {"weights":["-1","1"],"relation":">=","threshold":"0.2"},
+    {"weights":["-1","1"],"relation":">","threshold":"0.2"},
+    {"weights":["-1","1"],"relation":">","threshold":"0","factor":"1.5"}
+  ]
+}

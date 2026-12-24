@@ -1,0 +1,111 @@
+{
+  "name": "Counting classroom assessments",
+  "key": "classroom-units",
+  "file": "units.md",
+  "sha256": "80f844ff4e4dc8b59f1a86d4afb2395c2d4fdd48a414213d98bda04d944268ec",
+  "question": "Which reports refer to the same pupil?",
+  "lead": "A fictional classroom study. Follow the identifiers from scores to pupils.",
+  "start": 2,
+  "groups": [
+    [
+      0,
+      "Study design",
+      "Check what each ID means."
+    ],
+    [
+      2,
+      "Counting and interpretation",
+      "Distinguish score counts from learner counts."
+    ]
+  ],
+  "statements": [
+    {
+      "id": "design",
+      "number": "1",
+      "kind": "method",
+      "title": "What was recorded?",
+      "excerpt": "This fictional classroom study assigns one report ID per score.\nEach work ID identifies one submission. Each learner ID identifies one pupil across all classes.",
+      "text": "A report records one score. Work identifies a submission and Learner identifies a pupil across classes."
+    },
+    {
+      "id": "scores",
+      "number": "2",
+      "kind": "observation",
+      "title": "The score register",
+      "excerpt": "| Report | Work | Learner | Class |\n| --- | --- | --- | --- |\n| 14 | 101 | 31 | 8 |\n| 11 | 101 | 31 | 8 |\n| 12 | 102 | 31 | 8 |\n| 16 | 103 | 32 | 8 |\n| 13 | 104 | 33 | 9 |\n| 15 | 104 | 33 | 9 |",
+      "text": "Read the report IDs in the first column and compare the other entries across rows.",
+      "rests_on": [
+        "design"
+      ],
+      "table": {
+        "caption": "Simulated register",
+        "columns": [
+          "Report",
+          "Work",
+          "Learner",
+          "Class"
+        ],
+        "rows": [
+          [
+            14,
+            101,
+            31,
+            8
+          ],
+          [
+            11,
+            101,
+            31,
+            8
+          ],
+          [
+            12,
+            102,
+            31,
+            8
+          ],
+          [
+            16,
+            103,
+            32,
+            8
+          ],
+          [
+            13,
+            104,
+            33,
+            9
+          ],
+          [
+            15,
+            104,
+            33,
+            9
+          ]
+        ]
+      }
+    },
+    {
+      "id": "counts",
+      "number": "3",
+      "excerpt": "Six scores describe four submissions by three pupils in two classes.",
+      "units": "scores",
+      "pair_index": true
+    },
+    {
+      "id": "interpretation",
+      "number": "4",
+      "kind": "interpretation",
+      "title": "Are these independent pupil observations?",
+      "excerpt": "The analysis treated the six scores as independent pupil observations.",
+      "text": "The register supplies three pupil IDs. Six scores cannot be read as six distinct pupils under this coding rule.",
+      "rests_on": [
+        "counts",
+        "design"
+      ],
+      "limit": "The register alone cannot determine dependence between score errors.",
+      "challenge": "Which pupil shares a pair of reports on different submissions?",
+      "answer": "Pupil 31. Reports 11 and 14 concern submission 101. Report 12 concerns submission 102 and pairs with each of them."
+    }
+  ]
+}

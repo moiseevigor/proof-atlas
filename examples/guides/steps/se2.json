@@ -1,0 +1,76 @@
+{
+  "report": "970f3100dc6e3e97665bf3fb9473b857bd40617c213226dabb7572b3ec66b0a8",
+  "entries": [
+    {
+      "article": "conjugate_times_se2.tex",
+      "statement": "lem:identities",
+      "declaration": "JacobiData.hasDerivAt_f1_div_c",
+      "route": "type/body/body/domain",
+      "domain": "J.c p ≠ 0",
+      "source": "lem:identities",
+      "start": 257,
+      "end": 259,
+      "quote": "\\item Wherever defined,\n \\[\n  \\Bigl(\\frac{f_1}{c}\\Bigr)'=-\\frac{d^2}{c^2},\\qquad",
+      "explanation": "The first quotient divides f₁ by c. Read “wherever defined” as excluding zeros of c at the evaluation point p. Lean makes this restriction explicit for the derivative rule.",
+      "question": "What separate argument would establish that c stays nonzero on the interval where you want to use this identity?"
+    },
+    {
+      "article": "conjugate_times_se2.tex",
+      "statement": "lem:identities",
+      "declaration": "JacobiData.hasDerivAt_β1_div_c",
+      "route": "type/body/body/domain",
+      "domain": "J.c p ≠ 0",
+      "source": "lem:identities",
+      "start": 257,
+      "end": 260,
+      "quote": "\\item Wherever defined,\n \\[\n  \\Bigl(\\frac{f_1}{c}\\Bigr)'=-\\frac{d^2}{c^2},\\qquad\n  \\Bigl(\\frac{\\beta_1}{c}\\Bigr)'=-\\frac{(1-k^2)s^2}{c^2},\\qquad",
+      "explanation": "The second quotient divides β₁ by c. Read “wherever defined” as excluding zeros of c at the evaluation point p. Lean makes this restriction explicit for the derivative rule.",
+      "question": "What separate argument would establish that c stays nonzero on the interval where you want to use this identity?"
+    },
+    {
+      "article": "conjugate_times_se2.tex",
+      "statement": "lem:identities",
+      "declaration": "JacobiData.hasDerivAt_α1_div_d",
+      "route": "type/body/body/domain",
+      "domain": "J.d p ≠ 0",
+      "source": "lem:identities",
+      "start": 257,
+      "end": 261,
+      "quote": "\\item Wherever defined,\n \\[\n  \\Bigl(\\frac{f_1}{c}\\Bigr)'=-\\frac{d^2}{c^2},\\qquad\n  \\Bigl(\\frac{\\beta_1}{c}\\Bigr)'=-\\frac{(1-k^2)s^2}{c^2},\\qquad\n  \\Bigl(\\frac{\\alpha_1}{d}\\Bigr)'=-\\frac{\\epsilon f_1}{d^2}.",
+      "explanation": "The third quotient divides α₁ by d. Read “wherever defined” as excluding zeros of d at the evaluation point p. Lean makes this restriction explicit for the derivative rule.",
+      "question": "What separate argument would establish that d stays nonzero on the interval where you want to use this identity?"
+    }
+  ],
+  "steps": [
+    {
+      "article": "conjugate_times_se2.tex",
+      "statement": "thm:floquet",
+      "declaration": "JacobiConcrete.Floquet.period_translation",
+      "question": "Why can the proof use the same modulus after a period shift?",
+      "explanation": "The shift adds n periods to coordinate 2. Coordinate 1, the modulus, stays fixed. Its value therefore remains strictly between zero and one. The endpoint formula applies at both the original and the shifted point. Comparing those formulas separates the periodic terms from the accumulated drift.",
+      "limit": "The coordinate identities justify reusing the endpoint formula. The drift calculation also needs the period identities for the Jacobi functions.",
+      "check": "If the modulus is unchanged, must the entire endpoint be unchanged?",
+      "answer": "No. The heading returns to its former value, but the spatial coordinates can accumulate n copies of the drift vector.",
+      "references": [
+        {
+          "label": "Find the shifted coordinate",
+          "name": "_private.SE2Conjugate.FloquetGeometry.0.JacobiConcrete.Floquet.shift2",
+          "module": "SE2Conjugate.FloquetGeometry",
+          "route": "value/body/body/body/body/body/body/body/body/body/body/body/body/body/fn/arg/body/fn/arg/body/arg/arg/fn/arg/arg/fn/arg/arg/fn/arg/arg/arg/fn/fn"
+        },
+        {
+          "label": "Check the unchanged modulus",
+          "name": "_private.SE2Conjugate.FloquetGeometry.0.JacobiConcrete.Floquet.shift1",
+          "module": "SE2Conjugate.FloquetGeometry",
+          "route": "value/body/body/body/body/body/body/body/body/body/body/body/body/body/fn/arg/body/fn/arg/body/fn/fn/arg/expr/fn/arg/fn/arg/fn/fn/fn/arg/fn/arg/arg/fn/arg/arg/fn/arg/arg/fn/fn"
+        },
+        {
+          "label": "Apply the endpoint formula",
+          "name": "_private.SE2Conjugate.FloquetGeometry.0.JacobiConcrete.Floquet.path_eq",
+          "module": "SE2Conjugate.FloquetGeometry",
+          "route": "value/body/body/body/body/body/body/body/body/body/body/body/body/body/fn/arg/body/fn/arg/body/fn/arg/arg/arg/fn/fn/fn"
+        }
+      ]
+    }
+  ]
+}

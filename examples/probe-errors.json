@@ -1,0 +1,88 @@
+{
+  "name": "From probe errors to warming",
+  "key": "probe-errors",
+  "file": "probe.tex",
+  "question": "Can instrument error explain the entire rise?",
+  "lead": "A simulated experiment. Trace each error bound through its definition to the endpoint it controls.",
+  "groups": [
+    [
+      0,
+      "From readings to bounds",
+      "Compare the warmest possible first sample with the coolest possible second sample."
+    ]
+  ],
+  "statements": [
+    {
+      "id": "readings",
+      "kind": "observation",
+      "number": "1",
+      "title": "The instrument readings",
+      "text": "In this simulated run, one probe reads 20.0 °C at noon and 20.6 °C ten minutes later.",
+      "limit": "The log alone gives no calibration guarantee.",
+      "excerpt": "This example uses simulated observations.\nOne probe recorded $20.0^\\circ$C at noon and\n$20.6^\\circ$C ten minutes later."
+    },
+    {
+      "id": "error",
+      "title": "What the error budget covers",
+      "kind": "assumption",
+      "text": "The same sample was measured both times. The error bound includes rounding and drift.",
+      "limit": "This premise requires independent calibration evidence.",
+      "number": "2",
+      "excerpt": "Both observations concern the same sample.\nThe absolute error of each reading, including drift and rounding,\nis assumed to be at most $0.2^\\circ$C."
+    },
+    {
+      "id": "rise",
+      "kind": "inference",
+      "number": "3",
+      "title": "Did the sample warm?",
+      "text": "If each reading differs from the true temperature by at most 0.2 °C, the second temperature is higher.",
+      "proof": "Subtract the true temperature from each reading. Even if the first error is −0.2 °C and the second is +0.2 °C, the first temperature is at most 20.2 °C and the second is at least 20.4 °C. These endpoints are strictly ordered.",
+      "rests_on": [
+        "readings",
+        "error"
+      ],
+      "scope": "The model uses integer tenths of a degree. Lean derives the endpoints and strict ordering from bounds on the magnitudes of the signed errors. Sample identity and calibration are external assumptions.",
+      "limit": "Neither a cause for the rise nor the accuracy of the probe follows from the inequalities.",
+      "challenge": "Would an error bound of 0.3 °C still force warming?",
+      "answer": "No. Both true temperatures could be 20.3 °C. The strict gap between the endpoints disappears.",
+      "alignment": [
+        {
+          "lean": "200 - before",
+          "meaning": "Noon reading minus the true temperature, in tenths of a degree."
+        },
+        {
+          "lean": "206 - after",
+          "meaning": "Later reading minus the true temperature, in tenths of a degree."
+        },
+        {
+          "lean": "noonError.natAbs ≤ 2",
+          "meaning": "The magnitude of the noon error is at most two tenths.",
+          "premises": [
+            "readings",
+            "error"
+          ]
+        },
+        {
+          "lean": "laterError.natAbs ≤ 2",
+          "meaning": "The magnitude of the later error is at most two tenths.",
+          "premises": [
+            "readings",
+            "error"
+          ]
+        },
+        {
+          "lean": "before ≤ 202 ∧ 204 ≤ after ∧ before < after",
+          "meaning": "Both endpoints and the strict comparison follow."
+        }
+      ],
+      "formal": {
+        "module": "ProbeErrors",
+        "name": "warmingFromErrors",
+        "dependency": "Int.lt_of_lt_of_le",
+        "sha256": "396c45460d20bc690ce264816b6bef880a45d189455a8966d6254c8fd040ab0b"
+      },
+      "excerpt": "The first temperature is at most $20.2^\\circ$C.\nThe second is at least $20.4^\\circ$C.\nConsequently the sample warmed."
+    }
+  ],
+  "sha256": "72f7eb55f6d34712cd3d97928d6f395b4668979f355e1be182c4c35097e18f21"
+}

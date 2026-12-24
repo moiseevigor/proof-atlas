@@ -1,0 +1,8 @@
+{
+  "answers": [0, 1],
+  "unit": "0.1 °C",
+  "observed": [[0, 204], [1, 204]],
+  "differences": [[2, 204, 201]],
+  "shared_offset": true,
+  "early_ceiling": 202
+}

@@ -1,0 +1,76 @@
+// Test the installed CLI in an empty directory with Chrome offline.
+const {chromium}=require('playwright')
+const {execFileSync}=require('node:child_process')
+const {pathToFileURL}=require('node:url')
+const assert=require('node:assert/strict')
+const atlas=(...args)=>execFileSync('proof-atlas',args)
+async function run(browser,mode){
+  const file='echo-'+mode+'.html'
+  atlas('study','echo',file,'--mode',mode,'--plan','echo')
+  const page=await browser.newPage({offline:true,viewport:{width:375,height:780}})
+  const errors=[]
+  page.on('pageerror',error=>errors.push(error.message))
+  page.on('request',req=>{if(req.url().startsWith('http'))errors.push(req.url())})
+  page.setDefaultTimeout(5000)
+  await page.goto(pathToFileURL(file).href)
+  const passages=page.locator('#passages button')
+  const nav=page.locator('nav')
+  assert.equal(await passages.count(),4)
+  assert.equal(await nav.count(),mode==='article'?0:1)
+  if(mode!=='article'){
+    assert.equal(await nav.locator('button').count(),4)
+    assert.equal((await nav.innerText()).includes('Shared citation · 2, 3 cite passage 1.'),mode==='shared')
+    await nav.getByRole('button',{name:'Passage 3 cites 1'}).press('Enter')
+    assert.ok(await passages.first().evaluate(el=>el===document.activeElement))
+    assert.equal(await passages.first().getAttribute('aria-pressed'),'false')
+  }
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  const cite=async(...indices)=>{for(const i of indices)await passages.nth(i).click()}
+  const answer=async(verdict,n)=>{
+    await page.locator('input[value='+verdict+']').check()
+    await page.fill('#reason','Synthetic reasoning')
+    if(n)await page.fill('#quantity',n)
+    await page.click('#next')
+  }
+  await cite(0,0)
+  await answer('unsupported','1')
+  assert.match(await page.innerText('#status'),/Select a passage/)
+  await cite(2,0,1)
+  await page.click('#next')
+  await cite(3)
+  await page.click('#back')
+  assert.equal(await page.inputValue('#quantity'),'1')
+  assert.match(await page.innerText('#citation'),/1, 2, 3/)
+  await page.click('#next')
+  assert.match(await page.innerText('#citation'),/Citing 4/)
+  await answer('supported')
+  await cite(1,3)
+  await answer('supported')
+  await cite(0)
+  await answer('supported','?')
+  const download=page.waitForEvent('download')
+  await page.click('#download')
+  await (await download).saveAs(file+'.json')
+  const args=['score','echo',file+'.json','--plan','echo']
+  const result=JSON.parse(atlas(...args))
+  atlas(...args,'--blind',file+'.blind.html')
+  assert.deepEqual(result.results.map(x=>x.localized),[true,true,false,true])
+  assert.deepEqual(result.results[2].coverage,{missing:[2],extra:[3]})
+  assert.equal(result.results[2].false_acceptance,true)
+  assert.equal(result.results[0].quantity.correct,true)
+  assert.equal(result.results[3].quantity.correct,null)
+  await page.goto(pathToFileURL(file+'.blind.html').href)
+  const sheet=JSON.parse(await page.textContent('#data'))
+  assert.equal(sheet.items.length,4)
+  assert.equal(sheet.mode,undefined)
+  assert.equal(sheet.items[0].cited,undefined)
+  assert.deepEqual(errors,[])
+  await page.close()
+  console.log(mode,'passed')
+}
+;(async()=>{
+  atlas('init','echo','--example','echo')
+  const browser=await chromium.launch({channel:'chrome'})
+  try{for(const mode of ['article','paths','shared'])await run(browser,mode)}
+  finally{await browser.close()}
+})().catch(err=>{console.error(err);process.exitCode=1})

@@ -1,0 +1,103 @@
+{
+  "name": "Using a general error rule",
+  "key": "returned-rule",
+  "file": "probe.md",
+  "sha256": "502927e17b04eb4b4fff80c433ddd40186a008ad0bbff91e59ee85d685ffd92f",
+  "lead": "Two simulated readings and a rule for every feasible pair of temperatures.",
+  "question": "Which assumptions remain after checking the numerical gap?",
+  "groups": [
+    [
+      0,
+      "Warming",
+      "Follow a general rule into one experiment."
+    ]
+  ],
+  "statements": [
+    {
+      "id": "model",
+      "number": "1",
+      "kind": "assumption",
+      "title": "What does the calibration cover?",
+      "text": "In this simulated experiment the probe measured the same sample twice. Assume the error of each reading has magnitude at most 0.2 °C, including rounding and drift.",
+      "excerpt": "In this simulated experiment the probe measured the same sample twice. Assume the error of each reading has magnitude at most 0.2 °C, including rounding and drift.",
+      "rests_on": [],
+      "limit": "The model assumes sample identity and calibration. Neither follows from the numerical readings."
+    },
+    {
+      "id": "separatedReadings",
+      "number": "2",
+      "kind": "inference",
+      "title": "A general rule for two readings",
+      "text": "If the later reading exceeds the earlier reading by more than twice the error limit, the true temperature must have increased.",
+      "excerpt": "If the later reading exceeds the earlier reading by more than twice the error limit, the true temperature must have increased.",
+      "rests_on": [
+        "model"
+      ],
+      "limit": "Equality at twice the limit permits a tie.",
+      "proof": "The warmest feasible first temperature is the first reading plus the limit. The coolest feasible second temperature is the second reading minus the limit. Strict separation orders all feasible pairs.",
+      "scope": "The theorem quantifies over true temperatures in integer tenths of a degree. It assumes the error bounds.",
+      "formal": {
+        "module": "ProbeRule",
+        "name": "separatedReadings",
+        "dependency": "Int",
+        "sha256": "248f308ff4687b370d4bbe7d76a14117d34c1ae25bfd2ea0fb91b74d5338cb9f"
+      },
+      "alignment": [
+        {
+          "lean": "gap : a + 2*r < b",
+          "meaning": "The intervals of possible temperatures are disjoint and ordered."
+        }
+      ]
+    },
+    {
+      "id": "log",
+      "number": "3",
+      "kind": "observation",
+      "title": "Two measurements",
+      "text": "The readings were 20.0 °C at noon and 20.6 °C in the afternoon.",
+      "excerpt": "The readings were 20.0 °C at noon and 20.6 °C in the afternoon.",
+      "rests_on": [],
+      "limit": "The readings alone cannot establish the true change."
+    },
+    {
+      "id": "afternoonRise",
+      "number": "4",
+      "kind": "inference",
+      "title": "What follows for this sample?",
+      "text": "The observed increase of 0.6 °C exceeds twice the error limit. Under the stated assumptions, the sample warmed.",
+      "excerpt": "The observed increase of 0.6 °C exceeds twice the error limit. Under the stated assumptions, the sample warmed.",
+      "rests_on": [
+        "model",
+        "log",
+        "separatedReadings"
+      ],
+      "limit": "This calculation does not establish a cause for the rise.",
+      "proof": "Substitute 200 and 206 for the readings and 2 for the limit. The gap check succeeds because 204 is less than 206. The rule still asks for two temperatures and evidence of both bounds. It works for every pair meeting them.",
+      "scope": "The theorem quantifies over true temperatures in integer tenths of a degree. It assumes the error bounds.",
+      "formal": {
+        "module": "ProbeRule",
+        "name": "afternoonRise",
+        "dependency": "separatedReadings",
+        "sha256": "248f308ff4687b370d4bbe7d76a14117d34c1ae25bfd2ea0fb91b74d5338cb9f"
+      },
+      "alignment": [
+        {
+          "lean": "(200-before).natAbs ≤ 2",
+          "meaning": "The noon error is within the stated limit.",
+          "premises": [
+            "model",
+            "log"
+          ]
+        },
+        {
+          "lean": "(206-after).natAbs ≤ 2",
+          "meaning": "The later error is within the same limit.",
+          "premises": [
+            "model",
+            "log"
+          ]
+        }
+      ]
+    }
+  ]
+}

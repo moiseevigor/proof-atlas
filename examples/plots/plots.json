@@ -1,0 +1,89 @@
+{
+  "name": "Two visits to 50 plots",
+  "key": "plots",
+  "file": "plots.md",
+  "sha256": "8cdc4ee49b3fdd83503935ede781e7177c35802afcc9f50e29e2d95c039584ff",
+  "lead": "Simulated plant observations with missing links between visits.",
+  "question": "What can two totals tell us about individual plots?",
+  "groups": [
+    [
+      0,
+      "Paired observations",
+      "Recover all possible histories from the margins."
+    ]
+  ],
+  "statements": [
+    {
+      "number": "1",
+      "id": "cohort",
+      "title": "Which plots were counted?",
+      "kind": "assumption",
+      "text": "In a simulated survey, observers recorded a plant as present or absent in the same 50 plots on two visits. Every plot was classified on both visits. Only the totals survive.",
+      "excerpt": "In a simulated survey, observers recorded a plant as present or absent in the same 50 plots on two visits. Every plot was classified on both visits. Only the totals survive.",
+      "limit": "Pairing, complete records and consistent classification are assumptions."
+    },
+    {
+      "number": "2",
+      "id": "first",
+      "title": "First visit",
+      "kind": "observation",
+      "text": "The plant was recorded in 30 plots on the first visit.",
+      "excerpt": "The plant was recorded in 30 plots on the first visit.",
+      "limit": "The total does not identify which plots were occupied."
+    },
+    {
+      "number": "3",
+      "id": "second",
+      "title": "Second visit",
+      "kind": "observation",
+      "text": "The plant was recorded in 40 plots on the second visit.",
+      "excerpt": "The plant was recorded in 40 plots on the second visit.",
+      "limit": "An increase in reported occupancy could also reflect a change in detection."
+    },
+    {
+      "number": "4",
+      "id": "netGain",
+      "title": "Net change and individual histories",
+      "kind": "inference",
+      "text": "Ten more plots were occupied on the second visit. At least ten plots gained occupancy. The totals alone do not tell us that exactly ten did.",
+      "excerpt": "Ten more plots were occupied on the second visit. At least ten plots gained occupancy. The totals alone do not tell us that exactly ten did.",
+      "limit": "These bounds concern recorded occupancy. They establish neither biological colonisation nor its cause.",
+      "rests_on": [
+        "cohort",
+        "first",
+        "second"
+      ],
+      "scope": "Natural counts for four mutually exclusive histories. The main theorem bounds gains. The comparison checks which histories attain those bounds.",
+      "proof": "Count plots present twice, lost, gained and absent twice. Subtract the first total from the second. Gains exceed losses by ten. Only twenty plots were absent initially, so at most twenty could gain.",
+      "formal": {
+        "module": "Plots",
+        "name": "netGain",
+        "sha256": "09bcb0ab80c6a5726287f9a95e6cdb0a104982234fa082d1c69eae3d0ffbbb5d",
+        "dependency": "Nat"
+      },
+      "alignment": [
+        {
+          "lean": "cohort : both + lost + gained + neither = 50",
+          "meaning": "The four histories partition the 50 plots.",
+          "premises": [
+            "cohort"
+          ]
+        },
+        {
+          "lean": "first : both + lost = 30",
+          "meaning": "First-visit occupancy includes the plots later lost.",
+          "premises": [
+            "first"
+          ]
+        },
+        {
+          "lean": "second : both + gained = 40",
+          "meaning": "Second-visit occupancy includes the plots newly occupied.",
+          "premises": [
+            "second"
+          ]
+        }
+      ]
+    }
+  ]
+}

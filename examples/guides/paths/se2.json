@@ -1,0 +1,17 @@
+{
+  "report": "123e04c2e413fcda67799e4a1333d8136fa52f89bc1a45dbd6919e6b5cfeb4a6",
+  "entries": [
+    {
+      "witness": 0,
+      "step": 2,
+      "line": 2121,
+      "excerpt": "This map is proper. For a compact target subset, the bounds in the\nproof of Proposition~\\ref{prop:uniform-finite} bound all initial\ncovectors and positive times, including every period. A limiting",
+      "binder": "hp",
+      "expected": "p ∈ JacobiConcrete.signedRayFiber (-α) R",
+      "result": "JacobiConcrete.reflectPhase p ∈ JacobiConcrete.signedRayFiber (- -α) R ∧\n  JacobiConcrete.reflectPhase (JacobiConcrete.reflectPhase p) = p",
+      "question": "Does reflecting a fiber bound the initial covectors and travel times over a compact family?",
+      "answer": "The hypothesis hp puts p in the fiber at −α. Reflection sends it to the fiber at −(−α) and applying reflection twice returns p. This direction helps prove equality of the reflected fibers. The path uses the equality to transfer a singleton result between signs.",
+      "limit": "A singleton at each target can still have an unbounded coordinate as the target varies. For example, assign {1/x} to 0 < x ≤ 1 and {0} to x = 0. This example concerns cardinality alone. The compact-family estimates in the manuscript require separate evidence about the actual map."
+    }
+  ]
+}

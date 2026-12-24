@@ -1,0 +1,170 @@
+{
+  "name": "Mass loss",
+  "key": "weighing",
+  "file": "weighing.md",
+  "sha256": "f15485a65743b234bced28a21983d75564dcaa91fa4e9ef82be6768224c25795",
+  "lead": "Trace a simulated weighing result to the general measurement model.",
+  "question": "What can the balance readings establish?",
+  "groups": [
+    [
+      0,
+      "Errors and changes",
+      "Follow the assumptions from a general model to a specific weighing."
+    ]
+  ],
+  "statements": [
+    {
+      "id": "possibleChange",
+      "number": "1",
+      "kind": "inference",
+      "title": "Which changes fit a pair of readings?",
+      "text": "Let a and b denote readings before and after a process. Write x and y for true values and e and f for signed errors, so a = x + e and b = y + f. Suppose e lies in [l, u], f in [m, v] and f − e in [s, t]. Allow every pair satisfying these bounds. A true change q = y − x is possible exactly when the two individual intervals are ordered and b − a − q belongs to both [s, t] and [m − u, v − l].",
+      "proof": "Set z = b − a − q. Subtracting the observation equations gives f − e = z. Conversely choose e = max(l, m − z) and f = e + z. The four bounds on z ensure these errors fit.",
+      "limit": "The model treats all admissible pairs as possible. It provides no distribution.",
+      "scope": "Lean proves an equivalence over linearly ordered fields.",
+      "excerpt": "Let a and b denote readings before and after a process. Write x and y for true values and e and f for signed errors, so a = x + e and b = y + f. Suppose e lies in [l, u], f in [m, v] and f − e in [s, t]. Allow every pair satisfying these bounds. A true change q = y − x is possible exactly when the two individual intervals are ordered and b − a − q belongs to both [s, t] and [m − u, v − l].",
+      "rests_on": [],
+      "formal": {
+        "module": "Weighing",
+        "name": "possibleChange",
+        "dependency": "Exists.intro",
+        "sha256": "fe303663fbdef062f7c71db09f9fd82f38b10915b1a97387453f1486d9c25ab1"
+      },
+      "alignment": [
+        {
+          "lean": "m - u ≤ z ∧ z ≤ v - l",
+          "meaning": "The individual limits restrict the required difference"
+        },
+        {
+          "lean": "s ≤ z",
+          "meaning": "Lower drift limit"
+        },
+        {
+          "lean": "z ≤ t",
+          "meaning": "Upper drift limit"
+        }
+      ]
+    },
+    {
+      "id": "calibrationInterval",
+      "number": "2",
+      "kind": "inference",
+      "title": "Unequal calibration limits",
+      "text": "Consider simulated readings 10 and 10.6. Take the individual intervals [−0.2, 0.3] and [−0.1, 0.4] and a drift interval [−0.2, 0.15]. Section 1 gives the exact change interval [0.45, 0.80].",
+      "proof": "The separate errors allow differences from −0.4 to 0.6. Intersect with the drift range and subtract its endpoints from 0.6 in reverse order.",
+      "limit": "These numbers are illustrative. No calibration record is supplied.",
+      "scope": "Lean proves an equivalence for rational values under the stated model.",
+      "excerpt": "Consider simulated readings 10 and 10.6. Take the individual intervals [−0.2, 0.3] and [−0.1, 0.4] and a drift interval [−0.2, 0.15]. Section 1 gives the exact change interval [0.45, 0.80].",
+      "rests_on": [
+        "possibleChange"
+      ],
+      "formal": {
+        "module": "Weighing",
+        "name": "calibrationInterval",
+        "dependency": "possibleChange",
+        "sha256": "fe303663fbdef062f7c71db09f9fd82f38b10915b1a97387453f1486d9c25ab1"
+      },
+      "alignment": [
+        {
+          "lean": "9/20 ≤ q ∧ q ≤ 4/5",
+          "meaning": "Every change in this interval is attainable"
+        },
+        {
+          "lean": "possibleChange 10 (53/5) (-1/5) (3/10) (-1/10) (2/5) (-1/5) (3/20) q",
+          "meaning": "Substitute the two readings and three intervals"
+        }
+      ]
+    },
+    {
+      "id": "symmetricChange",
+      "number": "3",
+      "kind": "inference",
+      "title": "Equal error limits",
+      "text": "Suppose each absolute error is bounded by r and the absolute difference of errors by d, both nonnegative. Section 1 then gives an interval centered at b − a with half-width equal to the smaller of 2r and d.",
+      "proof": "Separate errors permit a difference of up to 2r in either direction. Intersecting with the stability constraint limits this to min(2r, d).",
+      "limit": "A bound on either reading by itself does not establish a smaller drift bound.",
+      "scope": "Lean proves an equivalence for rational values under the stated model.",
+      "excerpt": "Suppose each absolute error is bounded by r and the absolute difference of errors by d, both nonnegative. Section 1 then gives an interval centered at b − a with half-width equal to the smaller of 2r and d.",
+      "rests_on": [
+        "possibleChange"
+      ],
+      "formal": {
+        "module": "Weighing",
+        "name": "symmetricChange",
+        "dependency": "possibleChange",
+        "sha256": "fe303663fbdef062f7c71db09f9fd82f38b10915b1a97387453f1486d9c25ab1"
+      },
+      "alignment": [
+        {
+          "lean": "b - a - min (2*r) d ≤ q ∧ q ≤ b - a + min (2*r) d",
+          "meaning": "The exact range around the observed change"
+        },
+        {
+          "lean": "possibleChange a b (-r) r (-r) r (-d) d q",
+          "meaning": "Use symmetric individual and drift intervals"
+        }
+      ]
+    },
+    {
+      "id": "symmetricLoss",
+      "number": "4",
+      "kind": "inference",
+      "title": "Reporting a loss",
+      "text": "Loss means the first true value minus the second. Apply Section 3 with the sign reversed. The center becomes a − b and the half-width stays the same.",
+      "proof": "Negating an interval exchanges its lower and upper endpoints. The signed errors still mean displayed minus true value.",
+      "limit": "Calling a difference a loss does not guarantee its sign.",
+      "scope": "Lean proves an equivalence for rational values under the stated model.",
+      "excerpt": "Loss means the first true value minus the second. Apply Section 3 with the sign reversed. The center becomes a − b and the half-width stays the same.",
+      "rests_on": [
+        "symmetricChange"
+      ],
+      "formal": {
+        "module": "Weighing",
+        "name": "symmetricLoss",
+        "dependency": "symmetricChange",
+        "sha256": "fe303663fbdef062f7c71db09f9fd82f38b10915b1a97387453f1486d9c25ab1"
+      },
+      "alignment": [
+        {
+          "lean": "a - b - min (2*r) d ≤ q ∧ q ≤ a - b + min (2*r) d",
+          "meaning": "The exact range of losses"
+        },
+        {
+          "lean": "symmetricChange a b r d (-q) hr hd",
+          "meaning": "Use the change theorem at minus the proposed loss"
+        }
+      ]
+    },
+    {
+      "id": "dryingLoss",
+      "number": "5",
+      "kind": "inference",
+      "title": "A simulated drying run",
+      "text": "The balance reads 8.00 g before drying and 7.65 g after. Assume both errors are at most 0.25 g in magnitude and their difference at most 0.12 g in magnitude. Under the model of Section 1, the loss calculation in Section 4 gives exactly the interval [0.23, 0.47] g. This inference requires the two readings to concern the same sample.",
+      "proof": "The displayed loss is 0.35 g. The separate errors permit a difference of 0.50 g. The drift limit reduces the half-width to 0.12 g. Subtract and add that amount to get both endpoints.",
+      "limit": "Neither sample identity nor the stability limit follows from two readings. The interval alone cannot identify the cause of the loss.",
+      "scope": "Lean proves an equivalence for rational values under the stated model.",
+      "excerpt": "The balance reads 8.00 g before drying and 7.65 g after. Assume both errors are at most 0.25 g in magnitude and their difference at most 0.12 g in magnitude. Under the model of Section 1, the loss calculation in Section 4 gives exactly the interval [0.23, 0.47] g. This inference requires the two readings to concern the same sample.",
+      "rests_on": [
+        "symmetricLoss",
+        "possibleChange"
+      ],
+      "formal": {
+        "module": "Weighing",
+        "name": "dryingLoss",
+        "dependency": "symmetricLoss",
+        "sha256": "fe303663fbdef062f7c71db09f9fd82f38b10915b1a97387453f1486d9c25ab1"
+      },
+      "alignment": [
+        {
+          "lean": "23/100 ≤ loss ∧ loss ≤ 47/100",
+          "meaning": "All and only these losses are compatible"
+        },
+        {
+          "lean": "symmetricLoss 8 (153/20) (1/4) (3/25) loss (by grind) (by grind)",
+          "meaning": "Supply readings, error limits and proofs of nonnegativity"
+        }
+      ]
+    }
+  ]
+}

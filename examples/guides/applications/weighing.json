@@ -1,0 +1,21 @@
+{
+  "report": "d855bd1f6b3ef604b9edec142697e18da7c418e81bf05e0bab24305aa862348a",
+  "entries": [],
+  "applications": [
+    {
+      "article": "transcript.tex",
+      "statement": "dryingLoss",
+      "cited": "symmetricLoss",
+      "caller": "dryingLoss",
+      "callee": "symmetricLoss",
+      "argument": "value/body/fn/arg/arg",
+      "expected": "0 ≤ 3 / 25",
+      "quote": "their difference at most 0.12 g in magnitude",
+      "question": "Why does the proof use 3/25 for the drift?",
+      "explanation": "The drift limit is 0.12 g, or 3/25 g. The general loss theorem calls this limit d and requires it to be nonnegative. Substituting 3/25 gives a numerical inequality that Lean can check.",
+      "limit": "The inequality proves the chosen limit is nonnegative. Whether this balance actually stays within that limit requires calibration evidence.",
+      "check": "Would proving that 1/4 is nonnegative discharge this same obligation?",
+      "answer": "No. The value 1/4 g bounds each individual error. Its sign is a separate hypothesis. The difference between the two errors has its own bound."
+    }
+  ]
+}

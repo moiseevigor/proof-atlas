@@ -1,0 +1,62 @@
+{
+  "name": "Ponds with uncertain overlap",
+  "file": "overlap.md",
+  "sha256": "d855cdd47d9260ad0fda9c5fa11da5c0ca81e49cef3062eee7a23ec9e9f2fa8b",
+  "key": "overlap",
+  "lead": "A simulated survey with no matching register.",
+  "question": "What can be inferred about ponds seen twice?",
+  "groups": [
+    [
+      0,
+      "Ice cover",
+      "Follow the same ponds across two visits."
+    ]
+  ],
+  "statements": [
+    {
+      "id": "panel",
+      "number": "1",
+      "title": "Survey size and overlap",
+      "kind": "observation",
+      "excerpt": "Each visit classified 250 ponds for visible surface ice. The register does not record how many ponds were revisited.",
+      "text": "Each visit classified 250 ponds for visible surface ice. The register does not record how many ponds were revisited."
+    },
+    {
+      "id": "counts",
+      "number": "2",
+      "title": "Recorded ice cover",
+      "kind": "observation",
+      "excerpt": "Ice was present at 191 ponds on the first visit and 104 on the second.",
+      "text": "Ice was present at 191 ponds on the first visit and 104 on the second."
+    },
+    {
+      "id": "change",
+      "number": "3",
+      "title": "What changed among revisited ponds?",
+      "kind": "inference",
+      "excerpt": "Does this drop imply that fewer of the revisited ponds had ice?",
+      "rests_on": [
+        "panel",
+        "counts"
+      ],
+      "paired_counts": {
+        "total": {
+          "source": "panel",
+          "offset": 22,
+          "digits": "250"
+        },
+        "first": {
+          "source": "counts",
+          "offset": 19,
+          "digits": "191"
+        },
+        "second": {
+          "source": "counts",
+          "offset": 52,
+          "digits": "104"
+        }
+      },
+      "replacement_sensitivity": true
+    }
+  ]
+}

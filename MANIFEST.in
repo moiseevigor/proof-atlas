@@ -1,0 +1,5 @@
+graft examples
+graft tests
+graft docs
+recursive-include src/proof_atlas *.scss *.cjs
+global-exclude *.pyc .DS_Store

@@ -1,0 +1,64 @@
+{
+  "name": "Do the reported bounds imply warming?",
+  "key": "measurement-probe",
+  "file": "probe.tex",
+  "question": "Can instrument error explain the entire rise?",
+  "lead": "A synthetic example. Trace a claim from two readings to a conditional inference.",
+  "groups": [
+    [
+      0,
+      "From readings to bounds",
+      "Compare the warmest possible first sample with the coolest possible second sample."
+    ]
+  ],
+  "statements": [
+    {
+      "id": "readings",
+      "kind": "observation",
+      "number": "1",
+      "title": "The instrument readings",
+      "text": "In this simulated run, one probe reads 20.0 °C at noon and 20.6 °C ten minutes later.",
+      "limit": "The log alone gives no calibration guarantee.",
+      "excerpt": "This example uses simulated observations.\nOne probe recorded $20.0^\\circ$C at noon and\n$20.6^\\circ$C ten minutes later."
+    },
+    {
+      "id": "error",
+      "title": "What the error budget covers",
+      "kind": "assumption",
+      "text": "The same sample was measured both times. The error bound includes rounding and drift.",
+      "limit": "This premise requires independent calibration evidence.",
+      "number": "2",
+      "excerpt": "Both observations concern the same sample.\nThe absolute error of each reading, including drift and rounding,\nis assumed to be at most $0.2^\\circ$C."
+    },
+    {
+      "id": "rise",
+      "number": "3",
+      "excerpt": "The first temperature is at most $20.2^\\circ$C.\nThe second is at least $20.4^\\circ$C.\nConsequently the sample warmed.",
+      "measurement": {
+        "unit": "°C",
+        "suffix": "^\\circ$C",
+        "first": [
+          "readings",
+          "recorded $"
+        ],
+        "second": [
+          "readings",
+          "and\n$"
+        ],
+        "radius": [
+          "error",
+          "at most $"
+        ],
+        "upper": [
+          "rise",
+          "at most $"
+        ],
+        "lower": [
+          "rise",
+          "at least $"
+        ]
+      }
+    }
+  ],
+  "sha256": "72f7eb55f6d34712cd3d97928d6f395b4668979f355e1be182c4c35097e18f21"
+}

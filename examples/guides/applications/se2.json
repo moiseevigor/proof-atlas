@@ -1,0 +1,21 @@
+{
+  "report": "fe26818fc9fe00f9dfa8d881ac9fbab03852f3b85d63b45a1f9c4a8064c67a26",
+  "entries": [],
+  "applications": [
+    {
+      "article": "inversion_counts_se2.tex",
+      "statement": "thm:exterior-thresholds",
+      "cited": "prop:radial-existence",
+      "caller": "JacobiConcrete.HalfTurn.tangentSlope_lt_periodThreshold",
+      "callee": "JacobiConcrete.HalfTurn.radial_contact_excludes_period",
+      "argument": "value/body/body/body/body/arg/body/fn/arg",
+      "expected": "0 < w",
+      "quote": "For each $w>0$",
+      "question": "Can the radial exclusion argument be used at zero?",
+      "explanation": "The theorem starts with a strictly positive w. The cited radial exclusion result takes a proof of 0 < w. At this call the caller must supply that same strict inequality.",
+      "limit": "This checks the sign condition at the cited step. It leaves the remaining argument for the period thresholds to be examined.",
+      "check": "Would the weaker condition 0 ≤ w suffice on its own?",
+      "answer": "No. It permits w = 0, where the strict inequality is false."
+    }
+  ]
+}

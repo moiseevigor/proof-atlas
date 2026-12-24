@@ -1,0 +1,127 @@
+{
+  "article": "transcript.tex",
+  "statement": "netGain",
+  "question": "How many plots could have changed?",
+  "inputs": [
+    {
+      "alias": "Cohort",
+      "arguments": [
+        "both",
+        "lost",
+        "gained",
+        "neither"
+      ],
+      "declaration": "netGain",
+      "route": "type/body/body/body/body/domain"
+    },
+    {
+      "alias": "FirstVisit",
+      "arguments": [
+        "both",
+        "lost"
+      ],
+      "declaration": "netGain",
+      "route": "type/body/body/body/body/body/domain"
+    },
+    {
+      "alias": "SecondVisit",
+      "arguments": [
+        "both",
+        "gained"
+      ],
+      "declaration": "netGain",
+      "route": "type/body/body/body/body/body/body/domain"
+    }
+  ],
+  "limit": "These are possible count tables for the same 50 plots. No table identifies the actual plots or assigns a probability to a history.",
+  "results": [
+    {
+      "name": "Survey.gains",
+      "text": "Every whole number from 10 to 20 is possible for gains. Exactly 10 gains would mean no losses."
+    },
+    {
+      "name": "Survey.turnover",
+      "text": "The number of plots changing status can be any even number from 10 to 30. Each extra loss requires an extra gain, adding two changes."
+    },
+    {
+      "name": "AtlasCases.exhaustive",
+      "text": "These eleven tables cover all possibilities. Each one satisfies both totals and the cohort size."
+    }
+  ],
+  "cases": {
+    "columns": [
+      "both",
+      "lost",
+      "gained",
+      "neither"
+    ],
+    "rows": [
+      [
+        30,
+        0,
+        10,
+        10
+      ],
+      [
+        29,
+        1,
+        11,
+        9
+      ],
+      [
+        28,
+        2,
+        12,
+        8
+      ],
+      [
+        27,
+        3,
+        13,
+        7
+      ],
+      [
+        26,
+        4,
+        14,
+        6
+      ],
+      [
+        25,
+        5,
+        15,
+        5
+      ],
+      [
+        24,
+        6,
+        16,
+        4
+      ],
+      [
+        23,
+        7,
+        17,
+        3
+      ],
+      [
+        22,
+        8,
+        18,
+        2
+      ],
+      [
+        21,
+        9,
+        19,
+        1
+      ],
+      [
+        20,
+        10,
+        20,
+        0
+      ]
+    ]
+  }
+}

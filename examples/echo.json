@@ -1,0 +1,69 @@
+{
+  "name": "Two detections in a meadow",
+  "key": "shared-recording",
+  "file": "echo.md",
+  "sha256": "5aa7e5b45d62d200102ef2eba00170b8933adf5942517e8e97837aa0ffec8d5b",
+  "question": "How many recordings support the two reports?",
+  "lead": "A fictional field note. Follow each report back to its source.",
+  "groups": [
+    [
+      0,
+      "Recording and reports",
+      "Check which interval each observer evaluated."
+    ],
+    [
+      3,
+      "Interpretation",
+      "Consider what the two reports have in common."
+    ]
+  ],
+  "statements": [
+    {
+      "id": "recording",
+      "kind": "observation",
+      "number": "1",
+      "title": "One dawn recording",
+      "excerpt": "This simulated survey used one recording from microphone M, made at dawn.\nThe file contains a single marked interval from 12 to 15 seconds.",
+      "text": "This simulated survey used one recording from microphone M, made at dawn. The file contains a single marked interval from 12 to 15 seconds.",
+      "rests_on": [],
+      "limit": "The survey supplies no second recording or independent field visit."
+    },
+    {
+      "id": "listener",
+      "kind": "method",
+      "number": "2",
+      "title": "The listener’s report",
+      "excerpt": "A listener reported a possible call in the marked interval.",
+      "text": "A listener reported a possible call in the marked interval.",
+      "rests_on": [
+        "recording"
+      ],
+      "limit": "The listener expressed uncertainty about the call."
+    },
+    {
+      "id": "model",
+      "kind": "method",
+      "number": "3",
+      "title": "The classifier’s report",
+      "excerpt": "A classifier flagged the marked interval in the same recording.",
+      "text": "A classifier flagged the marked interval in the same recording.",
+      "rests_on": [
+        "recording"
+      ],
+      "limit": "The classifier output supplies no information about its error rate here."
+    },
+    {
+      "id": "claim",
+      "kind": "interpretation",
+      "number": "4",
+      "title": "Two independent observations?",
+      "excerpt": "The two reports were counted as independent field observations of the bird.",
+      "text": "The two reports were counted as independent field observations of the bird.",
+      "rests_on": [
+        "listener",
+        "model"
+      ],
+      "limit": "Agreement on one recording cannot establish two separate field encounters. Independence of the two decisions would also require evidence."
+    }
+  ]
+}

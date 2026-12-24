@@ -1,0 +1,64 @@
+{
+  "name": "Plant detections at two sites",
+  "key": "survey-strata",
+  "file": "survey.md",
+  "sha256": "5845b425d54570cb630272b4f0d54729a7b9a097621a778089e282aaf40f4dfb",
+  "question": "Which site had the higher detection fraction?",
+  "lead": "A synthetic field survey. Compare habitats before pooling the observations.",
+  "start": 2,
+  "groups": [
+    [
+      0,
+      "Survey design and counts",
+      "Separate a recorded detection from the presence of the plant."
+    ],
+    [
+      2,
+      "Two comparisons",
+      "Check the arithmetic and the population claim separately."
+    ]
+  ],
+  "statements": [
+    {
+      "id": "design",
+      "kind": "method",
+      "number": "1",
+      "title": "One visit per plot",
+      "excerpt": "This is a simulated survey. Each plot was visited once.\nA detection means that the target plant was recorded on that visit.",
+      "text": "A single visit records a detection or a non-detection.",
+      "limit": "A missed plant is possible."
+    },
+    {
+      "id": "counts",
+      "kind": "observation",
+      "number": "2",
+      "title": "Counts by habitat",
+      "excerpt": "| Habitat | Site A | Site B |\n| --- | --- | --- |\n| Meadow | 9/10 | 80/100 |\n| Woodland | 20/100 | 1/10 |",
+      "text": "Each cell gives plots with a detection divided by plots visited. Site A has more woodland plots. Site B has more meadow plots.",
+      "rests_on": [
+        "design"
+      ]
+    },
+    {
+      "id": "comparison",
+      "number": "3",
+      "excerpt": "The detection fraction was higher at site A in each habitat.\nAcross all surveyed plots the fraction was higher at site B.",
+      "strata": "counts"
+    },
+    {
+      "id": "population",
+      "kind": "interpretation",
+      "number": "4",
+      "title": "Does the pooled result establish prevalence?",
+      "excerpt": "This establishes that the plant was more prevalent at site B.",
+      "text": "No. The two samples have different habitat mixtures, and the survey only records detections.",
+      "rests_on": [
+        "comparison",
+        "design"
+      ],
+      "limit": "A population comparison needs evidence about sampling and detection probabilities.",
+      "challenge": "What happens if both habitats get equal weight?",
+      "answer": "The average of the two habitat fractions is 55% at A and 45% at B. Equal weighting asks a different question from pooling all surveyed plots."
+    }
+  ]
+}

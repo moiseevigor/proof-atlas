@@ -1,0 +1,86 @@
+{
+  "file": "admissions.md",
+  "sha256": "461337c2cca68dafc56255306ae25ff227c6f0b46b5a4fe6cec3465a79d79992",
+  "key": "admissions-coverage",
+  "name": "Berkeley graduate admissions, 1973",
+  "question": "How many departments must be removed to flip both orderings?",
+  "lead": "Compare the same recorded rates using different sets of departments.",
+  "start": 2,
+  "groups": [
+    [
+      0,
+      "Published counts",
+      "Trace the observations to the archived dataset."
+    ],
+    [
+      2,
+      "Comparisons and limits",
+      "Separate the numerical comparisons from causal interpretation."
+    ]
+  ],
+  "statements": [
+    {
+      "id": "scope",
+      "kind": "method",
+      "number": "1",
+      "title": "Which applicants are included?",
+      "text": "The R table covers 4,526 observations from six departments. The two column labels follow the categories used in that dataset.",
+      "excerpt": "This reconstruction uses the six departments in the R dataset UCBAdmissions.\nIt is an editorial analysis of the dataset, not a transcription of the 1975 article.",
+      "limit": "This is a subset of Berkeley graduate admissions. The common-weight calculation is our reconstruction."
+    },
+    {
+      "id": "counts",
+      "kind": "observation",
+      "number": "2",
+      "title": "Admissions by department",
+      "text": "Each numerator counts admissions. Add the rejected count to obtain the denominator for that department and group.",
+      "excerpt": "| Dept | Male | Female |\n| --- | --- | --- |\n| A | 512/825 | 89/108 |\n| B | 353/560 | 17/25 |\n| C | 120/325 | 202/593 |\n| D | 138/417 | 131/375 |\n| E | 53/191 | 94/393 |\n| F | 22/373 | 24/341 |",
+      "rests_on": [
+        "scope"
+      ],
+      "frequencies": {
+        "file": "UCBAdmissions.csv",
+        "sha256": "92ae5a362fd3a09847ee388823286381b847b48fd1c9a1eca387c987a1b5eba3",
+        "group": "Gender",
+        "outcome": "Admit",
+        "levels": [
+          "Admitted",
+          "Rejected"
+        ],
+        "frequency": "Freq",
+        "url": "https://raw.githubusercontent.com/vincentarelbundock/Rdatasets/master/csv/datasets/UCBAdmissions.csv",
+        "documentation": "https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/UCBAdmissions.html"
+      }
+    },
+    {
+      "id": "rates",
+      "number": "3",
+      "excerpt": "The male admission fraction is higher overall and in departments C and E.\nThe female fraction is higher in A, B, D and F.\nWith a common department mix based on all 4,526 observations, the female fraction is higher.",
+      "kind": "inference",
+      "title": "Which omissions change both comparisons?",
+      "text": "The pooled male fraction is higher with all six departments. Under common weights the female fraction is higher. Can omitting one department exchange both directions? Compare a single omission with removing A and B together.",
+      "rests_on": [
+        "counts"
+      ],
+      "subsets": "counts",
+      "assumptions": "Each observation belongs to one department and one recorded group. For every selection the common mix uses the combined totals of the retained departments.",
+      "limit": "Choosing a different set of departments changes the population described. The comparisons do not establish causes or sampling uncertainty.",
+      "certify_subsets": true,
+      "certify_coverage": true
+    },
+    {
+      "id": "limits",
+      "kind": "interpretation",
+      "number": "4",
+      "title": "What would explain the difference?",
+      "excerpt": "Differences between observed rates alone cannot identify a causal effect.",
+      "rests_on": [
+        "rates"
+      ],
+      "text": "The pooled fractions use the department mix observed in each group. Common weights answer a different question about the same recorded rates.",
+      "limit": "Neither calculation determines how a particular application would have been evaluated under different circumstances.",
+      "challenge": "Is the pooled direction reversed in every department?",
+      "answer": "No. C and E have the same ordering as the pooled counts. Four departments have the opposite ordering."
+    }
+  ]
+}

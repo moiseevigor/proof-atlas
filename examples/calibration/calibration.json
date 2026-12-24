@@ -1,0 +1,104 @@
+{
+  "key": "calibration",
+  "name": "Measurement change",
+  "question": "Can the two readings and all three error limits hold together?",
+  "lead": "A simulated sensor with asymmetric error limits.",
+  "file": "calibration.md",
+  "sha256": "90d7aa0d13a0ac0f564f4b19bf823698d58ab029d121a611a517162a061ffd52",
+  "groups": [
+    [
+      0,
+      "Feasible changes",
+      "Find an error pair or identify a failed inequality."
+    ]
+  ],
+  "statements": [
+    {
+      "id": "possible",
+      "number": "1",
+      "kind": "inference",
+      "title": "Which changes could a sensor hide?",
+      "excerpt": "Write a and b for the two readings, x and y for the true values. Signed error is reading minus truth. The first error e lies in [l, u], the second f in [m, v]. Their difference f − e lies in [s, t]. Allow every pair satisfying these restrictions.\n\nFor a proposed true change q, compute z = b − a − q. The change is possible exactly when both individual intervals are ordered and z belongs to both [s, t] and [m − u, v − l].\n\nTo see necessity, subtract the observation equations. The required difference of errors must be z. Its smallest possible value from the separate intervals is m − u and its largest is v − l.\n\nFor sufficiency choose e as the larger of l and m − z. It is at most u because l ≤ u and m − u ≤ z. Then f = e + z lies between m and v because m ≤ v and z ≤ v − l. Take x = a − e and y = b − f.\n\nIn a simulated example the readings are 10 and 10.6. The individual error ranges are [−0.2, 0.3] and [−0.1, 0.4]. The change in error lies in [−0.2, 0.15]. The true change ranges from 0.45 to 0.80. A change of 0.44 would require the error to increase by 0.16.",
+      "text": "Write a and b for the two readings, x and y for the true values. Signed error is reading minus truth. The first error e lies in [l, u], the second f in [m, v]. Their difference f − e lies in [s, t]. Allow every pair satisfying these restrictions. For a proposed true change q, compute z = b − a − q. The change is possible exactly when both individual intervals are ordered and z belongs to both [s, t] and [m − u, v − l].",
+      "proof": "To see necessity, subtract the observation equations. The required difference of errors must be z. Its smallest possible value from the separate intervals is m − u and its largest is v − l. For sufficiency choose e as the larger of l and m − z. It is at most u because l ≤ u and m − u ≤ z. Then f = e + z lies between m and v because m ≤ v and z ≤ v − l. Take x = a − e and y = b − f.",
+      "evidence": "In a simulated example the readings are 10 and 10.6. The individual error ranges are [−0.2, 0.3] and [−0.1, 0.4]. The change in error lies in [−0.2, 0.15]. The true change ranges from 0.45 to 0.80. A change of 0.44 would require the error to increase by 0.16.",
+      "scope": "Lean proves both directions over a linearly ordered field. In the proof, d denotes the same required error difference as z in the statement.",
+      "limit": "A witness establishes compatibility with this model. It gives no probability or assurance that the instrument meets its calibration limits.",
+      "formal": {
+        "module": "Change",
+        "name": "possibleChange",
+        "dependency": "Exists.intro",
+        "sha256": "e19b14422d63b4bcca7bb5829659b390a0ecb28a7e70aa883723d9ec7f87f1ba"
+      },
+      "alignment": [
+        {
+          "lean": "x + e = a",
+          "meaning": "First observation"
+        },
+        {
+          "lean": "y + f = b",
+          "meaning": "Second observation"
+        },
+        {
+          "lean": "y - x = q",
+          "meaning": "Proposed true change"
+        },
+        {
+          "lean": "l ≤ e ∧ e ≤ u",
+          "meaning": "First error interval"
+        },
+        {
+          "lean": "m ≤ f ∧ f ≤ v",
+          "meaning": "Second error interval"
+        },
+        {
+          "lean": "s ≤ f - e ∧ f - e ≤ t",
+          "meaning": "Stability interval"
+        },
+        {
+          "lean": "l ≤ u",
+          "meaning": "First interval is ordered"
+        },
+        {
+          "lean": "m ≤ v",
+          "meaning": "Second interval is ordered"
+        },
+        {
+          "lean": "s ≤ z",
+          "meaning": "Stability floor"
+        },
+        {
+          "lean": "z ≤ t",
+          "meaning": "Stability ceiling"
+        },
+        {
+          "lean": "m - u ≤ z",
+          "meaning": "Smallest difference permitted by separate errors"
+        },
+        {
+          "lean": "z ≤ v - l",
+          "meaning": "Largest difference permitted by separate errors"
+        },
+        {
+          "lean": "a - l",
+          "meaning": "First true value when the first lower limit binds"
+        },
+        {
+          "lean": "a - (m - d)",
+          "meaning": "First true value when the second lower limit binds"
+        }
+      ],
+      "change_example": {
+        "a": "10",
+        "b": "10.6",
+        "l": "-0.2",
+        "u": "0.3",
+        "m": "-0.1",
+        "v": "0.4",
+        "s": "-0.2",
+        "t": "0.15",
+        "q": "0.44"
+      }
+    }
+  ]
+}

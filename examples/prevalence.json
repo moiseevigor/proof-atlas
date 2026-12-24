@@ -1,0 +1,62 @@
+{
+  "name": "What can a single visit establish?",
+  "key": "survey-prevalence",
+  "file": "survey.md",
+  "sha256": "5845b425d54570cb630272b4f0d54729a7b9a097621a778089e282aaf40f4dfb",
+  "question": "Do more detections imply more occupied plots?",
+  "lead": "Hold the recorded survey fixed. Vary only what the observers might have missed.",
+  "start": 3,
+  "groups": [
+    [
+      0,
+      "Survey design and counts",
+      "Separate a recorded detection from the presence of the plant."
+    ],
+    [
+      2,
+      "Two comparisons",
+      "Check the arithmetic and the population claim separately."
+    ]
+  ],
+  "statements": [
+    {
+      "id": "design",
+      "kind": "method",
+      "number": "1",
+      "title": "One visit per plot",
+      "excerpt": "This is a simulated survey. Each plot was visited once.\nA detection means that the target plant was recorded on that visit.",
+      "text": "A single visit records a detection or a non-detection.",
+      "limit": "A missed plant is possible."
+    },
+    {
+      "id": "counts",
+      "kind": "observation",
+      "number": "2",
+      "title": "Counts by habitat",
+      "excerpt": "| Habitat | Site A | Site B |\n| --- | --- | --- |\n| Meadow | 9/10 | 80/100 |\n| Woodland | 20/100 | 1/10 |",
+      "text": "Each cell gives plots with a detection divided by plots visited. Site A has more woodland plots. Site B has more meadow plots.",
+      "rests_on": [
+        "design"
+      ]
+    },
+    {
+      "id": "comparison",
+      "number": "3",
+      "excerpt": "The detection fraction was higher at site A in each habitat.\nAcross all surveyed plots the fraction was higher at site B.",
+      "strata": "counts"
+    },
+    {
+      "id": "population",
+      "kind": "interpretation",
+      "number": "4",
+      "title": "Does the pooled result establish prevalence?",
+      "excerpt": "This establishes that the plant was more prevalent at site B.",
+      "rests_on": [
+        "comparison",
+        "design",
+        "counts"
+      ],
+      "missed_detections": "counts"
+    }
+  ]
+}

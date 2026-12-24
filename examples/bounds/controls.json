@@ -1,0 +1,9 @@
+{
+  "name":"Bounds controls", "key":"controls", "unit":"m", "question":"What follows?", "lead":"Synthetic only.",
+  "inputs":[{"label":"A","center":"-5","radius":"1","context":"test"},{"label":"B","center":"1.5","radius":"0.5","context":"test"},{"label":"C","center":"3","radius":"0","context":"test"}],
+  "tests":[
+    {"weights":["0.5","-2","1"],"relation":"<=","threshold":"-1"},
+    {"weights":["0.5","-2","1"],"relation":"<","threshold":"-1"},
+    {"weights":["1","0","0"],"relation":">=","threshold":"-6"}
+  ]
+}

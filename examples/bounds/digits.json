@@ -1,0 +1,80 @@
+{
+  "name": "From printed digits to a bound",
+  "key": "expansion-digits",
+  "unit": "km/s/Mpc",
+  "question": "Which reported digit changes the strict inequality?",
+  "lead": "Compare the same summaries under exact decimals and two hypothetical rounding conventions. Neither paper is assumed to use a particular tie rule.",
+  "inputs": [
+    {
+      "label": "Planck",
+      "center": "67.4",
+      "radius": "0.5",
+      "context": "Planck inferred this value under the base ΛCDM cosmological model. The uncertainty describes an inference under that model.",
+      "source": {
+        "title": "Planck Collaboration, Planck 2018 results. VI. Cosmological parameters",
+        "edition": "arXiv 1807.06209v4 · 9 August 2021",
+        "url": "https://arxiv.org/pdf/1807.06209v4",
+        "sha256": "8e172730faf07c9f4ff3fdcc7043f76ed67df6f76066d47df30d693025b6ce77",
+        "page": 1,
+        "locator": "Abstract · base ΛCDM inference"
+      }
+    },
+    {
+      "label": "SH0ES",
+      "center": "73.04",
+      "radius": "1.04",
+      "context": "Riess and colleagues report this baseline estimate from Cepheids and Type Ia supernovae. Their uncertainty includes systematic effects.",
+      "source": {
+        "title": "Riess et al., A Comprehensive Measurement of the Local Value of the Hubble Constant",
+        "edition": "arXiv 2112.04510v3 · 18 July 2022",
+        "url": "https://arxiv.org/pdf/2112.04510v3",
+        "sha256": "572e5d2c0f32bf6e80a118eec13ed0107e1e2830f9ebe90b5bc4e9d1b7fa5df1",
+        "page": 1,
+        "locator": "Abstract · baseline Cepheid and supernova estimate"
+      }
+    }
+  ],
+  "tests": [
+    {
+      "weights": [
+        "-1",
+        "1"
+      ],
+      "relation": ">",
+      "threshold": "3.99",
+      "rounding": "closed",
+      "decode": true
+    },
+    {
+      "weights": [
+        "-1",
+        "1"
+      ],
+      "relation": ">",
+      "threshold": "3.99",
+      "rounding": "nearest-even",
+      "decode": true
+    },
+    {
+      "weights": [
+        "-1",
+        "1"
+      ],
+      "relation": ">=",
+      "threshold": "4.00",
+      "rounding": "nearest-even",
+      "decode": true
+    },
+    {
+      "weights": [
+        "-1",
+        "1"
+      ],
+      "relation": ">",
+      "threshold": "3.99",
+      "rounding": "nearest-even",
+      "approach": true,
+      "decode": true
+    }
+  ]
+}

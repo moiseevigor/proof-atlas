@@ -1,0 +1,44 @@
+{
+  "report": "611bec431a4438e3f6e0f669dd3b8c520c4a6dde69cd069af26980444f80f785",
+  "entries": [
+    {
+      "article": "transcript.tex",
+      "statement": "netGain",
+      "declaration": "netGain",
+      "route": "type/body/body/body/body/domain",
+      "domain": "both + lost + gained + neither = 50",
+      "source": "cohort",
+      "start": 4,
+      "end": 4,
+      "quote": "In a simulated survey, observers recorded a plant as present or absent in the same 50 plots on two visits. Every plot was classified on both visits. Only the totals survive.",
+      "explanation": "Each plot has one of four histories. Without matched visits the four counts might not describe the same population.",
+      "question": "What would change if ten plots were replaced between visits?"
+    },
+    {
+      "article": "transcript.tex",
+      "statement": "netGain",
+      "declaration": "netGain",
+      "route": "type/body/body/body/body/body/domain",
+      "domain": "both + lost = 30",
+      "source": "first",
+      "start": 6,
+      "end": 6,
+      "quote": "The plant was recorded in 30 plots on the first visit.",
+      "explanation": "The first total counts plots present on both visits and plots present only at the first visit.",
+      "question": "Can the first total distinguish these two groups?"
+    },
+    {
+      "article": "transcript.tex",
+      "statement": "netGain",
+      "declaration": "netGain",
+      "route": "type/body/body/body/body/body/body/domain",
+      "domain": "both + gained = 40",
+      "source": "second",
+      "start": 8,
+      "end": 8,
+      "quote": "The plant was recorded in 40 plots on the second visit.",
+      "explanation": "The second total includes retained plots and gains. Losses offset some of the gains in the difference between totals.",
+      "question": "Would a gain of twenty plots contradict the totals?"
+    }
+  ]
+}

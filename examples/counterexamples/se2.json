@@ -1,0 +1,124 @@
+[
+  {
+    "target": "SE2Inverse.SeamLabels.period_label_capacity",
+    "drop": "hs",
+    "values": {
+      "cutoff": "3",
+      "maxwell": "[]",
+      "seam": "[1, 1, 1]"
+    },
+    "explanation": "Three copies of the same even label pass the cutoff test. The proposed inequality becomes 4 ≤ 3."
+  },
+  {
+    "target": "SE2Inverse.SeamLabels.period_label_capacity",
+    "drop": "hm",
+    "values": {
+      "cutoff": "2",
+      "maxwell": "[0, 0]",
+      "seam": "[]"
+    },
+    "explanation": "The odd label 1 is counted twice. The proposed inequality becomes 3 ≤ 2."
+  },
+  {
+    "target": "SE2Inverse.SeamLabels.period_label_capacity",
+    "drop": "bounds",
+    "values": {
+      "cutoff": "1",
+      "maxwell": "[]",
+      "seam": "[0]"
+    },
+    "explanation": "The seam value 0 duplicates the reserved label 0. The proposed inequality becomes 2 ≤ 1."
+  },
+  {
+    "target": "SE2Inverse.SeamLabels.period_label_capacity",
+    "drop": "oddBound",
+    "values": {
+      "cutoff": "1",
+      "maxwell": "[0]",
+      "seam": "[]"
+    },
+    "explanation": "The odd label 1 reaches the cutoff. The proposed inequality becomes 2 ≤ 1."
+  },
+  {
+    "target": "SE2Inverse.SeamLabels.period_label_capacity",
+    "drop": "pos",
+    "values": {
+      "cutoff": "0",
+      "maxwell": "[]",
+      "seam": "[]"
+    },
+    "explanation": "Both lists are empty. A cutoff of zero leaves no room for the reserved label. The proposed inequality becomes 1 ≤ 0."
+  },
+  {
+    "target": "SE2Inverse.SeamLabels.weighted_seam_bound",
+    "drop": "hs",
+    "values": {
+      "cutoff": "3",
+      "maxwell": "[]",
+      "base": "1",
+      "below": "[1, 1, 1]",
+      "equal": "[]"
+    },
+    "explanation": "Three copies of the same even label pass the cutoff test. The proposed inequality becomes 7 ≤ 5."
+  },
+  {
+    "target": "SE2Inverse.SeamLabels.weighted_seam_bound",
+    "drop": "hm",
+    "values": {
+      "cutoff": "2",
+      "maxwell": "[0, 0]",
+      "base": "1",
+      "below": "[]",
+      "equal": "[]"
+    },
+    "explanation": "The odd label 1 is counted twice. The proposed inequality becomes 5 ≤ 3."
+  },
+  {
+    "target": "SE2Inverse.SeamLabels.weighted_seam_bound",
+    "drop": "bounds",
+    "values": {
+      "cutoff": "1",
+      "maxwell": "[]",
+      "base": "1",
+      "below": "[0]",
+      "equal": "[]"
+    },
+    "explanation": "The seam value 0 duplicates the reserved label 0. The proposed inequality becomes 3 ≤ 1."
+  },
+  {
+    "target": "SE2Inverse.SeamLabels.weighted_seam_bound",
+    "drop": "oddBound",
+    "values": {
+      "cutoff": "1",
+      "maxwell": "[0]",
+      "base": "1",
+      "below": "[]",
+      "equal": "[]"
+    },
+    "explanation": "The odd label 1 reaches the cutoff. The proposed inequality becomes 3 ≤ 1."
+  },
+  {
+    "target": "SE2Inverse.SeamLabels.weighted_seam_bound",
+    "drop": "pos",
+    "values": {
+      "cutoff": "0",
+      "maxwell": "[]",
+      "base": "1",
+      "below": "[]",
+      "equal": "[]"
+    },
+    "explanation": "Both lists are empty. A cutoff of zero leaves no room for the reserved label. The proposed inequality becomes 1 ≤ 0."
+  },
+  {
+    "target": "SE2Inverse.SeamLabels.weighted_seam_bound",
+    "drop": "hbase",
+    "values": {
+      "cutoff": "1",
+      "maxwell": "[]",
+      "base": "2",
+      "below": "[]",
+      "equal": "[]"
+    },
+    "explanation": "Both lists are empty. The base alone exceeds the allowance. The proposed inequality becomes 2 ≤ 1."
+  }
+]

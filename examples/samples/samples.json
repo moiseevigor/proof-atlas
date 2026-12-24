@@ -1,0 +1,162 @@
+{
+  "name": "Sample identity",
+  "key": "sample-identity",
+  "file": "samples.md",
+  "sha256": "df975c2a0344aba1383509a3219cb6d2716e400be1e9b4bd45f2b4605ecfa791",
+  "lead": "A simulated experiment with two sample labels.",
+  "question": "Can a comparison between readings establish warming of one sample?",
+  "groups": [
+    [
+      0,
+      "Temperature and identity",
+      "Which step uses the sample log?"
+    ]
+  ],
+  "statements": [
+    {
+      "id": "log",
+      "number": "1",
+      "title": "What do we assume?",
+      "kind": "assumption",
+      "excerpt": "In a simulated experiment, the early temperature of sample x is at most 20.2 °C and the later temperature of sample y is at least 20.4 °C. Temperatures are recorded in tenths of a degree. Assume the two labels refer to the same sample.",
+      "text": "In a simulated experiment, the early temperature of sample x is at most 20.2 °C and the later temperature of sample y is at least 20.4 °C. Temperatures are recorded in tenths of a degree. Assume the two labels refer to the same sample.",
+      "rests_on": [],
+      "limit": "The example assumes label identity. A real experiment would need a sample log to establish it."
+    },
+    {
+      "id": "orderedReadings",
+      "number": "2",
+      "title": "Compare the numbers",
+      "kind": "inference",
+      "excerpt": "The later temperature of y exceeds the early temperature of x.",
+      "text": "The later temperature of y exceeds the early temperature of x.",
+      "rests_on": [
+        "log"
+      ],
+      "limit": "The comparison concerns x at the first time and y at the second.",
+      "proof": "Even the largest early value is below the smallest later value. Check whether this proof can omit the label assumption.",
+      "scope": "The bounds imply strict order of the two numbers.",
+      "formal": {
+        "module": "Samples",
+        "name": "orderedReadings",
+        "sha256": "c5f6b9ec8445f37f0b39247f79217d0b3723c8f30789da014073f2ec8828e35f",
+        "dependency": "Int.lt_of_lt_of_le"
+      },
+      "alignment": [
+        {
+          "lean": "_label : x = y",
+          "meaning": "The labels agree.",
+          "premises": [
+            "log"
+          ]
+        },
+        {
+          "lean": "first : before x ≤ 202",
+          "meaning": "Early upper bound",
+          "premises": [
+            "log"
+          ]
+        },
+        {
+          "lean": "second : 204 ≤ after y",
+          "meaning": "Later lower bound",
+          "premises": [
+            "log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "identifySample",
+      "number": "3",
+      "title": "Identify the sample",
+      "kind": "inference",
+      "excerpt": "If the labels agree, the later temperature of y is also the later temperature of x.",
+      "text": "If the labels agree, the later temperature of y is also the later temperature of x.",
+      "rests_on": [
+        "log",
+        "orderedReadings"
+      ],
+      "limit": "The proof takes the equality as an input. It cannot certify a sample log.",
+      "proof": "Use equality of the labels to substitute x for y in the comparison.",
+      "scope": "Equality of indices permits substitution into the later temperature function.",
+      "formal": {
+        "module": "Samples",
+        "name": "identifySample",
+        "sha256": "c5f6b9ec8445f37f0b39247f79217d0b3723c8f30789da014073f2ec8828e35f",
+        "dependency": "Eq.mpr"
+      },
+      "alignment": [
+        {
+          "lean": "same : x = y",
+          "meaning": "The labels agree.",
+          "premises": [
+            "log"
+          ]
+        },
+        {
+          "lean": "rise : before x < after y",
+          "meaning": "Comparison of the two numbers"
+        }
+      ]
+    },
+    {
+      "id": "sampleWarmed",
+      "number": "4",
+      "title": "Did the first sample warm?",
+      "kind": "inference",
+      "excerpt": "It follows that sample x warmed.",
+      "text": "It follows that sample x warmed.",
+      "rests_on": [
+        "log",
+        "orderedReadings",
+        "identifySample"
+      ],
+      "limit": "The conclusion is conditional on the supplied bounds and label identity.",
+      "proof": "Both steps receive the same proof of label identity. The comparison works without it. The substitution uses it to reach a conclusion about x alone.",
+      "scope": "The same sample has a higher later value under the three assumptions.",
+      "formal": {
+        "module": "Samples",
+        "name": "sampleWarmed",
+        "sha256": "c5f6b9ec8445f37f0b39247f79217d0b3723c8f30789da014073f2ec8828e35f",
+        "dependency": "identifySample"
+      },
+      "alignment": [
+        {
+          "lean": "matched : x = y",
+          "meaning": "One assumption is supplied to both steps.",
+          "premises": [
+            "log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "switchedSamples",
+      "number": "5",
+      "title": "What if the samples were switched?",
+      "kind": "inference",
+      "excerpt": "If the labels differ, x could cool from 20.2 °C to 20.1 °C while the later temperature of y is 20.4 °C.",
+      "text": "If the labels differ, x could cool from 20.2 °C to 20.1 °C while the later temperature of y is 20.4 °C.",
+      "rests_on": [
+        "log",
+        "sampleWarmed"
+      ],
+      "limit": "This is a possible assignment. It gives no evidence that a swap occurred.",
+      "proof": "Set x to 0 and y to 1. Give sample 0 a later temperature of 20.1 °C and sample 1 a later temperature of 20.4 °C. Both bounds hold while sample 0 cools.",
+      "scope": "One explicit assignment refutes the same-sample conclusion from the bounds alone.",
+      "formal": {
+        "module": "Samples",
+        "name": "switchedSamples",
+        "sha256": "c5f6b9ec8445f37f0b39247f79217d0b3723c8f30789da014073f2ec8828e35f",
+        "dependency": "Exists.intro"
+      },
+      "alignment": [
+        {
+          "lean": "after x < before x",
+          "meaning": "The first sample cooled."
+        }
+      ]
+    }
+  ]
+}

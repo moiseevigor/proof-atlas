@@ -1,0 +1,78 @@
+{
+  "file": "order.md",
+  "sha256": "16fe6ccd39ccbe3ebcc4695f231cd35e6194b24df045c9a60f69719b28bf05e9",
+  "key": "article-16fe6ccd39ccbe3ebcc4",
+  "name": "Checking three readings of the same survey",
+  "question": "Does the ordering survive a common mix?",
+  "lead": "A simulated survey with a deliberately incorrect final sentence. Compare each reading with the exact counts.",
+  "groups": [
+    [
+      0,
+      "Argument",
+      ""
+    ]
+  ],
+  "statements": [
+    {
+      "id": "claim-1",
+      "number": "1",
+      "kind": "observation",
+      "at": 6,
+      "excerpt": "| Habitat | Site A | Site B |\n| --- | --- | --- |\n| Meadow | 9/10 | 80/100 |\n| Woodland | 20/100 | 1/10 |",
+      "title": "Counts by Habitat",
+      "text": "Each cell gives a count divided by its total. The columns compare Site A and Site B.",
+      "rests_on": []
+    },
+    {
+      "id": "claim-2",
+      "number": "2",
+      "at": 11,
+      "excerpt": "The detection fraction was higher at site A in each habitat.",
+      "strata": "claim-1",
+      "order_claim": {
+        "target": "each",
+        "sign": ">"
+      }
+    },
+    {
+      "id": "claim-3",
+      "number": "3",
+      "at": 12,
+      "excerpt": "Across all surveyed plots the fraction was higher at site B.",
+      "strata": "claim-1",
+      "order_claim": {
+        "target": "pooled",
+        "sign": "<"
+      }
+    },
+    {
+      "id": "claim-4",
+      "number": "4",
+      "at": 13,
+      "excerpt": "Giving both sites the same habitat mix, weighted by all visits, still gives site B a higher detection fraction.",
+      "strata": "claim-1",
+      "order_claim": {
+        "target": "common",
+        "sign": "<"
+      },
+      "standardize": true
+    },
+    {
+      "id": "contrast",
+      "number": "5",
+      "at": 11,
+      "excerpt": "The detection fraction was higher at site A in each habitat.",
+      "separation": {
+        "table": "claim-1",
+        "author": {
+          "target": "each",
+          "sign": ">"
+        },
+        "reader": {
+          "target": 0,
+          "sign": ">"
+        }
+      }
+    }
+  ]
+}

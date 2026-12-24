@@ -1,0 +1,114 @@
+{
+  "target": "SE2Inverse.SeamLabels.period_label_capacity",
+  "axes": [
+    {
+      "parameter": "cutoff",
+      "label": "Cutoff",
+      "choices": [
+        {
+          "label": "0",
+          "lean": "0"
+        },
+        {
+          "label": "1",
+          "lean": "1"
+        },
+        {
+          "label": "2",
+          "lean": "2"
+        },
+        {
+          "label": "3",
+          "lean": "3"
+        }
+      ]
+    },
+    {
+      "parameter": "seam",
+      "label": "Seam indices",
+      "choices": [
+        {
+          "label": "[]",
+          "lean": "[]"
+        },
+        {
+          "label": "[0]",
+          "lean": "[0]"
+        },
+        {
+          "label": "[1]",
+          "lean": "[1]"
+        },
+        {
+          "label": "[1, 1, 1]",
+          "lean": "[1, 1, 1]"
+        }
+      ]
+    },
+    {
+      "parameter": "maxwell",
+      "label": "Maxwell indices",
+      "choices": [
+        {
+          "label": "[]",
+          "lean": "[]"
+        },
+        {
+          "label": "[0]",
+          "lean": "[0]"
+        },
+        {
+          "label": "[1]",
+          "lean": "[1]"
+        },
+        {
+          "label": "[0, 0]",
+          "lean": "[0, 0]"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    "Are seam indices distinct?",
+    "Are Maxwell indices distinct?",
+    "Is every seam index positive with twice its value below the cutoff?",
+    "Is every odd label below the cutoff?",
+    "Is the cutoff positive?",
+    "Does the cutoff allow one slot for zero and one per list entry?"
+  ],
+  "probes": [
+    {
+      "values": [
+        {
+          "label": "4",
+          "lean": "4"
+        },
+        2,
+        2
+      ],
+      "explanation": "A cutoff of four admits the even label 2 and the odd label 3 together. The original menu stopped at three."
+    },
+    {
+      "values": [
+        {
+          "label": "4",
+          "lean": "4"
+        },
+        3,
+        0
+      ],
+      "explanation": "With four slots there is room for the reserved label and three entries. This count holds even though the seam indices repeat."
+    },
+    {
+      "values": [
+        3,
+        2,
+        {
+          "label": "[0, 1]",
+          "lean": "[0, 1]"
+        }
+      ],
+      "explanation": "Both lists have distinct entries. The odd label 3 reaches the cutoff, and four slots would be needed."
+    }
+  ]
+}

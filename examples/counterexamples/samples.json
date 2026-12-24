@@ -1,0 +1,20 @@
+[
+  {
+    "target":"sampleWarmed",
+    "drop":"matched",
+    "values":{"x":"0","y":"1","before":"fun _ => 202","after":"fun i => if i = 0 then 201 else 204"},
+    "explanation":"Sample 0 cools from 20.2 °C to 20.1 °C. The high later reading of 20.4 °C belongs to sample 1. Both temperature bounds hold."
+  },
+  {
+    "target":"sampleWarmed",
+    "drop":"early",
+    "values":{"x":"0","y":"0","before":"fun _ => 205","after":"fun _ => 204"},
+    "explanation":"The same sample cools from 20.5 °C to 20.4 °C. It reaches the later threshold, but its early reading exceeds the assumed maximum."
+  },
+  {
+    "target":"sampleWarmed",
+    "drop":"late",
+    "values":{"x":"0","y":"0","before":"fun _ => 202","after":"fun _ => 202"},
+    "explanation":"The sample stays at 20.2 °C. The label and early bound are correct, but the later reading falls short of 20.4 °C. Strict warming fails even without cooling."
+  }
+]

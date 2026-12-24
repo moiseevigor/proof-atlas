@@ -1,0 +1,110 @@
+{
+  "target": "tagCapacity",
+  "axes": [
+    {
+      "parameter": "observed",
+      "label": "Field log",
+      "choices": [
+        {
+          "label": "[]",
+          "lean": "[]"
+        },
+        {
+          "label": "[7]",
+          "lean": "[7]"
+        },
+        {
+          "label": "[8]",
+          "lean": "[8]"
+        },
+        {
+          "label": "[7, 7]",
+          "lean": "[7, 7]"
+        },
+        {
+          "label": "[7, 8]",
+          "lean": "[7, 8]"
+        },
+        {
+          "label": "[8, 7]",
+          "lean": "[8, 7]"
+        },
+        {
+          "label": "[8, 8]",
+          "lean": "[8, 8]"
+        }
+      ]
+    },
+    {
+      "parameter": "registry",
+      "label": "Registry",
+      "choices": [
+        {
+          "label": "[]",
+          "lean": "[]"
+        },
+        {
+          "label": "[7]",
+          "lean": "[7]"
+        },
+        {
+          "label": "[8]",
+          "lean": "[8]"
+        },
+        {
+          "label": "[7, 7]",
+          "lean": "[7, 7]"
+        },
+        {
+          "label": "[7, 8]",
+          "lean": "[7, 8]"
+        },
+        {
+          "label": "[8, 7]",
+          "lean": "[8, 7]"
+        },
+        {
+          "label": "[8, 8]",
+          "lean": "[8, 8]"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    "Is each observed tag listed only once?",
+    "Does every observed tag occur in the registry?",
+    "Is the field log no longer than the registry?"
+  ],
+  "probes": [
+    {
+      "values": [
+        {
+          "label": "[7, 7, 8]",
+          "lean": "[7, 7, 8]"
+        },
+        4
+      ],
+      "explanation": "All three observations refer to registered tags. The log counts tag 7 twice and exceeds the two registry entries."
+    },
+    {
+      "values": [
+        {
+          "label": "[7, 8, 9]",
+          "lean": "[7, 8, 9]"
+        },
+        4
+      ],
+      "explanation": "The three tags are distinct, but tag 9 is absent from the registry."
+    },
+    {
+      "values": [
+        {
+          "label": "[8, 8, 8]",
+          "lean": "[8, 8, 8]"
+        },
+        6
+      ],
+      "explanation": "Three observations of tag 8 outnumber two copies of that tag in the registry."
+    }
+  ]
+}

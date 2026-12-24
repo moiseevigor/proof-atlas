@@ -1,0 +1,53 @@
+{
+  "name": "Two sensor readings",
+  "key": "sensor-pair",
+  "file": "sensors.md",
+  "sha256": "416519592e8bc22ebdf407c145ebc696e4e244f7e58e6d81e34c01545f6f0d14",
+  "question": "Does checking the lower count suffice?",
+  "lead": "A synthetic example. Inspect the threshold in the imported model.",
+  "groups": [
+    [
+      0,
+      "A paired test",
+      "Compare the written cutoff with the definition of accepted."
+    ]
+  ],
+  "statements": [
+    {
+      "id": "rule",
+      "number": "1",
+      "kind": "assumption",
+      "title": "The qualifying count",
+      "excerpt": "In this simulated run, a reading qualifies if it reaches five counts.",
+      "text": "In this simulated run, a reading qualifies if it reaches five counts.",
+      "limit": "The instrument is simulated.",
+      "rests_on": []
+    },
+    {
+      "id": "pair",
+      "number": "2",
+      "kind": "inference",
+      "title": "Testing both sensors",
+      "excerpt": "The pair qualifies exactly when the lower reading qualifies.",
+      "text": "The pair qualifies exactly when the lower reading qualifies.",
+      "proof": "A number is at most the minimum exactly when it is at most each input.",
+      "limit": "Check the cutoff separately.",
+      "scope": "Lean compares two tests using the same acceptance predicate.",
+      "rests_on": [
+        "rule"
+      ],
+      "formal": {
+        "module": "Pair",
+        "name": "pairFloor",
+        "dependency": "Nat.le_min",
+        "sha256": "2d12b91a8139f1f8e3120df298493e3e41ded5b2e8b92d712d8ef18e1253fe75"
+      },
+      "alignment": [
+        {
+          "lean": "accepted (min x y)",
+          "meaning": "Apply the predicate once to the lower count."
+        }
+      ]
+    }
+  ]
+}

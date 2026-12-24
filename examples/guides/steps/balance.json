@@ -1,0 +1,24 @@
+{
+  "report": "9daa10f5c70aa467c8c89b4c6b25613cea5855a21cbb5baf5e4a0b68e37d2b28",
+  "entries": [],
+  "steps": [
+    {
+      "article": "transcript.tex",
+      "statement": "dryingLoss",
+      "declaration": "dryingLoss",
+      "question": "Why does the loss interval extend only 0.12 g on each side?",
+      "explanation": "The readings differ by 0.35 g. The true loss is 0.35 + f − e, where e and f are the signed errors in grams. Each error can reach 0.25 g, so together they allow a difference of 0.50 g. The drift assumption limits that same difference to 0.12 g. Taking the smaller bound gives 0.35 ± 0.12 g.",
+      "limit": "The calculation assumes both readings concern the same sample and the error limits hold.",
+      "check": "Can the true loss be exactly 0.47 g? Find errors that would produce both readings.",
+      "answer": "Yes. Take e = 0 and f = 0.12 g. The true masses are 8.00 g and 7.53 g. Adding the errors gives 8.00 g and 7.65 g. Their error difference reaches the allowed limit.",
+      "references": [
+        {
+          "label": "Compare the two error bounds",
+          "name": "widthLimit",
+          "module": "Width",
+          "route": "value/body/arg/value"
+        }
+      ]
+    }
+  ]
+}
