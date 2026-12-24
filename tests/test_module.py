@@ -25,8 +25,8 @@ class ModuleTest(unittest.TestCase):
         self.assertFalse(atlas.uses({"contract": "ProofAtlas/1"}))
         self.assertIsNone(atlas.read("../reader/LICENSE"))
         self.assertIsNone(atlas.read("atlas.json"))
-        self.assertEqual(atlas.about()["version"], "abb2bf59e33d")
-        # Substitute the imported digests to check the other 86 assets.
+        self.assertEqual(atlas.about()["version"], "5a0cf8f37855")
+        # Substitute the imported digests to check the other 85 assets.
         upstream = atlas.template()["files"] | {
             "manuscript-reviews.js": "6fd03946a1d8c8f93097b5f3294ba67521346b7f3b6e21aa51e4fdbe4e2ab416",
             "call-inputs.js": "e55a8dd7dc73d757e43cb26f0a5dd5735c5aeee1251171a23b11a7a046c11aad",
@@ -34,6 +34,7 @@ class ModuleTest(unittest.TestCase):
             "app.js": "e6d32d3eb761b4c721ee5227e90faa537f5641f778b6f5628482f759a7098db8",
             "inputs.js": "5707df4c6d991143027efcf60866cfe9c02279d259d67b22a1e14bea0db15a28",
             "finder.js": "cf493c012dc964f1ea7e3183ac6a70fa0ce8b047fab2cf3994d03a3e3174cca0",
+            "index.html": "df6aa34b478276534e82c29e4a199c0fcbfb235d15c5eea074f5aece9198de79",
         }
         upstream.pop("article-evidence.js")
         upstream.pop("premise-reviews.js")

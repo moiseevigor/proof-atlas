@@ -13,6 +13,22 @@ project.build("edition", "site")
 
 Choose a fresh destination outside the edition. The generated site includes the exact reader files listed in atlas.template()["files"]. Keep manuscript-specific guides and the data in the consuming repository. Run the package tests when upgrading and compare each generated reader asset to atlas.read(path).
 
+## Print a review copy
+
+`proof-atlas review-pdf` typesets each LaTeX article on wide A3 pages in three columns. The ideas behind a statement are on the left, the article is in the centre and the Lean statements are on the right. A numbered mark in the text and the same number on the right belong together. Install [Tectonic](https://tectonic-typesetting.github.io) first.
+
+```sh
+proof-atlas review-pdf atlas copies --folder path/to/the/article
+```
+
+`--folder` is the folder holding the original `.tex`, for its figures and references. Leave it out when the article has neither. `--book 0` makes one article, `--link URL` links every Lean result to a reader and `--tex` writes the LaTeX alone.
+
+The article is printed word for word with its own numbering. The Lean code keeps every character of its source except spaces and line breaks, and the command stops if any other character differs. Beside each statement the margin says what is *context*, *given*, *assumed* and *shown*. The colours come from the names in the text, not from Lean. Underlined names open their definition at the end. A name whose definition cannot be identified has no link. Printing does not run Lean, and the tick boxes under a result record nothing in the atlas.
+
+`--add` also puts the PDFs into the edition. The reader then shows **Review copy** beside **PDF**, opened at the current statement. Each copy is tied to the SHA-256 of its article, so `proof-atlas check` refuses an old copy after the text changes. Add copies before attaching a replay report.
+
+`--lean FOLDER` also looks up definitions in the project's own Lean folder and marks each one as not in the atlas. Such a copy is for your own use: `--add` refuses it.
+
 ## Django
 
 Install Django in the host application. For an immutable trusted edition, add a route to your URL configuration.

@@ -295,6 +295,15 @@ def main():
     inspect.add_argument("--html", type=Path, help="Write an offline kernel report with expression navigation")
     inspect.add_argument("--lean", default="lean")
     commands.add_parser("reader-path", help="print the shared template directory")
+    copies = commands.add_parser("review-pdf", help="typeset each article beside its ideas and its Lean statements")
+    copies.add_argument("project", type=Path)
+    copies.add_argument("output", type=Path, help="new folder for the PDFs")
+    copies.add_argument("--book", type=int, action="append", help="one article, counted from 0 (repeatable)")
+    copies.add_argument("--folder", type=Path, help="folder the article's .tex is in, for its figures and references")
+    copies.add_argument("--link", default="", help="reader address that ends in at=, to link each Lean result")
+    copies.add_argument("--lean", type=Path, help="the project's own Lean folder, for definitions the edition does not carry")
+    copies.add_argument("--tex", action="store_true", help="write the LaTeX instead of the PDF")
+    copies.add_argument("--add", action="store_true", help="also put the PDFs into the edition, where the reader offers them")
     for cmd in ("init", "check", "serve", "build", "pack"):
         p = commands.add_parser(cmd)
         if cmd in ("check", "serve"):
@@ -441,8 +450,11 @@ def main():
                 "check-premises",
                 "check-reviews",
                 "replay",
+                "review-pdf",
             ):
                 source = args.project
+                if getattr(args, "add", False) and not source.is_dir():
+                    raise ValueError("--add needs an edition folder, not an archive")
                 args.project = stack.enter_context(project_source(source))
                 if args.command in ("serve", "check"):
                     print(
@@ -732,6 +744,18 @@ def dispatch(args):
             if args.review:
                 study.apply_review(result, json.loads(args.review.read_bytes()))
             print(json.dumps(result, ensure_ascii=False, indent=2))
+    elif args.command == "review-pdf":
+        from . import review_pdf
+
+        if args.add and (args.tex or args.lean):
+            raise ValueError("--add takes PDFs made from the edition alone, without --tex or --lean: the project's own files stay out of what is shared")
+        validate(args.project)
+        made = review_pdf.write(args.project, args.output, books=args.book, link=args.link, lean=args.lean, folder=args.folder, tex=args.tex)
+        if args.add:
+            review_pdf.add(args.project, made)
+            validate(args.project)
+        for name, path, counts in made:
+            print(f"{path}: " + ", ".join(f"{n} {k.replace('_', ' ')}" for k, n in counts.items()))
     elif args.command == "init":
         init(args.project, args.paper, example=args.example)
     elif args.command == "check":

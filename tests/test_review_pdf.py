@@ -1,0 +1,142 @@
+import hashlib
+import json
+from pathlib import Path
+import re
+import shutil
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+from proof_atlas import cli, project, review_pdf, starter
+
+LEAN = """namespace Demo
+structure Pair where
+  low : Nat
+  high : Nat
+def Pair.width (p : Pair) : Nat := p.high - p.low
+def Pair.Fits (p : Pair) (m : Nat) : Prop := p.width ≤ m
+variable (p : Pair)
+theorem fits {m n : Nat} (h : p.Fits m) (hmn : m ≤ n) :
+    let w := p.width
+    let bound_that_is_long_enough_to_break_the_line := n + 0
+    w ≤ bound_that_is_long_enough_to_break_the_line ∧ (w ≤ n ∨ n ≤ w) ∧ ∃ k : Nat, w + k = n := by
+  sorry
+end Demo
+"""
+
+
+def printed(source):
+    """The code lines of the sheet, as text."""
+    out = []
+    for pad, body in re.findall(r"\\codeline\{[^}]*\}\{(\d+)\}\{(.*?)\}(?=\\codeline|\}\\|\}\n|\}$)", source):
+        body = re.sub(r"\\ldef\{[^}]*\}", "", re.sub(r"\\lsp\{\d\}", " ", body.replace(r"\lbr ", "")))
+        out.append((int(pad), re.sub(r"\\l[a-z]+(?=\{)|[{}]", "", body.replace(r"\_", "_").replace(r"\{", "(").replace(r"\}", ")"))))
+    return out
+
+
+class ReviewCopy(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.data = self.root / "atlas"
+        starter.init(self.data)
+
+    def lean(self):
+        """The same edition, whose result now has a longer statement and definitions."""
+        terms = json.loads((self.data / "atlas.json").read_bytes())
+        terms[0].update(module="Demo", name="Demo.fits", line=8)
+        (self.data / "lean/Demo.lean").write_text(LEAN)
+        (self.data / "atlas.json").write_text(json.dumps(terms))
+
+    def test_article_and_columns(self):
+        source, counts = review_pdf.latex(self.data)
+        article = (self.data / "temperature.tex").read_text()
+        marked = re.sub(r"\\leanmark\{\d+\}\{[^}]*\}", "", source)
+        for line in filter(None, article.split("\n")):
+            self.assertIn(line, marked)
+        self.assertEqual((counts["statements"], counts["results"]), (2, 1))
+        self.assertIn(r"\hypertarget{claim1}{}", source)
+
+    def test_lean_layout_and_links(self):
+        self.lean()
+        source, counts = review_pdf.latex(self.data)
+        lines = printed(source)
+        text = [line for _, line in lines]
+        # A line end closes a `let`, so each keeps its own line, and the conclusion breaks at the outer ∧ alone.
+        at = next(i for i, line in enumerate(text) if line.startswith("let w"))
+        self.assertEqual(text[at], "let w := p.width")
+        self.assertTrue(text[at + 1].endswith(":= n + 0"))
+        self.assertIn("(w ≤ n ∨ n ≤ w) ∧", text)
+        for label in ("context", "given", "assume", "shows"):
+            self.assertIn(rf"\codeline{{{label}}}", source)
+        links = set(re.findall(r"\\ldef\{([^}]*)\}", source))
+        self.assertEqual(links, {"Demo.lean:2", "Demo.lean:5", "Demo.lean:6"})
+        self.assertEqual(links, set(re.findall(r"\\defhead\{([^}]*)\}", source)))
+        self.assertEqual(counts["definitions"], 3)
+
+    def test_private_folder_is_marked_and_never_added(self):
+        self.lean()
+        folder = self.root / "project"
+        folder.mkdir()
+        head, tail = LEAN.split("variable", 1)
+        (folder / "Pairs.lean").write_text(head + "end Demo\n")
+        (self.data / "lean/Demo.lean").write_text("namespace Demo\n" + "\n" * 5 + "variable" + tail)
+        self.assertEqual(review_pdf.latex(self.data)[1]["definitions"], 0)
+        source, counts = review_pdf.latex(self.data, lean=folder)
+        self.assertEqual(counts["definitions"], 3)
+        self.assertIn("from the project folder, not in the atlas", source)
+        with patch("sys.argv", ["proof-atlas", "review-pdf", str(self.data), str(self.root / "out"), "--add", "--lean", str(folder)]):
+            with patch("sys.stderr"), self.assertRaises(SystemExit):
+                cli.main()
+        self.assertFalse((self.root / "out").exists())
+
+    def test_added_copy_is_tied_to_the_article(self):
+        def typeset(source, output):
+            output.write_bytes(b"%PDF-1.5 copy")
+            return {"missing_glyphs": 0, "undefined_references": 0}
+
+        with patch.object(review_pdf, "typeset", typeset):
+            with patch("sys.argv", ["proof-atlas", "review-pdf", str(self.data), str(self.root / "out"), "--add"]), patch("builtins.print"):
+                cli.main()
+        names = [row["path"] for row in project.validate(self.data)]
+        self.assertIn("review/temperature-review.pdf", names)
+        config = json.loads((self.data / "atlas.config.json").read_text())
+        copy = config["review"]["temperature.tex"]
+        self.assertEqual(copy["sha256"], hashlib.sha256(b"%PDF-1.5 copy").hexdigest())
+        for change in ({"source": "0" * 64}, {"sha256": "0" * 64}, {"file": "temperature.tex"}, {"file": "gone.pdf"}):
+            config["review"]["temperature.tex"] = {**copy, **change}
+            (self.data / "atlas.config.json").write_text(json.dumps(config))
+            with self.assertRaisesRegex(ValueError, "review"):
+                project.validate(self.data)
+
+    def test_clear_refusals(self):
+        article = self.data / "temperature.tex"
+        text = article.read_text()
+        article.write_text(text + "\\includegraphics{plot.pdf}\n")
+        with self.assertRaisesRegex(ValueError, "--folder"):
+            review_pdf.latex(self.data)
+        source, _ = review_pdf.latex(self.data, folder=self.root)
+        self.assertIn((self.root / "plot.pdf").resolve().as_posix(), source)
+        article.write_text("\\endinput\n# Title\n")
+        with self.assertRaisesRegex(ValueError, "Markdown"):
+            review_pdf.latex(self.data)
+        with self.assertRaisesRegex(ValueError, "outside"):
+            review_pdf.write(self.data, self.data / "copies")
+        with patch("shutil.which", return_value=None), self.assertRaisesRegex(ValueError, "Tectonic"):
+            review_pdf.typeset("", self.root / "x.pdf")
+
+    def test_tex_output(self):
+        ((name, path, _),) = review_pdf.write(self.data, self.root / "out", tex=True)
+        self.assertEqual((name, path.name), ("temperature.tex", "temperature-review.tex"))
+        self.assertIn(r"\begin{paracol}{3}", path.read_text())
+
+    @unittest.skipUnless(shutil.which("tectonic"), "needs Tectonic")
+    def test_pdf(self):
+        ((_, path, counts),) = review_pdf.write(self.data, self.root / "out")
+        self.assertTrue(path.read_bytes().startswith(b"%PDF"))
+        self.assertEqual((counts["missing_glyphs"], counts["undefined_references"]), (0, 0))
+
+
+if __name__ == "__main__":
+    unittest.main()

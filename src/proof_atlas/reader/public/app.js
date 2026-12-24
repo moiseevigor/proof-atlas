@@ -1209,6 +1209,10 @@ async function render(requestedReview){
  // An atlas may come without the article's PDF.
  $('format').hidden=$('pdf').hidden=config.pdf===false
  $('pdf').href=source.file.replace('.tex','.pdf')+'#page='+position[0]
+ // A PDF with the ideas, the article and Lean side by side, when the edition carries one. It opens at this statement.
+ const copy=config.review?.[source.file]
+ $('reviewCopy').hidden=!copy
+ if(copy)$('reviewCopy').href=copy.file+(c.kind==='passage'?'':'#nameddest=claim'+s.claim)
  $('coverage').disabled=true
  if(reflow){
   let key=s.book+'-'+s.claim

@@ -583,7 +583,7 @@ export function evidenceView({terms,books,book,bookId,start,modal,previous,curre
     template.innerHTML=fragment
     for(const [index,p] of template.content.querySelectorAll('p').entries()){
      const heading=p.querySelector('strong')?.textContent
-     if(!index||['Assumptions.','Evidence.','What remains open.'].includes(heading))add(preview,'p',p.textContent)
+     if(!index||['Assumptions.','Evidence.','What remains open.'].includes(heading))add(preview,'p','').append(...p.childNodes)      // the typeset nodes: a formula's text holds it three times
     }
     add(preview,'small',item.kind+' · '+(item.ids.length?item.ids.length+' Lean links':'No Lean link'))
     const details=add(preview,'details','')

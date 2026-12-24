@@ -26,13 +26,13 @@
 <p>If each error is at most 0.2 °C, the intervals are disjoint. The calibration bound is an assumption.</p>
 <a href="example/#book=0&amp;claim=1&amp;mode=geometry&amp;view=tree&amp;id=0&amp;route=value/body/body/body/body/fn/fn/fn/fn/fn">Inspect the proof term →</a></figure></section>
 <section class="row" id="install"><div><small>Run locally</small><h2>Read your own paper</h2><p>Python 3.10 or later. No API key required. Compile trusted sources with Lean 4.33.1.</p></div>
-<div><pre><code id="commands">python -m pip install lean-proof-atlas==0.128.1
+<div><pre><code id="commands">python -m pip install lean-proof-atlas==0.129.0
 proof-atlas init atlas
 proof-atlas serve atlas</code></pre><button class="plain" id="copy">Copy commands</button>
 <details><summary>Use your own API key locally</summary><p>Download the <a href="suggest.py" download>optional Python helper</a>. It previews the passages you select and asks before sending them to OpenAI. Your account may incur charges. Keep your key on your computer. Suggestions require review.</p>
 <pre>python -m pip install openai
 python suggest.py plan.json suggestions.json</pre></details>
-<details><summary>Run the admissions example with Docker</summary><pre>docker run --rm -p 127.0.0.1:8766:8766 ghcr.io/moiseevigor/proof-atlas:0.128.1</pre></details>
+<details><summary>Run the admissions example with Docker</summary><pre>docker run --rm -p 127.0.0.1:8766:8766 ghcr.io/moiseevigor/proof-atlas:0.129.0</pre></details>
 </div></section>
 </main><footer><a href="https://moiseevigor.github.io/mathematics/2026/10/11/proof-atlas-research-program/">Research program ↗</a><a href="https://github.com/moiseevigor/proof-atlas/blob/main/docs/manuscripts.md">Author guide ↗</a></footer>
 <dialog aria-labelledby="title"><button id="close" class="plain">Close</button><h2 id="title">Prepare an article</h2>

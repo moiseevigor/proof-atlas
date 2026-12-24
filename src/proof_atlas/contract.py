@@ -294,6 +294,19 @@ def check(rows, body, *, reference_policy=None):
             "is true, but this version has no guides.js (script files come only from the project's maintainers)",
         )
 
+    review = conf.get("review", {})
+    need(isinstance(review, dict), CONFIG, "review", "must be an object")
+    for name, x in review.items():
+        at = f"review[{name!r}]"
+        need(isinstance(x, dict) and name in {bk["file"] for bk in books}, CONFIG, at, "must describe the review copy of a manuscript in this version")
+        need(
+            isinstance(x.get("file"), str) and x["file"].endswith(".pdf") and x["file"] in sha and x.get("sha256") == sha[x["file"]],
+            CONFIG,
+            f"{at}.file",
+            "must name a PDF in this version, with its SHA-256",
+        )
+        need(x.get("source") == sha.get(name), CONFIG, f"{at}.source", f"was made from another text of {name}. Make the review copy again")
+
     if conf.get("references"):
         need("references.json" in sha, CONFIG, "references", "requires references.json")
 

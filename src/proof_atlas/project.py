@@ -178,7 +178,7 @@ def build(directory, output, *, report=None, guide=None, judgments=()):
 
 
 def pack(directory, output, *, report=None, guide=None, path_guide=None, judgments=()):
-    """Reproducible data-only archive, following the SE(3) builder."""
+    """Reproducible data-only archive."""
     if Path(directory).resolve() in Path(output).resolve().parents:
         raise ValueError("Keep the archive outside the data folder")
     rows = validate(directory, packets=True)

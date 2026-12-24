@@ -43,6 +43,7 @@ The optional `replayEvidence` field travels with [portable reports](module.md#ca
 | `tour` | Optional guided reading: a list of `[book, statement]` |
 | `steps` | Optional: `{statement id: how its proof works, in a sentence or two}` |
 | `pdf` | `false` when there is no PDF |
+| `review` | Optional [review copies](module.md#print-a-review-copy): `{"paper.tex": {"file", "sha256", "source"}}`. `file` is a PDF in the edition, `sha256` its digest and `source` the SHA-256 of the `.tex` it was made from |
 | `lean` | Optional: the Lean version |
 | `intro` | Optional opening page: `title`, `lead` |
 | `notes` | Optional caveats shown beside the evidence: `links`, `marker`, `axioms`, `references` |

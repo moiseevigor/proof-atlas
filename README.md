@@ -17,7 +17,7 @@ The **Admissions** example lets you test 259 and 260 changed decisions against t
 Use Python 3.10 or later in a virtual environment. Install the PyPI distribution **lean-proof-atlas**. The command is `proof-atlas` and the Python import is `proof_atlas`.
 
 ~~~sh
-python -m pip install lean-proof-atlas==0.128.1
+python -m pip install lean-proof-atlas==0.129.0
 proof-atlas init admissions --example reversals
 proof-atlas check admissions
 proof-atlas serve admissions
@@ -28,7 +28,7 @@ Open http://127.0.0.1:8766/. In the Berkeley admissions example, compare the poo
 Alternatively, run the prebuilt admissions example with Docker.
 
 ~~~sh
-docker run --rm -p 127.0.0.1:8766:8766 ghcr.io/moiseevigor/proof-atlas:0.128.1
+docker run --rm -p 127.0.0.1:8766:8766 ghcr.io/moiseevigor/proof-atlas:0.129.0
 ~~~
 
 ## Prepare a paper
@@ -39,6 +39,7 @@ proof-atlas draft paper.md review.html --lean-source Result.lean
 proof-atlas annotate paper.md plan.json edition --compile
 proof-atlas build edition site
 proof-atlas pack edition edition.zip
+proof-atlas review-pdf edition copies   # article, ideas and Lean side by side, needs Tectonic
 ~~~
 
 The editor also accepts plain text or TeX. Omit the Lean option and compilation for a prose-only edition. Compilation executes trusted local code and requires Lean 4.33.1. Serve the resulting site over HTTP. The ZIP carries project data separately from the reader.
