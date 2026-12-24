@@ -58,6 +58,60 @@ async function check(){
         assert.equal(page.url(),base+'gallery/')
       }
     }
+    // The same binder name h occurs in several branches. Check complete
+    // occurrence paths, including after a reload and a change of viewport.
+    await page.goto(base+'gallery/twin-primes/reader/#book=0&claim=0&mode=geometry&view=tree&id=0&route=value')
+    const flow=page.locator('.proofFlow')
+    const selected=()=>new URLSearchParams(new URL(page.url()).hash.slice(1)).get('route')
+    async function inspect(button){
+      const path=await button.getAttribute('data-route')
+      await button.click()
+      assert.equal(selected(),path)
+      assert.equal(await page.locator('.termTree .active').getAttribute('data-route'),path)
+    }
+    await inspect(flow.getByRole('button',{name:/odd :/}))
+    const odd=selected()
+    await flow.getByText('Trace uses of odd').click()
+    await flow.getByText('Go to use').click()
+    await inspect(flow.locator('.flowSelection'))
+    assert.equal(selected(),odd)
+    await page.reload()
+    await flow.locator('.flowBranches').waitFor()
+    for(let i=1;i<=5;i++){
+      await inspect(flow.locator('.flowBranches > div').first().locator('button').first())
+      assert.equal(await flow.locator('.flowBar span').last().innerText(),i+' / 5')
+      if(i<5)await inspect(flow.getByRole('button',{name:'Next case split'}))
+    }
+    await page.reload()
+    await page.setViewportSize({width:360,height:830})
+    assert.equal(await flow.locator('.flowBar span').last().innerText(),'5 / 5')
+    assert.ok(await flow.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+    await inspect(flow.locator('.flowBranches > div').last().locator('button').last())
+    assert.match(await flow.locator('.flowCall').innerText(),/Eq.ndrec/)
+    await flow.locator('.flowCall summary').click()
+    await inspect(flow.locator('.flowCall details button').first())
+    await page.setViewportSize({width:1280,height:840})
+    await page.goto(base+'gallery/collatz/reader/#book=0&claim=0&mode=geometry&view=tree&id=0&route=value')
+    await inspect(flow.getByRole('button',{name:/Induction hypothesis/i}))
+    assert.equal(selected(),'value/body/fn/arg/body')
+    assert.equal(await flow.getByRole('button',{name:/Inside successor branch/i}).getAttribute('data-route'),'value/body/fn/arg')
+    assert.equal(await flow.getByText('Trace uses of ih').count(),1)
+    // An expanded tree of this size cannot be materialized in a browser.
+    await page.evaluate(async()=>{
+      const {stepIndex}=await import('./proof-flow.js')
+      const z={kind:[4,8],children:[[],[0,0,0]],payloads:[{name:'T'},{}],value:1}
+      for(let i=2;i<=81;i++){
+        z.kind.push(5)
+        z.children.push([i-1,i-1])
+        z.payloads.push({})
+        z.value=i
+      }
+      const {locals}=stepIndex(z)
+      if(locals.total!==2n**80n)throw Error('Shared occurrence count')
+      for(const rank of [1n,123456789123456789n,locals.total]){
+        if(locals.enclosing(locals.at(rank))!==rank)throw Error('Shared occurrence route')
+      }
+    })
     const checks=[
       ['44.52%', '38.73%','Common'], ['2.98','2.99','9'],
       ['Gap 4.10','Overlap 0.52','4'], ['0.2 °C','0.0 °C','3']
