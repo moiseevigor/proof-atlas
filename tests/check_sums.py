@@ -192,6 +192,7 @@ if __name__ == '__main__':
         r['factored'] = bool(scale)
         r['combined'] = r['strategy'] or r['factored']
         r['positive'] = r['explained'] = r['eligible'] = 0
+        r['normalized'] = r['cyclic'] = 0
         for p in plans:
             for t in p['other']:
                 r['eligible'] += t['sign'] != '='
@@ -201,17 +202,30 @@ if __name__ == '__main__':
                     r['explained'] += 1
             f = p.get('factor', {})
             if f.get('witness'):
-                assert check_sign(f['witness'])
+                w = f['witness']
+                assert check_sign(w)
+                assert parse(w['text']) == parse(' + '.join(t['text'] for t in f['weights']))
+                r['normalized'] += bool(w.get('normalized'))
+                if w.get('cyclic'):
+                    names = w['cyclic']
+                    assert len(set(names)) == len(names) == 3
+                    rotation = dict(zip(names, names[1:]+names[:1]))
+                    rotated = re.sub(r'[^\W\d]\w*', lambda m: rotation.get(m[0],m[0]), w['text'])
+                    assert parse(rotated) == parse(w['text'])
+                    r['cyclic'] += 1
                 assert parse(f['base']) == parse('('+p['upper']+') − ('+p['lower']+')')
                 assert multiply(parse(f['base']),parse(f['witness']['text'])) == parse(f['expression'])
                 assert cancels(p['other'] + [{'text':'−('+f['expression']+')'}])
                 r['positive'] += 1
         r['extended'] = r['combined'] or (r['grouped'] and r['positive']==1)
         r['completeSigns'] = r['extended'] and r['eligible']==r['explained']
+        r['direct'] = r['grouped'] and bool(r['strategy'] or r['positive'])
+        r['priorDirect'] = r['direct'] and not r['normalized']
+        r['allSigns'] = r['direct'] and r['explained']==r['eligible']
         r['sos'] = r['strategy'] and len(plans[0]['weighted'])==len(plans[0]['other'])
         print(r['name'], r['body'], r['verified'], r['contradictions'], r['terms'], r['covered'], r['combined'], r['positive'], r['explained'], r['eligible'])
     for label in ['linarith', 'nlinarith', 'all']:
         group = [r for r in rows if not r.get('failed') and label in (r['tactic'], 'all')]
         print(label, len(group), {k: sum(r[k] for r in group) for k in (
             'body', 'stored', 'contradictions', 'blocks', 'terms', 'verified', 'used',
-            'visible', 'squares', 'linked', 'covered', 'truncated', 'plans', 'gap', 'facts', 'bases', 'supports', 'traced', 'strategy', 'grouped', 'reused', 'weighted', 'sos', 'exact', 'factored', 'combined', 'positive', 'extended', 'explained', 'eligible', 'completeSigns')})
+            'visible', 'squares', 'linked', 'covered', 'truncated', 'plans', 'gap', 'facts', 'bases', 'supports', 'traced', 'strategy', 'grouped', 'reused', 'weighted', 'sos', 'exact', 'factored', 'combined', 'positive', 'extended', 'explained', 'eligible', 'completeSigns', 'normalized', 'cyclic', 'priorDirect', 'direct', 'allSigns')})

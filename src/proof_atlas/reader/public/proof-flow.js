@@ -333,13 +333,22 @@ export function proofFlow(host,z,inputs,visit){
    const positive=support.filter(p=>p.term.sign!=='=').length
    add(fold,'p','R adds '+positive+' nonnegative contributions. '+(support.length>positive?'The remaining identities contribute zero. ':'')+(s.factor.witness?'':'Keep the multiplier intact. Its sign has not been established separately.'))
    if(s.factor.witness){
+    const seenFacts=new Set()
+    if(s.factor.witness.normalized){
+     add(fold,'b','Equivalent multiplier')
+     add(fold,'p',s.factor.witness.text)
+     const cycle=s.factor.witness.cyclic
+     if(cycle)add(fold,'p','The multiplier is unchanged by '+cycle.concat(cycle[0]).join(' → ')+'.')
+    }
     const showSign=p=>{
      if(p.children){p.children.forEach(showSign);return}
-     if(p.rule==='Numeral')return
+     if(p.rule==='Numeral'||seenFacts.has(p.route))return
+     if(p.derived){add(fold,'p','Square from expansion · '+p.text+' ≥ 0');return}
+     seenFacts.add(p.route)
      link(fold,p.rule,p.rule==='Hypothesis'?p.lower+(p.strict?' < ':' ≤ ')+p.upper:p.text+' ≥ 0',p.route)
     }
     showSign(s.factor.witness)
-    add(fold,'p','The multiplier '+s.factor.witness.text+' is positive. Divide by it to get '+s.factor.base+' ≥ 0.')
+    add(fold,'p','The multiplier '+(s.factor.witness.normalized?'':s.factor.witness.text+' ')+'is positive. Divide by it to get '+s.factor.base+' ≥ 0.')
    }
    for(const w of weights)link(fold,'Shared factor in '+w.number+' · weight',w.text,w.path)
   }
@@ -975,7 +984,7 @@ function signReader(z,inputs){
   }
   if(!negative)return signs.length===1?signs[0]:combine('Product',signs)
  }
- return {weight,combine,key}
+ return {weight,combine,key,sign}
 }
 
 // Distribute signs only through real products and subtraction from zero.
@@ -1016,6 +1025,122 @@ function signedProduct(z,t){
   return {atoms,negative,number:t.number}
 }
 
+// Sparse integer polynomials over positive real binders. A monomial is a
+// sorted string of variable IDs. Abort on unsupported syntax or size limits.
+function normalizeWeight(z,signs,products,route){
+ const limit=Symbol('unsupported')
+ let budget=16000
+ const vars=new Map()
+ const unit=new Map([['',1n]])
+ function put(p,m,c){
+  if(--budget<0||m.length>16||p.size>128||c.toString().length>100)throw limit
+  const next=(p.get(m)||0n)+c
+  if(next)p.set(m,next)
+  else p.delete(m)
+ }
+ function add(p,q,k=1n){
+  const out=new Map(p)
+  for(const [m,c] of q)put(out,m,c*k)
+  return out
+ }
+ function mul(p,q){
+  const out=new Map()
+  for(const [x,a] of p)for(const [y,b] of q)put(out,[...x+y].sort().join(''),a*b)
+  return out
+ }
+ function read(path){
+  if(--budget<0)throw limit
+  const {node,scope}=follow(z,path)
+  if(z.kind[node]===0){
+   const binder=scope[z.payloads[node].index]?.path
+   if(!binder)throw limit
+   if(!vars.has(binder)){
+    const proof=signs.sign(path)
+    if(!proof?.strict||proof.rule!=='Hypothesis'||vars.size>=8||
+       [...vars.values()].some(v=>v.proof.text===proof.text))throw limit
+    vars.set(binder,{id:String(vars.size),proof})
+   }
+   return new Map([[vars.get(binder).id,1n]])
+  }
+  const {name,args}=spine(z,node)
+  if(name==='OfNat.ofNat'&&args.length===3&&z.kind[args[1]]===9){
+   const value=String(z.payloads[args[1]].value)
+   if(!/^\d{1,40}$/.test(value))throw limit
+   return add(new Map(),unit,BigInt(value))
+  }
+  if(name==='Neg.neg'&&args.length===3)return add(new Map(),read(path+'/arg'),-1n)
+  if(args.length!==6||!operators.has(name))throw limit
+  const a=read(path+'/fn/arg'),b=read(path+'/arg')
+  if(name==='HAdd.hAdd')return add(a,b)
+  if(name==='HSub.hSub')return add(a,b,-1n)
+  if(name==='HMul.hMul')return mul(a,b)
+  if(name==='HPow.hPow'&&b.size===1&&b.get('')>=1n&&b.get('')<=8n){
+   let power=unit
+   for(let i=0n;i<b.get('');i++)power=mul(power,a)
+   return power
+  }
+  throw limit
+ }
+ function half(m){
+  let root=''
+  for(let i=0;i<m.length;i+=2){
+   if(m[i]!==m[i+1])return
+   root+=m[i]
+  }
+  return root
+ }
+ // Cover negative cross terms with k (u ΣXᵢ − v Y)². Accept only if
+ // coefficient subtraction leaves an entirely nonnegative polynomial.
+ function split(p){
+  const negatives=[...p].filter(([,c])=>c<0n)
+  if(!negatives.length)return {rest:p}
+  const roots=[...p].filter(([,c])=>c>0n).map(([m])=>half(m)).filter(m=>m!==undefined)
+  for(const y of roots){
+   const xs=roots.filter(x=>x!==y&&p.get([...x+y].sort().join(''))<0n)
+   if(xs.length!==negatives.length)continue
+   const need=negatives.reduce((k,[,c])=>k> -c?k:-c,0n)
+   for(let u=1n;u<=6n;u++)for(let v=1n;v<=8n;v++){
+    const d=2n*u*v,k=(need+d-1n)/d
+    const base=new Map(xs.map(x=>[x,u]))
+    base.set(y,-v)
+    const rest=add(p,mul(base,base),-k)
+    if(rest.size&&[...rest.values()].every(c=>c>0n))return {rest,xs,y,u,v,k}
+   }
+  }
+ }
+ try{
+  let p=new Map()
+  for(const {rest,negative} of products){
+   let term=unit
+   for(const a of rest)term=mul(term,read(a.path))
+   p=add(p,term,negative?-1n:1n)
+  }
+  const result=split(p)
+  if(!result||!result.rest.size||!vars.size)return
+  const leaves=[...vars.values()].map(v=>v.proof)
+  const numeral=n=>({rule:'Numeral',text:String(n),strict:true,route})
+  const monomial=m=>[...m].map(i=>leaves[i].text).join(' × ')||'1'
+  const terms=[]
+  if(result.xs){
+   const {xs,y,u,v,k}=result
+   const base='('+u+' × ('+xs.map(monomial).join(' + ')+') − '+v+' × '+monomial(y)+')'
+   terms.push(signs.combine('Product',[numeral(k),{rule:'Square',base,text:base+' ^ 2',route,strict:false,derived:true}]))
+  }
+  for(const [m,c] of result.rest){
+   const factors=[...m].map(i=>leaves[i])
+   if(c!==1n||!m)factors.unshift(numeral(c))
+   terms.push(factors.length===1?factors[0]:signs.combine('Product',factors))
+  }
+  const witness=signs.combine('Sum',terms)
+  if(witness.text.length>2000)return
+  const cyclic=vars.size===3&&[...p].some(([m])=>m)&&[...p].every(([m,c])=>
+   p.get([...m].map(i=>String((Number(i)+1)%3)).sort().join(''))===c)
+  return {...witness,normalized:true,cyclic:cyclic?leaves.map(v=>v.text):undefined}
+ }catch(error){
+  if(error!==limit)throw error
+ }
+}
+
 function factorOpposite(z,parts,inputs,call){
  const terms=parts.filter(p=>p.kind==='Opposite bound').map(p=>p.term)
  if(!terms.length||terms.length===parts.length||parts.some(p=>p.contribution.includes('…')))return
@@ -1024,11 +1149,12 @@ function factorOpposite(z,parts,inputs,call){
  const signs=signReader(z,inputs)
  const candidates=products[0].atoms.filter(a=>spine(z,a.node).name==='HSub.hSub')
  for(const base of candidates){
-  const weights=[],proofs=[]
+  const weights=[],proofs=[],residuals=[]
   for(const {atoms,negative,number} of products){
    const match=atoms.find(a=>sameArithmetic(z,a.node,base.node))
    if(!match)break
    const rest=atoms.filter(a=>a!==match)
+   residuals.push({rest,negative})
    const proof=!rest.length&&!negative?{rule:'Numeral',text:'1',strict:true,route:match.path}:signs.weight(rest,negative)
    if(proof)proofs.push(proof)
    const product=atoms.filter(a=>a!==match&&a.text!=='1').map(a=>a.text).join(' × ')||'1'
@@ -1036,11 +1162,12 @@ function factorOpposite(z,parts,inputs,call){
   }
   if(weights.length!==terms.length)continue
   const expression=base.text+' × ('+weights.map(w=>w.text).join(' + ')+')'
-  if(proofs.length===terms.length){
-   const witness=signs.combine('Sum',proofs)
-   const upper=signs.key(call.args[3]),lower=signs.key(call.args[2])
-   if((terms.length===1||expression.length<terms.map(t=>formula(z,t.expr)).join(' + ').length)&&witness.strict&&upper&&lower&&signs.key(base.path)==='('+upper+'−'+lower+')'&&
-      (terms.length>1||proofs.some(p=>(p.children||[p]).some(c=>c.rule!=='Numeral'))))
+  const upper=signs.key(call.args[3]),lower=signs.key(call.args[2])
+  const shorter=terms.length===1||expression.length<terms.map(t=>formula(z,t.expr)).join(' + ').length
+  if(shorter&&upper&&lower&&signs.key(base.path)==='('+upper+'−'+lower+')'){
+   const direct=proofs.length===terms.length?signs.combine('Sum',proofs):null
+   const witness=direct?.strict?direct:normalizeWeight(z,signs,residuals,base.path)
+   if(witness?.strict&&(witness.normalized||terms.length>1||proofs.some(p=>(p.children||[p]).some(c=>c.rule!=='Numeral'))))
     return {base:base.text,weights,expression,witness}
   }
   if(terms.length>1&&expression.length<terms.map(t=>formula(z,t.expr)).join(' + ').length)
