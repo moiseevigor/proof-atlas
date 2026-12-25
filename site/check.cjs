@@ -3,7 +3,14 @@ const {chromium} = require('playwright')
 const {spawn} = require('node:child_process')
 const fs = require('node:fs')
 const path = require('node:path')
-const server = process.env.ATLAS_URL ? null : spawn('python', ['-m','http.server','18917','--directory','build/pages','--bind','127.0.0.1'])
+// The reader imports many modules at once. Avoid dropping requests on a short listen queue.
+const serve = `
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+ThreadingHTTPServer.request_queue_size = 128
+ThreadingHTTPServer(("127.0.0.1",18917), SimpleHTTPRequestHandler).serve_forever()
+`
+const server=process.env.ATLAS_URL ? null : spawn('python',['-c',serve],{cwd:'build/pages',stdio:'ignore'})
+
 const base = process.env.ATLAS_URL || 'http://127.0.0.1:18917/'
 async function run(){
  const browser=await chromium.launch(process.env.CHROME?{channel:'chrome'}:{})
