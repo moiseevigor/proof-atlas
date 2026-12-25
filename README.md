@@ -21,7 +21,7 @@ Read a [Collatz family](https://proofatlas.dev/gallery/collatz/), check [42 as t
 Use Python 3.10 or later in a virtual environment. Install the PyPI distribution **lean-proof-atlas**. The command is `proof-atlas` and the Python import is `proof_atlas`.
 
 ~~~sh
-python -m pip install lean-proof-atlas==0.129.0
+python -m pip install lean-proof-atlas==0.130.0
 proof-atlas init admissions --example reversals
 proof-atlas check admissions
 proof-atlas serve admissions
@@ -32,7 +32,7 @@ Open http://127.0.0.1:8766/. In the Berkeley admissions example, compare the poo
 Alternatively, run the prebuilt admissions example with Docker.
 
 ~~~sh
-docker run --rm -p 127.0.0.1:8766:8766 ghcr.io/moiseevigor/proof-atlas:0.129.0
+docker run --rm -p 127.0.0.1:8766:8766 ghcr.io/moiseevigor/proof-atlas:0.130.0
 ~~~
 
 ## Prepare a paper
