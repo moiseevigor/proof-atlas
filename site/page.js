@@ -107,11 +107,13 @@ byId('prepare').onclick=async()=>{
 
 const steps=document.querySelectorAll('.steps button')
 const reason=byId('reason')
-const conclusion=reason.textContent
-for(const step of steps){
+const map=document.querySelector('.proofMap')
+for(const [index,step] of steps.entries()){
   step.onclick=()=>{
     for(const other of steps)other.setAttribute('aria-pressed',String(other===step))
-    reason.textContent=step.dataset.reason||conclusion
+    map.dataset.step=String(index)
+    reason.textContent=step.dataset.reason
+    map.querySelector('a').href=step.dataset.href
   }
 }
 function revealExample(){

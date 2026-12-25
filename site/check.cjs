@@ -32,12 +32,19 @@ async function run(){
   for(const width of [1280,768,360,320]){
    await page.setViewportSize({width,height:800})
    if(width===360&&process.env.PHONE_SHOT)await page.screenshot({path:process.env.PHONE_SHOT})
+   if(process.env.PANEL_SHOT&&[1280,360].includes(width)){
+    for(const id of ['examples','features'])
+     await page.locator('#'+id).screenshot({path:process.env.PANEL_SHOT+id+width+'.png'})
+   }
    const steps=page.locator('.steps button')
-   for(const [index,phrase] of ['nonnegative','cross terms','Equality holds'].entries()){
+   for(const [index,phrase] of ['Start at 1','induction hypothesis','Nat.pow_succ'].entries()){
     await steps.nth(index).click()
     assert.equal(await steps.nth(index).getAttribute('aria-pressed'),'true')
     assert.equal(await page.locator('.steps [aria-pressed=true]').count(),1)
     assert.ok((await page.innerText('#reason')).includes(phrase))
+    assert.equal(await page.locator('.proofMap').getAttribute('data-step'),String(index))
+    assert.equal(await page.locator('.selection a').getAttribute('href'),await steps.nth(index).getAttribute('data-href'))
+    assert.equal(await page.locator('.proofMap .pin').evaluateAll(nodes=>nodes.filter(n=>getComputedStyle(n).visibility==='visible').length),1)
    }
    const cases=page.locator('.cases details')
    assert.equal(await cases.count(),7)
@@ -46,7 +53,19 @@ async function run(){
     assert.ok(await item.locator('p').first().isVisible())
    }
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width)
+   for(const tile of await page.locator('.catalog details').all()){
+    await tile.locator('summary').click()
+    assert.ok(await tile.locator('li').first().isVisible())
+   }
    assert.equal(await page.locator('.catalog li').count(),28)
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width)
+   await page.goto(base)
+  }
+  for(const step of await page.locator('.steps button').all()){
+   await step.click()
+   const path=(await step.getAttribute('data-href')).split('route=')[1]
+   await page.locator('.selection a').click()
+   await page.locator('.termTree .active[data-route="'+path+'"]').waitFor()
    await page.goto(base)
   }
   await page.goto(base+'#strengthen')

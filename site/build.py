@@ -4,6 +4,7 @@ from string import Template
 from tempfile import TemporaryDirectory
 import shutil
 from gallery import gallery
+from proof_map import proof_map
 import proof_atlas
 
 site = Path("build/pages")
@@ -18,3 +19,5 @@ template = Template((editor / "index.html").read_text())
 with TemporaryDirectory() as work:
     gallery(site, Path(work))
 shutil.copytree("site/demo", site / "demo", dirs_exist_ok=True)
+home = site / "index.html"
+home.write_text(home.read_text().replace("<!-- compiled proof map -->", proof_map(site)))

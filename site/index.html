@@ -6,67 +6,46 @@
 <title>Proof Atlas · Explore Lean proofs and their assumptions</title>
 <meta name="description" content="Follow a Lean proof from its conclusion to its assumptions. Explore worked examples, interactive proof diagrams and research on AI-generated proofs.">
 <link rel="stylesheet" href="page.css"><script type="module" src="page.js"></script>
-</head><body class="atlas_page">
+</head><body class="atlas_page atlas_landing">
 <header><a class="brand" href="./"><svg width="30" height="32" viewBox="0 0 30 32" aria-hidden="true"><path d="M1 22l14-8 14 8-14 8zM1 16l14-8 14 8-14 8zM1 10l14-8 14 8-14 8z" stroke="currentColor" fill="#f8f8f4" stroke-width="1.7"/></svg> Proof Atlas</a>
 <nav><a href="#examples">Examples</a><a href="#features">Features</a><a href="/gallery/">Gallery</a><a href="#install">Install</a><a href="https://github.com/moiseevigor/proof-atlas">GitHub ↗</a></nav></header>
 <main>
-<section class="hero opening"><div><small>Interactive proof reader · Lean 4</small>
-<h1>Inside a <br>Lean proof</h1>
-<p>Trace a result back to its assumptions. Follow each step from a mathematical argument to the exact expression in a compiled proof.</p>
-<div class="actions"><a class="primary" href="gallery/collatz/reader/#book=0&amp;claim=0&amp;mode=geometry&amp;view=tree&amp;id=0&amp;route=value/body/fn/arg/body">Explore an induction proof →</a><button class="plain" id="open">Start with a paper</button></div>
+<section class="opening"><div><small>Proof Atlas for Lean 4</small>
+<h1>Explore proofs <br><em>visually.</em></h1>
+<p>Follow a proof from the result to the assumptions. Inspect the Lean term behind each linked step.</p>
+<div class="actions"><a class="primary" href="/gallery/collatz/reader/#book=0&amp;claim=0&amp;mode=geometry&amp;view=tree&amp;id=0&amp;route=value/body/fn/arg/body">Open proof reader →</a><button class="plain" id="open">Import a paper</button></div>
 </div>
-<figure class="derivation">
-<figcaption>Worked example · real numbers</figcaption>
-<h2>Why is 2<i>ab</i> ≤ <i>a</i>² + <i>b</i>²?</h2>
-<div class="steps" role="group" aria-label="Select a step in the illustrated argument">
-<button aria-pressed="false" aria-controls="reason" data-reason="The difference a − b is real. Its square is nonnegative, regardless of the signs of a and b."><span>Square</span>(<i>a</i> − <i>b</i>)² ≥ 0</button>
-<button aria-pressed="false" aria-controls="reason" data-reason="Expand the square. The two cross terms are both −ab, so together they contribute −2ab."><span>Identity</span>(<i>a</i> − <i>b</i>)² =<br><i>a</i>² − 2<i>ab</i> + <i>b</i>²</button>
-<svg viewBox="0 0 300 38" preserveAspectRatio="none" aria-hidden="true"><path d="M73 0V7Q73 18 86 18H214Q227 18 227 7V0M150 18V36M145 30L150 36L155 30" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
-<button aria-pressed="true" aria-controls="reason"><span>Conclusion</span>2<i>ab</i> ≤ <i>a</i>² + <i>b</i>²</button>
-</div>
-<p id="reason" aria-live="polite">Replace the square by its expansion and add 2ab to both sides. Equality holds exactly when a = b.</p>
-<small>Select a step to read its role</small>
-</figure></section>
+<!-- compiled proof map -->
+</section>
 <section class="findings" id="examples" aria-labelledby="resultsTitle">
-<div><small>Research examples</small><h2 id="resultsTitle">What can a proof reveal?</h2>
-<p>Seven results from experiments on AI-generated Lean proofs in the Goedel workbook. Each study uses its own sample. Several reuse the same proofs.</p>
-<p>The reader follows compiled terms. The reconstruction and adversarial tests ran separately in Lean and local analysis tools.</p>
-<a href="#features">See the feature list ↓</a></div>
+<div class="sectionHead"><h2 id="resultsTitle">Proof Atlas in numbers</h2><span>Offline tests · AI-generated Lean proofs</span></div>
 <div class="cases">
-<details open id="scale"><summary>Navigate millions of expression occurrences</summary>
-<p>Repeated expressions can share storage. Proof Atlas counts each path separately, so a reader can jump to a particular use without unfolding the entire tree.</p>
-<div class="metric"><strong>341,076,661</strong>expanded expression occurrences in one proof</div>
+<details id="scale"><summary><span>Navigate large proofs</span><svg viewBox="-4 -3 130 106" aria-hidden="true"><path d="M0 50H25Q35 50 35 25T60 5H120M35 25Q35 32 59 32H120M25 50Q35 50 35 75T60 95H120M35 75Q35 68 59 68H120M25 50H120"/><path class="ink" d="M0 50H25Q35 50 35 75T60 95H120"/><circle cx="87" cy="95" r="4"/></svg><strong>341M</strong>expression occurrences in one proof</summary><div class="evidence"><p>Repeated expressions can share storage. Proof Atlas counts each path separately, so a reader can jump to a particular use without unfolding the entire tree.</p>
+
 <p>In workbook proof <code>plus_76182</code>, the arithmetic certificate has just 40 signed terms. Ten use the assumption introduced for contradiction. Expression counts measure syntax, not distinct deductions.</p>
-<a href="https://github.com/moiseevigor/proof-atlas/blob/main/docs/strategy.md">Read the arithmetic study ↗</a></details>
-<details id="argument"><summary>Recover the mathematical argument</summary>
-<p>Group arithmetic terms by the hypothesis or square that establishes their sign. The result can expose the identity behind a long calculation, as in the square above.</p>
-<div class="metric"><strong>75 of 75</strong>compiled square bounds located across 16 proofs</div>
-<p>An independent scan found the same 75 paths. Only 36 of 55 distinct square hints in the scripts matched a compiled operand exactly. Automation can change the expression.</p></details>
-<details id="dependencies"><summary>Find dependencies that disappear</summary>
-<p>A local calculation may refer to a hypothesis even though the result never uses that calculation. Trace the reference before and after removing unused definitions.</p>
+<a href="https://github.com/moiseevigor/proof-atlas/blob/main/docs/strategy.md">Read the arithmetic study ↗</a></div></details>
+<details id="argument"><summary><span>Remove unused inputs</span><svg viewBox="-4 -3 130 106" aria-hidden="true"><path d="M8 10H30C66 10 54 50 90 50H115M8 90H30C66 90 54 50 90 50"/><path stroke-dasharray="4 5" d="M8 50H53"/><path class="ink" d="M48 43L62 57M48 57L62 43"/><circle cx="8" cy="10" r="4"/><circle cx="8" cy="90" r="4"/><circle cx="115" cy="50" r="4"/></svg><strong>285</strong>inputs removed across 155 proofs</summary><div class="evidence"><p>Group arithmetic terms by the hypothesis or square that establishes their sign. The result can expose the identity behind a long calculation, such as (a − b)² = a² − 2ab + b².</p>
+
+<p>An independent scan found the same 75 paths. Only 36 of 55 distinct square hints in the scripts matched a compiled operand exactly. Automation can change the expression.</p></div></details>
+<details id="dependencies"><summary><span>Test interpretations</span><svg viewBox="-4 -3 130 106" aria-hidden="true"><path d="M2 10H116" stroke-dasharray="2 8" stroke-width="6"/><path d="M2 26H116" stroke-dasharray="2 8" stroke-width="6"/><path d="M2 42H116" stroke-dasharray="2 8" stroke-width="6"/><path d="M2 58H116" stroke-dasharray="2 8" stroke-width="6"/><path d="M2 74H116" stroke-dasharray="2 8" stroke-width="6"/><path d="M2 90H116" stroke-dasharray="2 8" stroke-width="6"/><path class="ink" d="M45 48L59 62L90 26" stroke-width="6"/></svg><strong>14,235</strong>deliberate changes rejected</summary><div class="evidence"><p>A local calculation may refer to a hypothesis even though the result never uses that calculation. Trace the reference before and after removing unused definitions.</p>
 <div class="equation">4 uses of <code>False.elim</code> → 1 surviving use</div>
-<p>In <code>plus_66857</code>, three uses belonged to a single unused definition. Lean checked the simplified proof against the original statement. Surviving references can still be mathematically redundant.</p></details>
-<details id="contradiction"><summary>Identify contradictory assumptions</summary>
-<p>Suppose <i>a</i>, <i>b</i> and <i>c</i> are positive, <i>abc</i> = 1 and <i>a</i>² + <i>b</i>² + <i>c</i>² = 1. The arithmetic–geometric mean inequality gives</p>
+<p>In <code>plus_66857</code>, three uses belonged to a single unused definition. Lean checked the simplified proof against the original statement. Surviving references can still be mathematically redundant.</p></div></details>
+<details id="contradiction"><summary><span>Recover the argument</span><strong>75 / 75</strong>square bounds located</summary><div class="evidence"><p>Suppose <i>a</i>, <i>b</i> and <i>c</i> are positive, <i>abc</i> = 1 and <i>a</i>² + <i>b</i>² + <i>c</i>² = 1. The arithmetic–geometric mean inequality gives</p>
 <div class="equation"><i>a</i>² + <i>b</i>² + <i>c</i>² ≥ 3(<i>abc</i>)<sup>2/3</sup> = 3.</div>
-<p>This contradicts the assumed sum. Two workbook problems shared these premises. In three of 22 cases with distinct new statement shapes in the eleventh batch, Lean checked a contradiction using the premises alone.</p></details>
-<details id="strengthen"><summary>Prove a stronger theorem with fewer assumptions</summary>
-<p>Workbook proof <code>plus_29591</code> assumes three positive real numbers. Removing all three positivity assumptions leaves a theorem for arbitrary real numbers.</p>
+<p>This contradicts the assumed sum. Two workbook problems shared these premises. In three of 22 cases with distinct new statement shapes in the eleventh batch, Lean checked a contradiction using the premises alone.</p></div></details>
+<details id="strengthen"><summary><span>Trace dependencies</span><strong>4 → 1</strong>uses left after simplification</summary><div class="evidence"><p>Workbook proof <code>plus_29591</code> assumes three positive real numbers. Removing all three positivity assumptions leaves a theorem for arbitrary real numbers.</p>
 <div class="equation">(<i>a</i>² + 2)(<i>b</i>² + 2)(<i>c</i>² + 2)<br>≥ 3(<i>a</i> + <i>b</i> + <i>c</i>)²</div>
-<p>Lean accepted 285 input removals across 155 of 669 declarations. This procedure finds inputs the existing proof can dispense with. A different proof might use fewer still.</p></details>
-<details id="replay"><summary>Check a reconstruction in Lean</summary>
-<p>For a real inequality, isolate its difference, verify the supporting bounds and check the sign of any multiplier before cancelling it. A multiplier that can vanish blocks this step.</p>
-<div class="metric"><strong>22 of 23</strong>compiled proofs yielded a direct bound</div>
-<p>In the tenth batch, 23 of 24 selected scripts compiled. All 23 replayed by contradiction. The direct reconstructions reused checked subproofs from the original terms. Lean verified the resulting statements offline.</p></details>
-<details id="preservation"><summary>Catch incorrect interpretations</summary>
-<p>Dropping parentheses can turn the square of a negative number into the negative of a square. An early translation made this mistake.</p>
+<p>Lean accepted 285 input removals across 155 of 669 declarations. This procedure finds inputs the existing proof can dispense with. A different proof might use fewer still.</p></div></details>
+<details id="replay"><summary><span>Spot contradictions</span><strong>3 / 22</strong>inconsistent premise sets</summary><div class="evidence"><p>For a real inequality, isolate its difference, verify the supporting bounds and check the sign of any multiplier before cancelling it. A multiplier that can vanish blocks this step.</p>
+
+<p>In the tenth batch, 23 of 24 selected scripts compiled. Of those, 22 yielded a direct bound. All 23 replayed by contradiction. The direct reconstructions reused checked subproofs from the original terms. Lean verified the resulting statements offline.</p></div></details>
+<details id="preservation"><summary><span>Replay in Lean</span><strong>22 / 23</strong>direct bounds reconstructed</summary><div class="evidence"><p>Dropping parentheses can turn the square of a negative number into the negative of a square. An early translation made this mistake.</p>
 <div class="equation">(−1)² + 1² = 2 &nbsp; ≠ &nbsp; −1² + 1² = 0</div>
 <p>After repair, the checks accepted all 225 unchanged arithmetic blocks and rejected 14,235 deliberate alterations across 201 eligible proofs. Eleven other proofs lacked a supported block. These tests cover specific errors and give no universal guarantee.</p>
-<a href="https://github.com/moiseevigor/proof-atlas/blob/main/docs/preservation.md">Inspect the test protocol ↗</a></details>
+<a href="https://github.com/moiseevigor/proof-atlas/blob/main/docs/preservation.md">Inspect the test protocol ↗</a></div></details>
 </div></section>
-<section id="features" class="capabilities"><small>Feature list</small><h2>Working with Proof Atlas</h2>
-<div class="catalog">
-<div><h3>In the reader</h3>
+<section id="features" class="capabilities"><div class="sectionHead"><h2>Tools for Lean proofs</h2><span>28 features</span></div><div class="catalog">
+<details><summary><svg viewBox="0 0 260 126" aria-hidden="true"><rect x="38" y="12" width="103" height="100" rx="6"/><path d="M54 32H108M54 45H126M54 58H88M54 93H111"/><path class="stroke" d="M54 73H123C160 73 144 32 180 32H227M180 32C210 32 185 87 227 87"/><circle cx="227" cy="32" r="6"/><circle cx="227" cy="87" r="6"/></svg><strong>Read a proof</strong>Jump from a claim to the exact Lean term.<span>10 features</span></summary>
 <ul><li>Read a paper with typeset formulas and linked Lean statements.</li>
 <li>Inspect the statement, proof body and raw expression tree.</li>
 <li>Trace a binder to its uses and a variable back to its binder.</li>
@@ -77,8 +56,8 @@
 <li>Compare a passage with a formal premise in editions with a guide.</li>
 <li>Share an exact occurrence by URL within an edition.</li>
 <li>Change inputs in four science demos and compare with the archived claim.</li></ul>
-<a href="/gallery/">Browse seven editions →</a></div>
-<div><h3>For authors</h3>
+<a href="/gallery/">Browse seven editions →</a></details>
+<details><summary><svg viewBox="0 0 260 126" aria-hidden="true"><rect x="57" y="13" width="147" height="100" rx="5"/><path d="M131 13V113M72 34H110M72 47H117M72 60H101M72 87H115M145 34H190M145 87H182"/><path class="stroke" d="M72 73H110C135 73 122 50 149 50H183"/><circle cx="110" cy="73" r="4"/><circle cx="149" cy="50" r="4"/><path class="stroke" d="M179 86L193 100L222 65"/></svg><strong>Publish a paper</strong>Link a manuscript to checked results.<span>10 features</span></summary>
 <ul><li>Prepare a draft in the browser from text PDFs, TeX, Markdown or plain text.</li>
 <li>Attach Lean modules and review proposed passage links.</li>
 <li>Record assumptions, evidence and gaps in coverage.</li>
@@ -89,8 +68,8 @@
 <li>Build a static reader, serve locally or integrate the Python package.</li>
 <li>Generate a three-column PDF for review from LaTeX.</li>
 <li>Optionally request passage suggestions with a local helper.</li></ul>
-<a href="#install">Set up locally ↓</a></div>
-<div><h3>Research tools</h3>
+<a href="#install">Set up locally ↓</a></details>
+<details><summary><svg viewBox="0 0 260 126" aria-hidden="true"><path d="M32 62H60C93 62 70 24 110 24H179M60 62C93 62 70 100 110 100H179M60 62H202"/><circle cx="110" cy="24" r="5"/><circle cx="110" cy="100" r="5"/><circle cx="60" cy="62" r="5"/><circle cx="140" cy="62" r="5"/><circle class="stroke" cx="139" cy="62" r="42"/><path class="stroke" d="M169 92L194 115"/></svg><strong>Audit a proof</strong>Test reconstructions offline with Lean.<span>8 features</span></summary>
 <p>Experimental, offline. Coverage depends on the proof fragment. These checks are outside the hosted reader.</p>
 <ul><li>Compare compiled occurrences with proposed proof diagrams.</li>
 <li>Replay selected algebraic identities, factorizations and positivity arguments.</li>
@@ -100,7 +79,7 @@
 <li>Check which local definitions and side conditions a substitution needs.</li>
 <li>Trace an induction hypothesis to the application that uses it.</li>
 <li>Challenge translations with altered signs, operations, scopes and proof links.</li></ul>
-<a href="#examples">Review the evidence ↑</a></div>
+<a href="#examples">Review the evidence ↑</a></details>
 </div></section>
 <!-- public gallery -->
 <section class="experiment"><figure><div><figcaption>Interactive science demo</figcaption>
