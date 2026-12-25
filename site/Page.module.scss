@@ -110,3 +110,87 @@
   p{font:inherit;margin:5px 0 10px}
   a{display:inline-block;font:600 13px/2 system-ui;margin-right:14px;color:#116450;text-underline-offset:3px}
 }
+
+.page :global {
+  .opening,.findings,.capabilities,.experiment{padding:clamp(42px,5vw,82px) 0}
+  .opening,.findings{display:grid;grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);gap:clamp(30px,5vw,76px)}
+  .opening h1{font-size:clamp(64px,7vw,98px);margin:22px 0}
+  .opening .primary{background:#116450;color:white;padding:13px 18px;border-radius:8px}
+  .opening .primary:hover{background:#084737;text-decoration:none}
+  .opening .actions{gap:6px 20px;margin-top:27px}
+  .derivation{
+    background:#e9efeb;padding:clamp(20px,2.4vw,36px);
+    h2{font-size:clamp(26px,2.6vw,36px);line-height:1.15;letter-spacing:-.03em}
+    small{letter-spacing:.03em;text-transform:none;font-weight:500;font-size:13px}
+    p{margin:18px 0 8px;min-height:4.65em;color:#253f37}
+  }
+  .steps{
+    display:grid;grid-template-columns:1fr 1fr;gap:0 12px;color:#39755e;
+    button{padding:12px 4px;border:1px solid #82a395;background:#fafbf8;color:#173c31;border-radius:5px;font:clamp(19px,1.8vw,25px)/1.2 Georgia,serif}
+    span{display:block;font:600 12px/1.5 system-ui;margin-bottom:4px;letter-spacing:.02em}
+    svg,button:last-child{grid-column:1/-1}
+    svg{height:36px}
+    button:last-child{width:72%;justify-self:center}
+    button:hover{border-color:#116450;box-shadow:0 0 0 1px #116450}
+    button[aria-pressed=true]{color:white;background:#165744;border-color:#165744}
+  }
+  .findings,.capabilities,.experiment{border-top:1px solid #ced5ce}
+  .findings,.capabilities{
+    h2{font-size:clamp(38px,4vw,58px);line-height:1.04;text-wrap:balance}
+    p{max-width:60ch}
+  }
+  .cases{
+    counter-reset:case;
+    details{counter-increment:case;padding:0;scroll-margin-top:24px}
+    details:first-child{border:0}
+    summary{list-style:none;display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:14px;padding:17px 0;font:normal clamp(20px,1.8vw,25px)/1.23 Georgia,serif;color:#172e2a;letter-spacing:-.02em}
+    summary::-webkit-details-marker{display:none}
+    summary::before{content:counter(case,decimal-leading-zero);font:500 13px ui-monospace,monospace;color:#396555}
+    summary::after{content:'+';color:#116450;font:400 20px system-ui}
+    summary:hover,details[open] summary{color:#116450}
+    details[open] summary::after{content:'−'}
+    details[open]{padding-bottom:18px}
+    p,.metric,.equation,details>a{font-size:16px;margin:0 0 16px 30px}
+    details>a{display:inline-block;margin-bottom:6px}
+    .equation,.metric{padding:16px 18px;background:#eceef5;color:#2d416c}
+    .equation{font:clamp(18px,1.7vw,23px)/1.55 Georgia,serif;text-align:center}
+    .metric strong{display:block;font:normal 34px/1.25 Georgia,serif;font-variant-numeric:tabular-nums}
+    code{font-size:.92em;overflow-wrap:anywhere}
+  }
+  .catalog{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4vw;font-size:16px;
+    h3{font:normal 28px Georgia,serif;letter-spacing:-.025em;margin:15px 0}
+    ul{padding-left:18px;color:#334c45}
+    li{padding-left:3px;margin:10px 0}
+    li::marker{color:#39755e}
+    >div:last-child h3{color:#344a79}
+  }
+  .experiment figure{display:grid;grid-template-columns:1fr 1fr;gap:5vw;align-items:center}
+  .experiment p{max-width:none}
+  .experiment figure svg{min-width:0}
+  :focus-visible{outline:3px solid #36599b;outline-offset:4px}
+  @media(max-width:900px){
+    .opening,.findings,.catalog,.experiment figure{grid-template-columns:minmax(0,1fr);gap:24px}
+    .opening h1 br{display:none}
+    .opening h1{font-size:clamp(48px,10vw,76px)}
+    .opening .actions{margin-top:20px}
+    .derivation p{min-height:0}
+    .cases p,.cases .metric,.cases .equation,.cases details>a{margin-left:0}
+    .catalog{gap:18px}
+    .catalog li{margin:7px 0}
+  }
+  @media(max-width:540px){
+    header:has(a[href="#examples"]){
+      position:relative;padding:16px 0;gap:8px;
+      nav{width:100%;gap:6px 12px;justify-content:space-between}
+      nav a{padding:7px 0}
+      nav a:last-child{position:absolute;right:0;top:14px}
+    }
+    .opening{padding:30px 0}
+    .opening h1{margin:14px 0;text-wrap:balance}
+    .opening .actions{margin-top:12px}
+    .steps{gap:0 8px}
+    .derivation{padding:18px 14px}
+    .experiment figure{padding:16px}
+  }
+}

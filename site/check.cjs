@@ -22,6 +22,31 @@ async function run(){
    await page.setViewportSize({width,height:800})
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width)
   }
+  for(const width of [1280,768,360,320]){
+   await page.setViewportSize({width,height:800})
+   if(width===360&&process.env.PHONE_SHOT)await page.screenshot({path:process.env.PHONE_SHOT})
+   const steps=page.locator('.steps button')
+   for(const [index,phrase] of ['nonnegative','cross terms','Equality holds'].entries()){
+    await steps.nth(index).click()
+    assert.equal(await steps.nth(index).getAttribute('aria-pressed'),'true')
+    assert.equal(await page.locator('.steps [aria-pressed=true]').count(),1)
+    assert.ok((await page.innerText('#reason')).includes(phrase))
+   }
+   const cases=page.locator('.cases details')
+   assert.equal(await cases.count(),7)
+   for(const item of await cases.all()){
+    if(!await item.evaluate(el=>el.open))await item.locator('summary').click()
+    assert.ok(await item.locator('p').first().isVisible())
+   }
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width)
+   assert.equal(await page.locator('.catalog li').count(),28)
+   await page.goto(base)
+  }
+  await page.goto(base+'#strengthen')
+  await page.locator('#strengthen .equation').waitFor()
+  await page.locator('.opening .primary').click()
+  await page.locator('.termTree .active[data-route="value/body/fn/arg/body"]').waitFor()
+  await page.goto(base)
   await page.click('#open')
   await page.setInputFiles('#paper',{name:'example.md',mimeType:'text/plain',buffer:Buffer.from('The reading rose.\n</script><script>window.injected=true</script>')})
   await page.setInputFiles('#lean',{name:'Result.lean',mimeType:'text/plain',buffer:Buffer.from('theorem result : True := by trivial')})

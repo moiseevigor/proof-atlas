@@ -104,3 +104,19 @@ byId('prepare').onclick=async()=>{
   }catch(error){byId('status').textContent=error.message}
   finally{controls.forEach(el=>el.disabled=false)}
 }
+
+const steps=document.querySelectorAll('.steps button')
+const reason=byId('reason')
+const conclusion=reason.textContent
+for(const step of steps){
+  step.onclick=()=>{
+    for(const other of steps)other.setAttribute('aria-pressed',String(other===step))
+    reason.textContent=step.dataset.reason||conclusion
+  }
+}
+function revealExample(){
+  const item=document.getElementById(location.hash.slice(1))
+  if(item?.matches('.cases details'))item.open=true
+}
+window.addEventListener('hashchange',revealExample)
+revealExample()

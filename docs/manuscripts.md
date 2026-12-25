@@ -10,7 +10,7 @@ Run proof-atlas check edition and open it with proof-atlas serve edition. Check 
 
 ## Browser drafts
 
-[![Start with a paper or explore the worked example comparing two temperature intervals.](landing.png)](https://proofatlas.dev/)
+[![Inside a Lean proof. Select a step in the illustrated inequality or open the induction example.](landing.png)](https://proofatlas.dev/)
 
 The [web editor](https://proofatlas.dev/) accepts a text PDF, Markdown, TeX or plain text and optional Lean files. Extraction runs in your browser. The downloaded review.html contains your inputs, so handle it as you would the sources. For PDF input, keep the generated transcript.txt as the edition source. Recheck mathematical notation and reading order. Scanned pages require separate OCR.
 

@@ -3,30 +3,117 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; worker-src 'self' blob:">
 <link rel="canonical" href="https://proofatlas.dev/">
-<title>Proof Atlas · From a scientific claim to its proof</title>
-<meta name="description" content="Read scientific arguments alongside their data, assumptions and Lean proof terms. Prepare a manuscript in your browser or work locally.">
+<title>Proof Atlas · Explore Lean proofs and their assumptions</title>
+<meta name="description" content="Follow a Lean proof from its conclusion to its assumptions. Explore worked examples, interactive proof diagrams and research on AI-generated proofs.">
 <link rel="stylesheet" href="page.css"><script type="module" src="page.js"></script>
 </head><body class="atlas_page">
 <header><a class="brand" href="./"><svg width="30" height="32" viewBox="0 0 30 32" aria-hidden="true"><path d="M1 22l14-8 14 8-14 8zM1 16l14-8 14 8-14 8zM1 10l14-8 14 8-14 8z" stroke="currentColor" fill="#f8f8f4" stroke-width="1.7"/></svg> Proof Atlas</a>
-<nav><a href="/gallery/">Gallery</a><a href="#install">Install</a><a href="https://github.com/moiseevigor/proof-atlas">GitHub ↗</a></nav></header>
+<nav><a href="#examples">Examples</a><a href="#features">Features</a><a href="/gallery/">Gallery</a><a href="#install">Install</a><a href="https://github.com/moiseevigor/proof-atlas">GitHub ↗</a></nav></header>
 <main>
-<section class="hero"><div><small>Scientific articles · Lean 4</small>
-<h1>What does the<br>proof cover?</h1>
-<p>Follow a claim from the paper to the assumptions, data and exact Lean expression behind it.</p>
-<div class="actions"><button id="open">Start with a paper</button><a href="demo/">Try the live demo →</a></div>
+<section class="hero opening"><div><small>Interactive proof reader · Lean 4</small>
+<h1>Inside a <br>Lean proof</h1>
+<p>Trace a result back to its assumptions. Follow each step from a mathematical argument to the exact expression in a compiled proof.</p>
+<div class="actions"><a class="primary" href="gallery/collatz/reader/#book=0&amp;claim=0&amp;mode=geometry&amp;view=tree&amp;id=0&amp;route=value/body/fn/arg/body">Explore an induction proof →</a><button class="plain" id="open">Start with a paper</button></div>
 </div>
-<figure><figcaption>01 / Simulated experiment</figcaption>
+<figure class="derivation">
+<figcaption>Worked example · real numbers</figcaption>
+<h2>Why is 2<i>ab</i> ≤ <i>a</i>² + <i>b</i>²?</h2>
+<div class="steps" role="group" aria-label="Select a step in the illustrated argument">
+<button aria-pressed="false" aria-controls="reason" data-reason="The difference a − b is real. Its square is nonnegative, regardless of the signs of a and b."><span>Square</span>(<i>a</i> − <i>b</i>)² ≥ 0</button>
+<button aria-pressed="false" aria-controls="reason" data-reason="Expand the square. The two cross terms are both −ab, so together they contribute −2ab."><span>Identity</span>(<i>a</i> − <i>b</i>)² =<br><i>a</i>² − 2<i>ab</i> + <i>b</i>²</button>
+<svg viewBox="0 0 300 38" preserveAspectRatio="none" aria-hidden="true"><path d="M73 0V7Q73 18 86 18H214Q227 18 227 7V0M150 18V36M145 30L150 36L155 30" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+<button aria-pressed="true" aria-controls="reason"><span>Conclusion</span>2<i>ab</i> ≤ <i>a</i>² + <i>b</i>²</button>
+</div>
+<p id="reason" aria-live="polite">Replace the square by its expansion and add 2ab to both sides. Equality holds exactly when a = b.</p>
+<small>Select a step to read its role</small>
+</figure></section>
+<section class="findings" id="examples" aria-labelledby="resultsTitle">
+<div><small>Research examples</small><h2 id="resultsTitle">What can a proof reveal?</h2>
+<p>Seven results from experiments on AI-generated Lean proofs in the Goedel workbook. Each study uses its own sample. Several reuse the same proofs.</p>
+<p>The reader follows compiled terms. The reconstruction and adversarial tests ran separately in Lean and local analysis tools.</p>
+<a href="#features">See the feature list ↓</a></div>
+<div class="cases">
+<details open id="scale"><summary>Navigate millions of expression occurrences</summary>
+<p>Repeated expressions can share storage. Proof Atlas counts each path separately, so a reader can jump to a particular use without unfolding the entire tree.</p>
+<div class="metric"><strong>341,076,661</strong>expanded expression occurrences in one proof</div>
+<p>In workbook proof <code>plus_76182</code>, the arithmetic certificate has just 40 signed terms. Ten use the assumption introduced for contradiction. Expression counts measure syntax, not distinct deductions.</p>
+<a href="https://github.com/moiseevigor/proof-atlas/blob/main/docs/strategy.md">Read the arithmetic study ↗</a></details>
+<details id="argument"><summary>Recover the mathematical argument</summary>
+<p>Group arithmetic terms by the hypothesis or square that establishes their sign. The result can expose the identity behind a long calculation, as in the square above.</p>
+<div class="metric"><strong>75 of 75</strong>compiled square bounds located across 16 proofs</div>
+<p>An independent scan found the same 75 paths. Only 36 of 55 distinct square hints in the scripts matched a compiled operand exactly. Automation can change the expression.</p></details>
+<details id="dependencies"><summary>Find dependencies that disappear</summary>
+<p>A local calculation may refer to a hypothesis even though the result never uses that calculation. Trace the reference before and after removing unused definitions.</p>
+<div class="equation">4 uses of <code>False.elim</code> → 1 surviving use</div>
+<p>In <code>plus_66857</code>, three uses belonged to a single unused definition. Lean checked the simplified proof against the original statement. Surviving references can still be mathematically redundant.</p></details>
+<details id="contradiction"><summary>Identify contradictory assumptions</summary>
+<p>Suppose <i>a</i>, <i>b</i> and <i>c</i> are positive, <i>abc</i> = 1 and <i>a</i>² + <i>b</i>² + <i>c</i>² = 1. The arithmetic–geometric mean inequality gives</p>
+<div class="equation"><i>a</i>² + <i>b</i>² + <i>c</i>² ≥ 3(<i>abc</i>)<sup>2/3</sup> = 3.</div>
+<p>This contradicts the assumed sum. Two workbook problems shared these premises. In three of 22 cases with distinct new statement shapes in the eleventh batch, Lean checked a contradiction using the premises alone.</p></details>
+<details id="strengthen"><summary>Prove a stronger theorem with fewer assumptions</summary>
+<p>Workbook proof <code>plus_29591</code> assumes three positive real numbers. Removing all three positivity assumptions leaves a theorem for arbitrary real numbers.</p>
+<div class="equation">(<i>a</i>² + 2)(<i>b</i>² + 2)(<i>c</i>² + 2)<br>≥ 3(<i>a</i> + <i>b</i> + <i>c</i>)²</div>
+<p>Lean accepted 285 input removals across 155 of 669 declarations. This procedure finds inputs the existing proof can dispense with. A different proof might use fewer still.</p></details>
+<details id="replay"><summary>Check a reconstruction in Lean</summary>
+<p>For a real inequality, isolate its difference, verify the supporting bounds and check the sign of any multiplier before cancelling it. A multiplier that can vanish blocks this step.</p>
+<div class="metric"><strong>22 of 23</strong>compiled proofs yielded a direct bound</div>
+<p>In the tenth batch, 23 of 24 selected scripts compiled. All 23 replayed by contradiction. The direct reconstructions reused checked subproofs from the original terms. Lean verified the resulting statements offline.</p></details>
+<details id="preservation"><summary>Catch incorrect interpretations</summary>
+<p>Dropping parentheses can turn the square of a negative number into the negative of a square. An early translation made this mistake.</p>
+<div class="equation">(−1)² + 1² = 2 &nbsp; ≠ &nbsp; −1² + 1² = 0</div>
+<p>After repair, the checks accepted all 225 unchanged arithmetic blocks and rejected 14,235 deliberate alterations across 201 eligible proofs. Eleven other proofs lacked a supported block. These tests cover specific errors and give no universal guarantee.</p>
+<a href="https://github.com/moiseevigor/proof-atlas/blob/main/docs/preservation.md">Inspect the test protocol ↗</a></details>
+</div></section>
+<section id="features" class="capabilities"><small>Feature list</small><h2>Working with Proof Atlas</h2>
+<div class="catalog">
+<div><h3>In the reader</h3>
+<ul><li>Read a paper with typeset formulas and linked Lean statements.</li>
+<li>Inspect the statement, proof body and raw expression tree.</li>
+<li>Trace a binder to its uses and a variable back to its binder.</li>
+<li>Follow applications, premises, local definitions and shared expressions.</li>
+<li>Inspect recognized case splits, induction steps, equality transport and contradictions.</li>
+<li>Explore arithmetic terms and their supporting assumptions.</li>
+<li>Jump to a numbered use of a shared expression without expanding the whole proof.</li>
+<li>Compare a passage with a formal premise in editions with a guide.</li>
+<li>Share an exact occurrence by URL within an edition.</li>
+<li>Change inputs in four science demos and compare with the archived claim.</li></ul>
+<a href="/gallery/">Browse seven editions →</a></div>
+<div><h3>For authors</h3>
+<ul><li>Prepare a draft in the browser from text PDFs, TeX, Markdown or plain text.</li>
+<li>Attach Lean modules and review proposed passage links.</li>
+<li>Record assumptions, evidence and gaps in coverage.</li>
+<li>Compile trusted sources locally and export proof terms.</li>
+<li>Inspect a selected call and export the proof inputs Lean finds.</li>
+<li>Package an edition with its saved replay reports for review.</li>
+<li>Validate edition files, references and packet hashes.</li>
+<li>Build a static reader, serve locally or integrate the Python package.</li>
+<li>Generate a three-column PDF for review from LaTeX.</li>
+<li>Optionally request passage suggestions with a local helper.</li></ul>
+<a href="#install">Set up locally ↓</a></div>
+<div><h3>Research tools</h3>
+<p>Experimental, offline. Coverage depends on the proof fragment. These checks are outside the hosted reader.</p>
+<ul><li>Compare compiled occurrences with proposed proof diagrams.</li>
+<li>Replay selected algebraic identities, factorizations and positivity arguments.</li>
+<li>Separate direct bounds from contradictions in the premises.</li>
+<li>Remove unused inputs and recheck the stronger statement.</li>
+<li>Contract unused definitions and ignored arguments, then trace surviving paths.</li>
+<li>Check which local definitions and side conditions a substitution needs.</li>
+<li>Trace an induction hypothesis to the application that uses it.</li>
+<li>Challenge translations with altered signs, operations, scopes and proof links.</li></ul>
+<a href="#examples">Review the evidence ↑</a></div>
+</div></section>
+<!-- public gallery -->
+<section class="experiment"><figure><div><figcaption>Interactive science demo</figcaption>
 <h2>Did the sample warm?</h2>
 <p>Two readings differ by 0.6 °C. Could measurement error explain the entire rise?</p>
-<svg viewBox="0 0 440 187" role="img" aria-label="The noon interval ends at 20.2 degrees. The interval ten minutes later starts at 20.4.">
+
+<p>If each error is at most 0.2 °C, the intervals are disjoint. The calibration bound is an assumption.</p>
+<a href="example/#book=0&amp;claim=1&amp;mode=geometry&amp;view=tree&amp;id=0&amp;route=value/body/body/body/body/fn/fn/fn/fn/fn">Inspect the proof term</a> · <a href="demo/">Try the live demo →</a></div><svg viewBox="0 0 440 187" role="img" aria-label="The noon interval ends at 20.2 degrees. The interval ten minutes later starts at 20.4.">
 <g stroke="#c3ccc4" stroke-dasharray="3 5"><path d="M52 30V148M119 30V148M186 30V148M253 30V148M320 30V148M387 30V148"/></g>
 <g text-anchor="middle" fill="currentColor" font-size="14"><text x="119" y="21">12:00</text><text x="320" y="83">12:10</text>
 <text x="52" y="169">19.8</text><text x="119" y="169">20.0</text><text x="186" y="169">20.2</text><text x="253" y="169">20.4</text><text x="320" y="169">20.6</text><text x="387" y="169">20.8</text><text x="424" y="169">°C</text></g>
 <g stroke="#116450" stroke-width="2.5"><path d="M52 40v20m0-10h134m0-10v20M253 102v20m0-10h134m0-10v20"/><circle cx="119" cy="50" r="6" fill="#116450"/><circle cx="320" cy="112" r="6" fill="#116450"/></g>
-<path d="M186 81h67m-61-5-6 5 6 5m55-10 6 5-6 5" stroke="currentColor" fill="none"/></svg>
-<p>If each error is at most 0.2 °C, the intervals are disjoint. The calibration bound is an assumption.</p>
-<a href="example/#book=0&amp;claim=1&amp;mode=geometry&amp;view=tree&amp;id=0&amp;route=value/body/body/body/body/fn/fn/fn/fn/fn">Inspect the proof term →</a></figure></section>
-<!-- public gallery -->
+<path d="M186 81h67m-61-5-6 5 6 5m55-10 6 5-6 5" stroke="currentColor" fill="none"/></svg></figure></section>
 <section class="row" id="install"><div><small>Run locally</small><h2>Read your own paper</h2><p>Python 3.10 or later. No API key required. Compile trusted sources with Lean 4.33.1.</p></div>
 <div><pre><code id="commands">python -m pip install lean-proof-atlas==0.129.0
 proof-atlas init atlas
