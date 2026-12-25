@@ -54,6 +54,12 @@ const studies = {
   }
 }
 
+const followUp = {
+  admissions: 'Which department weights reverse the pooled comparison?',
+  mendel: 'How sensitive is the ratio to disputed classifications?',
+  expansion: 'Can you reproduce the gap between the two Hubble estimates?',
+  example: 'Which error bounds still guarantee a rise in temperature?'
+}
 const settings = document.querySelector('script[data-study]').dataset
 const study = studies[settings.study]
 const reader = document.getElementById('reader')
@@ -62,12 +68,19 @@ function attachStudy() {
   if (!guide || reader.querySelector('.atlas_study')) return
   const panel = document.createElement('section')
   panel.className = 'atlas_study'
+  const expansion = settings.study === 'expansion'
+  const start = expansion ? '?start=hubble-tension&amp;task=0' : ''
   panel.innerHTML = `<h2>${study.title}</h2><label>${study.label}
     ${study.options ? '<select>'+study.options.map(choice=>'<option>'+choice+'</option>').join('')+'</select>'
       : '<b></b><input type="range" min="'+(study.min ?? 0)+'" max="'+study.max+'">'}</label>
     <output aria-live="polite"></output><p></p>
     <a href="${settings.proof}">Inspect the original proof</a>
-    <a href="edition.zip" download>Download ZIP</a>`
+    <a href="edition.zip" download>Download ZIP</a>
+    <details><summary>Research this with a team on Bistro Research</summary>
+      <p>${followUp[settings.study]}</p>
+      <a href="https://bistroresearch.com/contribute${start}#projects">Start a project ↗</a>
+      <a href="https://bistroresearch.com/${expansion?'gallery/hubble-tension':'projects'}">${expansion?'Explore the problem':'Find collaborators'} ↗</a>
+    </details>`
   const control = panel.querySelector('input,select')
   if (study.options) control.selectedIndex = study.initial
   else control.value = study.initial

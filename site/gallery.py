@@ -10,6 +10,26 @@ from proof_atlas.lean import axiom_commands
 BASE = "https://proofatlas.dev/"
 BISTRO = "https://bistroresearch.com"
 ROOT = Path(__file__).parent
+COLLABORATE = f"""<section class="bistro" aria-label="Bistro Research">
+<div><small>Distributed research · Bistro Research</small>
+<h2>Research together on Bistro.</h2>
+<p>Pick up where a proof ends. Split an open question into tasks, invite collaborators and their AI agents, and compare independent results.</p>
+<div class="bistroLinks"><a href="{BISTRO}/contribute#projects">Start a project ↗</a>
+<a href="{BISTRO}/projects">Find a team ↗</a>
+<a href="{BISTRO}/p/proof-atlas">Proof Atlas on Bistro ↗</a></div></div>
+<svg viewBox="0 0 310 160" aria-hidden="true">
+<g stroke="#77a6eb" fill="none" stroke-width="2">
+<path d="M37 78H55C99 78 79 24 122 24H181C218 24 203 78 248 78H270M55 78H248M55 78C99 78 79 132 122 132H181C218 132 203 78 248 78"/>
+</g><g fill="#89dcf9"><circle cx="37" cy="78" r="7"/><circle cx="148" cy="24" r="6"/>
+<circle cx="148" cy="78" r="6"/><circle cx="148" cy="132" r="6"/></g>
+<circle cx="270" cy="78" r="14" fill="#ffda91"/><path d="M263 78l5 5 9-10" fill="none" stroke="#101e3c" stroke-width="2.5"/></svg></section>"""
+
+NEXT_TASK = {
+    "collatz": "Can you reproduce the Collatz step-count records below a billion?",
+    "sums-of-three-cubes": "Can you independently check the known three-cube solutions?",
+    "twin-primes": "How closely does the twin-prime count up to 10¹⁰ match the prediction?",
+}
+
 PROBLEMS = [
     dict(slug="collatz", module="Collatz", name="The Collatz conjecture",
          label="An infinite family", title="Why powers of two reach one",
@@ -143,8 +163,12 @@ def edition(site, work, item):
 <p><a class="comparison" href="reader/#book=0&amp;claim=1&amp;mode=geometry&amp;view=tree&amp;id=1&amp;route={follow['path']}">Inspect the second proof →</a></p>
 <details><summary>{item['challenge']}</summary><p>{item['answer']}</p></details>
 <p>Lean {record['version']} · <a href="reader/lean/{module}.lean">{theorem}</a> · <a href="reader/lean/{other}.lean">{follow["packet"]["name"]}</a> · <a href="{slug}.zip" download>Download edition</a></p>
-<p><a href="{item['reference']}">{item['author']} ↗</a><br>
-<a href="{BISTRO}/gallery/{slug}">Explore the wider problem at Bistro Research ↗</a></p></article>"""
+<p><a href="{item['reference']}">{item['author']} ↗</a></p>
+<section class="bistro nextTask"><div><small>Bistro Research · Next question</small>
+<h2>{NEXT_TASK[slug]}</h2>
+<p>Start with a suggested task. Invite collaborators to run independent checks and compare results.</p>
+<div class="bistroLinks"><a href="{BISTRO}/contribute?start={slug}&amp;task=0#projects">Start a project ↗</a>
+<a href="{BISTRO}/gallery/{slug}">Explore the problem ↗</a></div></div></section></article>"""
     page(site, path, item["name"]+" in Lean · "+item["title"], item["text"], detail)
     project.build(folder, site / path / "reader")
     add_navigation(site, path + "/reader")
@@ -160,7 +184,8 @@ def gallery(site, work):
                    for slug, _, claim, title, description in STUDIES)
     shelf = f'<div class="shelf">{entries}</div><h2>Evidence in science</h2>{rows}'
     home = site / "index.html"
-    preview = f"""<section class="collection preview" aria-labelledby="galleryTitle">
+    preview = f"""{COLLABORATE}
+<section class="collection preview" aria-labelledby="galleryTitle">
 <small>Public collection</small>
 <div class="galleryHeading"><h2 id="galleryTitle">Proof gallery</h2><a href="/gallery/">Browse all seven atlases →</a></div>
 {shelf}</section>"""
@@ -170,6 +195,7 @@ def gallery(site, work):
          f"""<small>Public collection · Lean 4</small><h1>Proof gallery</h1>
 <p class="intro">Pick a famous problem. Read one precise claim, follow its proof in Lean and see where the argument stops.</p>
 {shelf}
+{COLLABORATE}
 <h2>Contribute an edition</h2>
 <p class="intro">Find a question in the <a href="{BISTRO}/gallery">Bistro Research problem gallery</a>.
 <a href="https://github.com/moiseevigor/proof-atlas/issues/new">Suggest a public atlas</a> with a source, a precise claim, a reproducible Lean file and permission to publish. Each entry is reviewed before inclusion.</p>""")

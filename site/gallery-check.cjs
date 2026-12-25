@@ -19,6 +19,13 @@ async function check(){
     page.on('pageerror',e=>errors.push(e.message))
     page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())})
     await page.goto(base)
+    const bistro='https://bistroresearch.com/'
+    for(const url of [base,base+'gallery/']){
+      await page.goto(url)
+      assert.deepEqual(await page.locator('.bistroLinks a').evaluateAll(nodes=>nodes.map(a=>a.href)),
+        ['contribute#projects','projects','p/proof-atlas'].map(path=>bistro+path))
+    }
+    await page.goto(base)
     const preview=await page.locator('.preview .entry,.preview .study').evaluateAll(nodes=>nodes.map(a=>a.href))
     await page.getByText('Gallery',{exact:true}).click()
     await page.waitForSelector('.shelf')
@@ -33,6 +40,8 @@ async function check(){
         await page.goto(url)
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width,url)
         assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),url.replace(base,'https://proofatlas.dev/'))
+        if(url===base && process.env.BISTRO_SHOT)
+          await page.locator('.bistro').screenshot({path:process.env.BISTRO_SHOT+width+'.png'})
         if(url===base && process.env.GALLERY_SHOT)
           await page.locator('.preview').screenshot({path:process.env.GALLERY_SHOT+width+'home.png'})
         if(url===base+'gallery/' && process.env.GALLERY_SHOT)
@@ -42,6 +51,9 @@ async function check(){
     await page.setViewportSize({width:1280,height:840})
     for(const url of links){
       await page.goto(url)
+      const slug=new URL(url).pathname.split('/')[2]
+      assert.deepEqual(await page.locator('.nextTask a').evaluateAll(nodes=>nodes.map(a=>a.href)),
+        [bistro+'contribute?start='+slug+'&task=0#projects',bistro+'gallery/'+slug])
       const names=await page.locator('a[href$=".lean"]').allInnerTexts()
       const data=await page.request.get(url+'reader/atlas.json')
       assert.deepEqual((await data.json()).map(row=>row.name),names)
@@ -124,6 +136,10 @@ async function check(){
       await page.goto(url)
       await page.waitForSelector('#reader .prose')
       const panel=page.locator('.atlas_study')
+      await panel.locator('summary').click()
+      const start=index===2?'?start=hubble-tension&task=0':''
+      assert.equal(await panel.locator('details a').first().getAttribute('href'),bistro+'contribute'+start+'#projects')
+      assert.ok(await panel.locator('details p').isVisible())
       const [before,after,value]=checks[index]
       const result=panel.locator('output')
       assert.ok((await result.innerText()).includes(before),await result.innerText())

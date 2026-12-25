@@ -8,11 +8,14 @@ postcss([modules({generateScopedName: 'atlas_[local]',getJSON(){}})])
   .then(result => {
     const dir = 'build/pages/'
     fs.writeFileSync(dir+'page.css', result.css)
-    const home = dir+'index.html'
-    let html = fs.readFileSync(home,'utf8')
-    for(const file of ['page.css','page.js']){
+    const pages = fs.readdirSync(dir,{recursive:true}).filter(path=>path.endsWith('index.html'))
+    for(const file of ['page.css','page.js','study.js']){
       const hash = require('node:crypto').createHash('sha256').update(fs.readFileSync(dir+file)).digest('hex').slice(0,12)
-      html = html.replace(new RegExp('"'+file.replace('.', '[.]')+'([?]v=[a-f0-9]+)?"'), '"'+file+'?v='+hash+'"')
+      const ref = new RegExp('"(/?)'+file.replace('.', '[.]')+'([?]v=[a-f0-9]+)?"','g')
+      for(const path of pages){
+        const html = fs.readFileSync(dir+path,'utf8')
+        const updated = html.replace(ref, '"$1'+file+'?v='+hash+'"')
+        if(updated!==html) fs.writeFileSync(dir+path,updated)
+      }
     }
-    fs.writeFileSync(home, html)
   })

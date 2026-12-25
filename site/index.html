@@ -94,13 +94,13 @@
 <g stroke="#116450" stroke-width="2.5"><path d="M52 40v20m0-10h134m0-10v20M253 102v20m0-10h134m0-10v20"/><circle cx="119" cy="50" r="6" fill="#116450"/><circle cx="320" cy="112" r="6" fill="#116450"/></g>
 <path d="M186 81h67m-61-5-6 5 6 5m55-10 6 5-6 5" stroke="currentColor" fill="none"/></svg></figure></section>
 <section class="row" id="install"><div><small>Run locally</small><h2>Read your own paper</h2><p>Python 3.10 or later. No API key required. Compile trusted sources with Lean 4.33.1.</p></div>
-<div><pre><code id="commands">python -m pip install lean-proof-atlas==0.129.0
+<div><pre><code id="commands">python -m pip install lean-proof-atlas==0.130.0
 proof-atlas init atlas
 proof-atlas serve atlas</code></pre><button class="plain" id="copy">Copy commands</button>
 <details><summary>Use your own API key locally</summary><p>Download the <a href="suggest.py" download>optional Python helper</a>. It previews the passages you select and asks before sending them to OpenAI. Your account may incur charges. Keep your key on your computer. Suggestions require review.</p>
 <pre>python -m pip install openai
 python suggest.py plan.json suggestions.json</pre></details>
-<details><summary>Run the admissions example with Docker</summary><pre>docker run --rm -p 127.0.0.1:8766:8766 ghcr.io/moiseevigor/proof-atlas:0.129.0</pre></details>
+<details><summary>Run the admissions example with Docker</summary><pre>docker run --rm -p 127.0.0.1:8766:8766 ghcr.io/moiseevigor/proof-atlas:0.130.0</pre></details>
 </div></section>
 </main><footer><a href="https://moiseevigor.github.io/mathematics/2026/10/11/proof-atlas-research-program/">Research program ↗</a><a href="https://github.com/moiseevigor/proof-atlas/blob/main/docs/manuscripts.md">Author guide ↗</a></footer>
 <dialog aria-labelledby="title"><button id="close" class="plain">Close</button><h2 id="title">Prepare an article</h2>

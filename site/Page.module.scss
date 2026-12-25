@@ -236,3 +236,23 @@
     }
   }
 }
+
+.page :global {
+  section.bistro,.collection .bistro,main section.bistro{
+    display:flex;align-items:center;gap:24px;
+    background:#101e3c;color:white;border-radius:16px;
+    padding:clamp(22px,3vw,42px);margin:26px 0 44px;
+    small{color:#8de4ff;line-height:1.55}
+    h2{color:white;font:600 clamp(26px,2.4vw,36px)/1.13 system-ui;letter-spacing:-.03em;margin:12px 0}
+    p{font:16px/1.5 system-ui;color:#dbe7fc;max-width:60ch;margin:12px 0}
+    svg{width:30%;margin-left:auto}
+    .bistroLinks{display:flex;align-items:center;flex-wrap:wrap;gap:4px 20px;margin-top:18px}
+    .bistroLinks a{display:inline-flex;align-items:center;min-height:44px;color:#a6e7ff;font:600 15px system-ui}
+    .bistroLinks a:first-child{background:white;color:#101e3c;padding:0 16px;border-radius:7px}
+    @media(max-width:820px){svg{display:none}}
+  }
+}
+.study {
+  details{margin-top:8px;border-top:1px solid #bacfc6;padding-top:8px}
+  summary{cursor:pointer;line-height:1.5;font-weight:600}
+}
