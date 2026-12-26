@@ -352,17 +352,17 @@ def place(at, lo, hi):
 
 def head(x):
     """Where a statement's own text starts: after \\begin{lemma}[its title]\\label{its label}. A result about the whole statement is marked there."""
-    l = lines[x["line"] - 1]; m = re.match(r"\s*\\begin\{[a-z]+\*?\}", l)
+    t = "\n".join(lines[x["line"] - 1:x["end"]]); m = re.match(r"\s*\\begin\{[a-z]+\*?\}", t)
     if not m: return None
     i = m.end()
-    if l[i:i + 1] == "[":
+    if m := re.match(r"[ \t]*(%.*)?(\n[ \t]*)?(%.*\n[ \t]*)*\[", t[i:]):      # TeX looks for the title past spaces, comments and one line end
         depth = 0
-        for j in range(i, len(l)):
-            depth += (l[j] in "[{") - (l[j] in "]}")
-            if depth == 0: i = j + 1; break
+        for j in range(i + m.end(), len(t)):      # the title ends at the first ] outside braces
+            if t[j] == "]" and depth == 0: i = j + 1; break
+            depth += (t[j] == "{") - (t[j] == "}")
         else: return None
-    if m := re.match(r"\s*\\label\{[^}]*\}", l[i:]): i += m.end()
-    return (x["line"], i)
+    if m := re.match(r"[ \t]*\\label\{[^}]*\}", t[i:]): i += m.end()
+    return (x["line"] + t.count("\n", 0, i), i - t.rfind("\n", 0, i) - 1)
 
 def lean(c, x, passage=False):
     global count
@@ -461,7 +461,12 @@ begin, end = (next(i for i, l in enumerate(lines) if l.startswith(rf"\{w}{{docum
 # a row never starts inside a list of the article: the columns cannot be switched there. A statement inside one starts its row where the list begins
 list_depth, list_start, snap = 0, 0, {}
 proof_stack, proof_ends = [], {}
-for i, l in enumerate(lines[:end], 1):
+# an article may open or close its lists with macros of its own, such as \bi
+LISTS = r"\{(?:itemize|enumerate|description)\}"
+MACRO = r"\\(?:(?:re|provide)?newcommand\*?\s*\{?|def\s*)\\([A-Za-z]+)\}?\s*\{\s*\\(begin|end)" + LISTS
+macros = {m[1]: m[2] for l in lines for m in re.finditer(MACRO, l)}
+LIST = re.compile(rf"\\(begin|end){LISTS}" + "".join(rf"|\\({n})(?![A-Za-z])" for n in macros))
+for i, l in enumerate(lines[begin + 1:end], begin + 2):
     if list_depth: snap[i] = list_start
     active = re.split(r"(?<!\\)%", l, maxsplit=1)[0]
     for match in re.finditer(r"\\(begin|end)\{proof\}", active):
@@ -469,9 +474,9 @@ for i, l in enumerate(lines[:end], 1):
             proof_stack.append(i)
         elif proof_stack:
             proof_ends[proof_stack.pop()] = i
-    for m in re.finditer(r"\\(begin|end)\{(itemize|enumerate|description)\}", active):
-        if m[1] == "begin": list_start, list_depth = (list_start if list_depth else i), list_depth + 1
-        else: list_depth -= 1
+    for m in LIST.finditer(re.sub(MACRO, "", active)):
+        if (m[1] or macros[m[m.lastindex]]) == "begin": list_start, list_depth = (list_start if list_depth else i), list_depth + 1
+        else: list_depth = max(0, list_depth - 1)      # an end whose beginning is not in sight opens nothing
 at = {}
 for c, x in enumerate(claims): at.setdefault(snap.get(x["line"], x["line"]), []).append(c)
 heads = [snap.get(i + 1, i + 1) for i, l in enumerate(lines[:end]) if re.match(r"\\(section|bibliographystyle|begin\{thebibliography)", l) and i > begin]

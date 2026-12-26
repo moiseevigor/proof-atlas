@@ -301,8 +301,8 @@ function showContext(host,z,route,positions,back){
 }
 
 export function finder(root,z,t,path,navigate,annotate,positions=[]){
- root.innerHTML='<details class="proofFlow" open></details><form class="lookup"><input aria-label="Constant in this proof" type="search" placeholder="Find a constant in this proof" required><button>Search</button></form>'+
-  '<div class="results" role="status"></div><div class="context"></div><div class="termTree"></div>'
+ root.innerHTML='<form class="lookup"><input aria-label="Constant in this proof" type="search" placeholder="Find a constant in this proof" required><button>Search</button></form>'+
+  '<div class="results" role="status"></div><div class="context"></div><div class="termTree"></div><details class="proofFlow" open></details>'
  const calls=kernelCalls(t,z)
  const form=root.querySelector('form'),query=form.querySelector('input')
  const results=root.querySelector('.results'),context=root.querySelector('.context')
@@ -383,10 +383,21 @@ export function finder(root,z,t,path,navigate,annotate,positions=[]){
   const button=event.target.closest('[data-route]')
   if(!button)return
   event.stopPropagation()
-  const fromFlow=flow.contains(button)
+  const fromFlow=flow.contains(button),role=button.querySelector('small')?.textContent
   visit(button.dataset.route)
   if(fromFlow){
-   const selected=flow.querySelector('[aria-current]')
+   const marked=[...flow.querySelectorAll('[aria-current]')]
+   const selected=marked.find(b=>b.querySelector('small').textContent===role)||marked[0]
+   const back=document.createElement('button')
+   back.type='button'
+   back.className='exactTerm'
+   back.textContent='Exact term ↑'
+   back.onclick=()=>{
+    context.scrollIntoView({block:'nearest'})
+    tree.querySelector('.active')?.focus({preventScroll:true})
+   }
+   selected?.after(back)
+   back.scrollIntoView({block:'nearest'})
    selected?.focus({preventScroll:true})
    selected?.scrollIntoView({block:'nearest'})
    return

@@ -106,19 +106,22 @@ export function stepIndex(z){
 }
 
 const binary=new Map([
- ['Eq',[3,'=']],['Ne',[3,'≠']],['LT.lt',[4,'<']],['LE.le',[4,'≤']],
+ ['Eq',[3,'=']],['Ne',[3,'≠']],['LT.lt',[4,'<']],['LE.le',[4,'≤']],['GT.gt',[4,'>']],['GE.ge',[4,'≥']],
  ['And',[2,'∧']],['Or',[2,'∨']],['Iff',[2,'↔']],['HMod.hMod',[6,'%']],
  ['HSub.hSub',[6,'−']],['HDiv.hDiv',[6,'/']],['HAdd.hAdd',[6,'+']],['HMul.hMul',[6,'×']],['HPow.hPow',[6,'^']]
 ])
-const propositions=new Map([['Eq',3],['Ne',3],['LT.lt',4],['LE.le',4],['And',2],['Or',2],['Iff',2],['Not',1],['Exists',2],['True',0],['False',0]])
+const propositions=new Map([['Eq',3],['Ne',3],['LT.lt',4],['LE.le',4],['GT.gt',4],['GE.ge',4],['And',2],['Or',2],['Iff',2],['Not',1],['Exists',2],['True',0],['False',0]])
 function localName(z,node){
  const p=z.payloads[node]
  return (p.binderName||p.declName||'_').split('._@.')[0]
 }
 
 // Small structural previews only. Keep the actual term one click away.
-function preview(z,path){
+// An operation whose instance is not in the arithmetic list still shows its
+// operands. One * at the end says that its meaning was not checked here.
+export function preview(z,path){
  const {node,scope}=follow(z,path)
+ let unchecked=false
  function show(i,depth){
   if(depth===0)return '…'
   const {name,args}=spine(z,i)
@@ -132,9 +135,14 @@ function preview(z,path){
    case 7:return '∀ '+localName(z,i)+' → …'
    case 8:return 'let '+localName(z,i)
   }
-  if((operators.has(name)||relations.has(name)||name==='OfNat.ofNat')&&!dictionary(z,name,args))return name+' …'
-  if(name==='OfNat.ofNat'&&args.length===3)return sub(args[1])
   const op=binary.get(name)
+  const arity=name==='OfNat.ofNat'||name==='Neg.neg'?3:operators.has(name)||relations.has(name)?op[0]:0
+  if(arity){
+   if(args.length!==arity)return name+' …'
+   if(!dictionary(z,name,args))unchecked=true
+   if(name==='OfNat.ofNat')return sub(args[1])
+   if(name==='Neg.neg')return depth===6?'−'+sub(args[2]):'(−'+sub(args[2])+')'
+  }
   if(name==='Or'&&depth<6&&args.length===2)return '('+sub(args[0])+' ∨ …)'
   if(op&&args.length===op[0]){
    const text=sub(args.at(-2))+' '+op[1]+' '+sub(args.at(-1))
@@ -155,7 +163,8 @@ function preview(z,path){
   }
   return 'Expression'
  }
- return show(node,6)
+ const text=show(node,6)
+ return unchecked?text+' *':text
 }
 
 export function proofFlow(host,z,inputs,visit){
@@ -179,6 +188,19 @@ export function proofFlow(host,z,inputs,visit){
  }
  const selected={reductions:1n,cases:1n,locals:1n}
  let current,selection
+ // Lists the reader opened or closed, by their titles. Every selection
+ // rebuilds the panel, so their state is kept here.
+ const folds=new Map()
+ const foldKey=fold=>{
+  const titles=[]
+  for(let d=fold;d!==host;d=d.parentElement.closest('details'))titles.unshift(d.firstChild.textContent)
+  return titles.join(' / ')
+ }
+ const listed=()=>[...host.querySelectorAll('details')].filter(d=>!d.closest('.flowCall'))
+ host.onclick=event=>{
+  const fold=event.target.closest('summary')?.parentElement
+  if(fold&&fold!==host&&!fold.closest('.flowCall'))folds.set(foldKey(fold),!fold.open)
+ }
  function add(parent,tag,text){
   const element=document.createElement(tag)
   element.textContent=text
@@ -431,11 +453,15 @@ export function proofFlow(host,z,inputs,visit){
   }
   branch(selected.tree,list,0)
   if(selected.tree.children){
-   const toggle=add(panel,'button','Expand all terms')
+   const toggle=add(panel,'button',folds.get('all terms')?'Collapse terms':'Expand all terms')
    toggle.type='button'
    toggle.onclick=()=>{
     const expand=toggle.textContent==='Expand all terms'
-    for(const fold of list.querySelectorAll('details'))fold.open=expand||fold.parentNode===list
+    for(const fold of list.querySelectorAll('details')){
+     fold.open=expand||fold.parentNode===list
+     folds.set(foldKey(fold),fold.open)
+    }
+    folds.set('all terms',expand)
     toggle.textContent=expand?'Collapse terms':'Expand all terms'
    }
   }
@@ -642,7 +668,11 @@ export function proofFlow(host,z,inputs,visit){
   const position=add(host,'details','')
   add(position,'summary','Exact route · node '+selection.node)
   add(position,'code',current)
-  add(host,'p','Structural previews omit arguments. Counts include nested types. Only recognized eliminations are shown. Slots use Lean 4.33.1 conventions. Select any label to inspect its exact term.')
+  add(host,'p','Structural previews omit arguments. A label ending in * contains an operation whose definition was not checked here. Counts include nested types. Only recognized eliminations are shown. Slots use Lean 4.33.1 conventions. Select any label to inspect its exact term.')
+  for(const fold of listed()){
+   const open=folds.get(foldKey(fold))
+   if(open!==undefined)fold.open=open||!!fold.querySelector('[aria-current]')
+  }
  }
  return render
 }
