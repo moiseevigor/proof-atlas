@@ -81,6 +81,19 @@ async function check(){
       assert.equal(selected(),path)
       assert.equal(await page.locator('.termTree .active').getAttribute('data-route'),path)
     }
+    const composition=flow.locator('.composition')
+    const branch=label=>composition.locator('.flowBranches button').filter({has:page.locator('small').getByText(label,{exact:true})})
+    await inspect(composition.locator('.premiseList button').filter({hasText:'Original proof'}))
+    const split=selected()
+    assert.equal(split,'value'+'/body'.repeat(6)+'/arg/body/body')
+    for(let i=0;i<4;i++){
+      await inspect(branch('Right'))
+      assert.equal(selected(),split+'/arg/body'.repeat(i+1))
+    }
+    await inspect(branch('Left'))
+    await inspect(composition.locator('.premiseList button').filter({hasText:'Elimination'}))
+    assert.equal(selected(),split+'/arg/body'.repeat(4)+'/fn/arg/body/fn/fn/fn')
+    await page.goto(base+'gallery/twin-primes/reader/#book=0&claim=0&mode=geometry&view=tree&id=0&route=value')
     await inspect(flow.getByRole('button',{name:/odd :/}))
     const odd=selected()
     await flow.getByText('Trace uses of odd').click()
@@ -88,9 +101,9 @@ async function check(){
     await inspect(flow.locator('.flowSelection'))
     assert.equal(selected(),odd)
     await page.reload()
-    await flow.locator('.flowBranches:not([data-layout])').waitFor()
+    await flow.locator('section:not(.composition) > .flowBranches:not([data-layout])').waitFor()
     for(let i=1;i<=5;i++){
-      await inspect(flow.locator('.flowBranches:not([data-layout]) > div').first().locator('button').first())
+      await inspect(flow.locator('section:not(.composition) > .flowBranches:not([data-layout]) > div').first().locator('button').first())
       assert.equal(await flow.locator('.flowBar span').last().innerText(),i+' / 5')
       if(i<5)await inspect(flow.getByRole('button',{name:'Next case split'}))
     }
@@ -98,7 +111,7 @@ async function check(){
     await page.setViewportSize({width:360,height:830})
     assert.equal(await flow.locator('.flowBar span').last().innerText(),'5 / 5')
     assert.ok(await flow.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
-    await inspect(flow.locator('.flowBranches:not([data-layout]) > div').last().locator('button').last())
+    await inspect(flow.locator('section:not(.composition) > .flowBranches:not([data-layout]) > div').last().locator('button').last())
     assert.match(await flow.locator('.flowCall').innerText(),/Eq.ndrec/)
     const transport=flow.locator('section').filter({hasText:'Equality transport'}).first()
     assert.equal(await transport.locator('.flowBar span').innerText().then(s=>s.split(' / ')[1]),'6')
@@ -107,6 +120,16 @@ async function check(){
     await inspect(flow.locator('.flowCall details button').first())
     await page.setViewportSize({width:1280,height:840})
     await page.goto(base+'gallery/collatz/reader/#book=0&claim=0&mode=geometry&view=tree&id=0&route=value')
+    for(const width of [1280,360]){
+      await page.setViewportSize({width,height:830})
+      await inspect(branch('Successor'))
+      assert.equal(selected(),'value/body/fn/arg/body/body/body')
+      await page.reload()
+      await inspect(composition.getByRole('button',{name:/Return to inference · Successor/}))
+      assert.equal(selected(),'value/body')
+      assert.ok(await composition.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+    }
+    await page.setViewportSize({width:1280,height:840})
     await inspect(flow.getByRole('button',{name:/Induction hypothesis/i}))
     assert.equal(selected(),'value/body/fn/arg/body')
     assert.equal(await flow.getByRole('button',{name:/Inside successor branch/i}).getAttribute('data-route'),'value/body/fn/arg')

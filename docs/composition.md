@@ -44,3 +44,22 @@ NODE_PATH="$PWD/site/node_modules" node tests/recursors.mjs /path/to/moiseevigor
 ```
 
 The Chrome test mounts the reader component at 360 px, selects each square, checks the exact active rule and returns to its parent. It also checks the previous 86 elimination links. The source scripts and packets are external to this repository.
+
+## Following cases from the result
+
+The interactive reader follows the major argument and the supplied branches
+of a saturated elimination. A branch has two useful positions. Its input
+link opens the original argument, and its body link enters the expression
+under leading binders and local definitions. The return link identifies
+the role of the branch. When several uses lead to one local definition,
+the reader lists the reached uses separately. The arithmetic interpreter
+still uses the original traversal described above.
+
+The two gallery fixtures in `tests/recursors.mjs` illustrate the limits.
+For `middleOfTwins`, the traversal reaches all five disjunction splits and
+six equality transports. The transport can itself return a function. Its
+later arguments are outside the elimination. For `powersReachOne`, the
+traversal reaches the outer induction. The full term index counts eleven
+splits. The other ten remain accessible through the case navigator.
+These counts measure paths through recognized syntax. They give no estimate
+of how much of the mathematical reasoning a reader understands.

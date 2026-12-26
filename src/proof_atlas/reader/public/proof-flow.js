@@ -160,17 +160,24 @@ function preview(z,path){
 
 export function proofFlow(host,z,inputs,visit){
  const index=stepIndex(z)
- const argument=composition(z)
- const certificates=argument.rows.filter(r=>r.name===linear+'lt_irrefl').map(r=>certificate(z,r.route)).filter(Boolean)
+ // Keep arithmetic interpretation restricted to its original premise rules.
+ const arithmetic=composition(z)
+ const argument=index.cases.total||index.reductions.total?composition(z,1536,index):arithmetic
+ const certificates=arithmetic.rows.filter(r=>r.name===linear+'lt_irrefl').map(r=>certificate(z,r.route)).filter(Boolean)
  const strategies=new Map()
  for(const c of certificates){
-  try{strategies.set(c,strategy(z,argument,c))}catch{strategies.set(c,null)}
+  try{strategies.set(c,strategy(z,arithmetic,c))}catch{strategies.set(c,null)}
  }
  const byRoute=new Map(argument.rows.map(row=>[row.route,row]))
  const squares=argument.rows.filter(row=>row.name==='sq_nonneg')
+ const consumers=new Map()
  const sources=new Map()
  for(const step of argument.rows){
   for(const edge of step.edges){
+   if(byRoute.has(edge.target)){
+    if(!consumers.has(edge.target))consumers.set(edge.target,[])
+    consumers.get(edge.target).push({parent:step,role:edge.role})
+   }
    if(edge.role!=='Function'&&edge.role!=='Binder')continue
    const ref=follow(z,edge.role==='Function'?edge.path:step.route)
    const binder=ref.scope[z.payloads[ref.node].index]
@@ -490,8 +497,15 @@ export function proofFlow(host,z,inputs,visit){
   for(const row of rows){
    if((current===row.route||current.startsWith(row.route+'/'))&&row.route.length>=step.route.length)step=row
   }
-  if(step.parent){
-   link(group,'Return to inference',byRoute.get(step.parent).title,step.parent)
+  const parents=consumers.get(step.route)||[]
+  if(parents.length===1){
+   const {parent,role}=parents[0]
+   link(group,'Return to inference · '+role,parent.title,parent.route)
+  }else if(parents.length){
+   const list=add(group,'details','')
+   list.open=true
+   add(list,'summary','Uses reached · '+parents.length)
+   parents.forEach(({parent,role},i)=>link(list,'Use '+(i+1)+' · '+role,parent.title,parent.route))
   }
   link(group,step.title||'Unresolved inference',step.name||step.opaque||preview(z,step.route),step.route)
   if(step.name){
@@ -503,7 +517,21 @@ export function proofFlow(host,z,inputs,visit){
    if(step.name==='Mathlib.Tactic.Linarith.lt_irrefl')add(group,'p',term(2)+' < '+term(2))
   }
   if(step.route!==rows[0].route)link(group,'Return to result',rows[0].title,rows[0].route)
-  if(step.edges.length){
+  if(step.elimination){
+   const [major,...branches]=step.edges
+   link(group,major.role,preview(z,major.path),major.path)
+   if(branches.length){
+    const fork=add(group,'div','')
+    fork.className='flowBranches'
+    if(branches.length!==2)fork.dataset.layout='stack'
+    for(const {role,path,target} of branches){
+     const column=add(fork,'div','')
+     const row=byRoute.get(target)
+     link(column,role,row?.title||row?.opaque||preview(z,target),target)
+     if(path!==target)link(column,'Branch inputs',preview(z,path),path)
+    }
+   }else add(group,'p','No constructor branches.')
+  }else if(step.edges.length){
    const premises=add(group,'div','')
    premises.className='premiseList'
    for(const {role,path,target} of step.edges){
@@ -714,7 +742,7 @@ register('Mathlib.Tactic.FieldSimp.eq_mul_of_eq_eq_eq_mul',12,'Rewrite a product
 register('Mathlib.Tactic.FieldSimp.subst_add',13,'Rewrite a sum of fractions','First rewrite','Second rewrite','Third rewrite','Fourth rewrite')
 
 // Routes, not node IDs, distinguish repeated uses under different binders.
-export function composition(z,limit=1536){
+export function composition(z,limit=1536,index=null){
  const rows=[],seen=new Set()
  function descend(path){
   let node=follow(z,path).node
@@ -738,6 +766,8 @@ export function composition(z,limit=1536){
   const {node,scope}=follow(z,route)
   const call=applicationSpine(z,route)
   const rule=call&&compositionRules.get(call.name)
+  // Only saturated occurrences in the same packet may introduce branches.
+  const elimination=index?.ruleAt(node)
   function edge(role,path,recurse=true){
    if(recurse&&rows.length>=limit)truncated=true
    const target=recurse&&rows.length<limit?enqueue(path,route,role):path
@@ -770,6 +800,25 @@ export function composition(z,limit=1536){
      edge('Last input',route+'/arg',false)
     }
    }
+  }else if(elimination){
+   const {name,arity,major,branches}=elimination
+   const arg=i=>route+'/fn'.repeat(arity-1-i)+'/arg'
+   row.name=name
+   row.elimination=true
+   const induction=branches.some(([, ,roles])=>roles.includes('ih'))
+   row.title=!branches.length?'Empty elimination':
+    induction&&name.startsWith('Nat.')?'Induction on a natural number':
+    induction?'Recursive elimination':branches.length>1?'Split into cases':
+    name.startsWith('Eq.')?'Transport along equality':'Single case'
+   edge(branches.length>1?'Split on':'Major premise',arg(major))
+   for(const [slot,ctor] of branches)edge(labels.get(ctor)||ctor,arg(slot))
+  }else if(index&&call&&rules.has(call.name)&&call.args.length>rules.get(call.name).arity){
+   // Further application is separate from the saturated elimination.
+   const extra=call.args.length-rules.get(call.name).arity
+   const prefix=route+'/fn'.repeat(extra)
+   row.title='Apply the elimination result'
+   edge('Elimination',prefix)
+   edge('Last input',route+'/arg',false)
   }else if(call?.name==='Mathlib.Tactic.FieldSimp.NF.eval_cons_mul_eval_cons_neg'&&call.args.length===9){
    row.title='Cancel opposite powers'
    row.name=call.name

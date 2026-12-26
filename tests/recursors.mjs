@@ -26,6 +26,14 @@ for(const [name,[arity,major,branches]] of catalogue){
  assert.equal(index[key].total,1n)
  assert.equal(index[key].at(1n),'value/fn')
  const positions=slots(index.ruleAt(z.value-2))
+ const exact=call(name,arity)
+ const root=composition(exact,1536,stepIndex(exact)).rows[0]
+ assert.equal(root.name,name)
+ assert.deepEqual(root.edges.map(e=>e.path),positions.map(i=>'value'+'/fn'.repeat(arity-1-i)+'/arg'))
+ const applied=composition(z,1536,index)
+ assert.equal(applied.rows[0].elimination,undefined)
+ assert.equal(applied.rows[1].route,'value/fn')
+ assert.equal(applied.rows[1].name,name)
  assert.equal(new Set(positions).size,branches.length+1)
  for(const i of positions)assert.ok(i>=0&&i<arity&&Number.isInteger(i))
 }
@@ -42,6 +50,20 @@ for(const [name,n,roles] of [['List.casesOn',5,['input','input']],['List.rec',5,
  const z=call(name,n)
  assert.deepEqual(stepIndex(z).ruleAt(z.value).branches[1][2],roles)
 }
+// A branch with a binder keeps both the lambda and the exact body.
+const split=call('Or.casesOn',6)
+const right=split.children[split.value][1]
+split.kind.push(0,6)
+split.payloads.push({index:0},{binderName:'h'})
+split.children.push([],[right,split.kind.length-2])
+split.children.push([split.children[split.value][0],split.kind.length-1])
+split.payloads.push({})
+split.value=split.kind.push(5)-1
+const proof=composition(split,1536,stepIndex(split))
+assert.deepEqual(proof.rows[0].edges.at(-1),{role:'Right',path:'value/arg',target:'value/arg/body'})
+assert.equal(proof.rows.at(-1).edges[0].path,'value/arg')
+assert.equal(composition(split,1,stepIndex(split)).truncated,true)
+assert.equal(composition(split).rows.length,1)
 // A shared proof argument retains a distinct occurrence in each premise.
 const chain=call('Eq.trans',6)
 chain.children[chain.value][1]=chain.children[chain.value-2][1]
@@ -167,6 +189,35 @@ assert.equal(formula(fixture(1),'type/fn/arg'),'(((−(1)) ^ 2) + (1 ^ 2))')
 assert.equal(arithmeticTree(fixture(2),'type/fn/arg'),undefined)
 assert.equal(formula(fixture(2),'type/fn/arg'),'…')
 assert.equal(formula(fixture(3),'type/fn/arg'),'(2 × 3)')
+// Compare result-directed traversal to the independent whole-term index.
+// The Collatz example also contains nested cases outside recognized premises.
+for(const [module,count,splits,transports] of [['Collatz',10,1,0],['Twins',43,5,6]]){
+ const z=JSON.parse(gunzipSync(readFileSync(new URL('../site/editions/'+module+'.json.gz',import.meta.url)))).packet
+ const index=stepIndex(z)
+ const {rows,truncated}=composition(z,1536,index)
+ assert.equal(truncated,false)
+ assert.equal(rows.length,count)
+ const found=rows.filter(r=>r.elimination)
+ assert.equal(found.filter(r=>r.name==='Eq.ndrec').length,transports)
+ assert.equal(found.length,splits+transports)
+ for(const row of found){
+  const group=row.name==='Eq.ndrec'?index.reductions:index.cases
+  assert.equal(group.at(group.enclosing(row.route)),row.route)
+  for(const edge of row.edges){
+   assert.ok(edge.target===edge.path||edge.target.startsWith(edge.path+'/'))
+   assert.ok(rows.some(r=>r.route===edge.target))
+   follow(z,edge.target)
+  }
+ }
+ if(module==='Twins'){
+  assert.equal(index.cases.total,5n)
+  assert.equal(index.reductions.total,6n)
+ }else{
+  assert.equal(index.cases.total,11n)
+  assert.equal(rows[0].name,'Nat.recAux')
+  assert.deepEqual(rows[0].edges.map(e=>e.target),['value/body/arg','value/body/fn/fn/arg','value/body/fn/arg/body/body/body'])
+ }
+}
 if(!process.argv[2])process.exit(0)
 
 const read=path=>readFileSync(process.argv[2]+path)
