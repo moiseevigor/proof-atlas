@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lean-proof-atlas"
-version = "0.130.0"
+version = "0.131.0"
 readme = "README.md"
 authors = [{name = "Igor Moiseev"}]
 description = "Standalone manuscript and Lean evidence reader for ProofAtlas/2 projects"
