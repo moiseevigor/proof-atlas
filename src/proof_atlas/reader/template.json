@@ -5,6 +5,7 @@
   "KaTeX-LICENSE.txt",
   "PDFjs-LICENSE.txt",
   "app.js",
+  "correspondence.js",
   "article-evidence.js",
   "bindings.js",
   "judgments.js",

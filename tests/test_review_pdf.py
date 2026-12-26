@@ -205,6 +205,9 @@ Following discussion.
 
     @unittest.skipUnless(shutil.which("tectonic"), "needs Tectonic")
     def test_pdf(self):
+        terms = json.loads((self.data / "atlas.json").read_bytes())
+        terms[0]["scope"] = "R ⊂ {x·n₀ ≥ 0}"
+        (self.data / "atlas.json").write_text(json.dumps(terms))
         ((_, path, counts),) = review_pdf.write(self.data, self.root / "out")
         self.assertTrue(path.read_bytes().startswith(b"%PDF"))
         self.assertEqual((counts["missing_glyphs"], counts["undefined_references"]), (0, 0))

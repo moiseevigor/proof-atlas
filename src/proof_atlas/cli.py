@@ -295,6 +295,11 @@ def main():
     inspect.add_argument("--html", type=Path, help="Write an offline kernel report with expression navigation")
     inspect.add_argument("--lean", default="lean")
     commands.add_parser("reader-path", help="print the shared template directory")
+    coverage = commands.add_parser("coverage", help="Compare statement-level correspondence across editions")
+    coverage.add_argument("project", type=Path)
+    coverage.add_argument("--book", type=int, default=0)
+    coverage.add_argument("--previous", type=Path, help="Older edition or archived coverage JSON")
+    coverage.add_argument("--json", action="store_true", help="Export the complete coverage snapshot")
     copies = commands.add_parser("review-pdf", help="typeset each article beside its ideas and its Lean statements")
     copies.add_argument("project", type=Path)
     copies.add_argument("output", type=Path, help="new folder for the PDFs")
@@ -451,10 +456,13 @@ def main():
                 "check-reviews",
                 "replay",
                 "review-pdf",
+                "coverage",
             ):
                 source = args.project
                 if getattr(args, "add", False) and not source.is_dir():
                     raise ValueError("--add needs an edition folder, not an archive")
+                if args.command == "review-pdf" and not source.is_file() and not (source / "atlas.config.json").exists():
+                    raise ValueError(f"{source}: missing atlas.config.json. Check the atlas build for errors, complete it, and select its data folder before review-pdf.")
                 args.project = stack.enter_context(project_source(source))
                 if args.command in ("serve", "check"):
                     print(
@@ -744,12 +752,42 @@ def dispatch(args):
             if args.review:
                 study.apply_review(result, json.loads(args.review.read_bytes()))
             print(json.dumps(result, ensure_ascii=False, indent=2))
+    elif args.command == "coverage":
+        from .correspondence import changes, report
+
+        def snapshot(folder):
+            validate(folder, packets=True)
+            books = json.loads((folder / "books.json").read_bytes())
+            if not 0 <= args.book < len(books) or not all("correspondences" in x for x in books[args.book]["claims"]):
+                raise ValueError("Select an article with per-link correspondence records")
+            return report(books[args.book])
+
+        result = snapshot(args.project)
+        if args.previous:
+            if args.previous.suffix == ".json":
+                old = json.loads(args.previous.read_bytes())
+            else:
+                with project_source(args.previous) as previous:
+                    old = snapshot(previous)
+            if old["article"] != result["article"]:
+                raise ValueError("Choose two editions of the same article")
+            result["previous"] = old["edition"]
+            result["previousTotals"] = old["totals"]
+            result["changes"] = changes(old, result)
+        if args.json:
+            print(json.dumps(result, indent=2, ensure_ascii=False))
+        else:
+            print(result["edition"], result["totals"])
+            for label, row in result["statements"].items():
+                print(label, row["relation"], row["counts"], "target unmet" if row["unmet"] else "")
+            for key, (before, after) in result.get("changes", {}).items():
+                print(key, before, "->", after)
     elif args.command == "review-pdf":
         from . import review_pdf
 
         if args.add and (args.tex or args.lean):
             raise ValueError("--add takes PDFs made from the edition alone, without --tex or --lean: the project's own files stay out of what is shared")
-        validate(args.project)
+        validate(args.project, refreshing_review=True)
         made = review_pdf.write(args.project, args.output, books=args.book, link=args.link, lean=args.lean, folder=args.folder, tex=args.tex)
         if args.add:
             review_pdf.add(args.project, made)

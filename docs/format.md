@@ -79,3 +79,46 @@ One object for each Lean theorem: `name`, `title`, `scope`, `claim`, `at`, `modu
 ## Scripts
 
 Data holds no scripts. A project's maintainers may add guides of their own with `"guides": true` and a `guides.js` that exports the names in the reader's `no-guides.js`.
+
+## Article correspondence and coverage
+
+An article can set `edition` to its manuscript edition identifier and include
+`correspondences` on **every** claim, in the same order as `ids`. Use an empty
+array for unlinked statements. Each row owns its `label` (claim ID), `term`
+(index), `name`, `title`, `scope`, and `relation` (statement, part or ingredient).
+Reuse the same packet across claims. Keep the scope and range on each row.
+Store inclusive 1-based `first`, `last` and the exact `quote` joined with LF,
+or omit all three. Ranges belong to the statement or a span in `proofs`.
+
+Use `proof_atlas.correspondence.type_hash(packet)` as `typeHash`. Keep the type
+digest at scope preparation in `scopeTypeHash`. Unpinned and mismatched links
+remain visible and contribute no current relation. This compares serialized
+kernel types structurally. It does not test definitional equality, interpret
+prose or verify the bodies of constants referenced in a type.
+
+- Claim `target` has `relation`, positive integer `priority` (1 first), and `note`.
+- Claim `clauses` maps item labels to inclusive line pairs. Link `clauses` names
+  the items covered. Even a statement link restricted to items counts at most
+  as part for the enclosing claim. Whole-claim links imply no item counts.
+- Link `assumptions` lists extra hypotheses. Omission means unassessed.
+  `alternatives` lists editorial alternatives for the particular argument.
+- Set `fingerprint` with `correspondence.fingerprint(row)`. A human `review`
+  records `reviewer`, ISO `date`, `edition`, the reviewed `fingerprint` and
+  `verdict` (agree, dispute or uncertain). Retain the original review when
+  rebuilding. A changed link or edition makes it stale. Authorship is reported.
+- Set `book["coverage"] = correspondence.report(book)["totals"]` to enable the
+  reader report. It counts the strongest current relation once per statement.
+  The citation view follows indexed statement references, including cycles.
+  A gap means no current statement-level link. It does not imply a missing proof.
+
+Run `proof-atlas coverage DATA --json > snapshot.json`, then
+`proof-atlas coverage NEXT --previous snapshot.json`. Both editions may be
+folders or archives. Compare the same book index. JSON snapshots are local
+records supplied by the editor and include manuscript excerpts. The comparison
+lists changes to strongest relations, including gains and losses.
+
+New review copies carry a digest of rendering inputs. Run
+`proof-atlas review-pdf DATA NEW_OUTPUT_DIR --add` after changing those inputs.
+On typesetting failure inspect the retained TeX and the indicated link or
+definition. Old editions without correspondence records and without an input
+digest retain their original article-only check.

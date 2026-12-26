@@ -49,7 +49,7 @@ def verify_packet(path, term, terms):
     return packet
 
 
-def validate(directory, *, packets=False):
+def validate(directory, *, packets=False, refreshing_review=False):
     """Return the project manifest. Embedded copies of reader files never win."""
     root = Path(directory)
     if not (root / "atlas.config.json").is_file():
@@ -88,6 +88,14 @@ def validate(directory, *, packets=False):
         raise ValueError("Missing annotations pin")
     terms = json.loads((root / "atlas.json").read_bytes())
     books = json.loads((root / "books.json").read_bytes())
+    from . import correspondence
+    correspondence.validate(root, books, terms)
+    if config.get("review") and not refreshing_review:
+        from .review_pdf import inputs
+        pin = inputs(root)
+        for copy in config["review"].values():
+            if copy.get("inputs") != pin and ("inputs" in copy or any("coverage" in b for b in books)):
+                raise ValueError("Stale or unbound review PDF. Regenerate it with review-pdf --add.")
     sources = check_quotes(books, terms, root)
     if not bounds and (root / "bounds.json").is_file():
         raise ValueError("Missing bounds pin")

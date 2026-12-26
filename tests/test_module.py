@@ -25,12 +25,13 @@ class ModuleTest(unittest.TestCase):
         self.assertFalse(atlas.uses({"contract": "ProofAtlas/1"}))
         self.assertIsNone(atlas.read("../reader/LICENSE"))
         self.assertIsNone(atlas.read("atlas.json"))
-        self.assertEqual(atlas.about()["version"], "dcc089a6e384")
+        self.assertEqual(atlas.about()["version"], "dff83c73ed10")
         # Substitute the imported digests to check the other 85 assets.
         upstream = atlas.template()["files"] | {
             "manuscript-reviews.js": "6fd03946a1d8c8f93097b5f3294ba67521346b7f3b6e21aa51e4fdbe4e2ab416",
             "call-inputs.js": "e55a8dd7dc73d757e43cb26f0a5dd5735c5aeee1251171a23b11a7a046c11aad",
             "style.css": "daa031490b9af4e97396f46f83ef67273626e769235bd340ca670e4592d6ac1b",
+            "coverage.js": "de8b52be0fd21c6521a7285bac6bf6aa5c88a834c974feabbbb2b0b0ea02704c",
             "app.js": "e6d32d3eb761b4c721ee5227e90faa537f5641f778b6f5628482f759a7098db8",
             "inputs.js": "5707df4c6d991143027efcf60866cfe9c02279d259d67b22a1e14bea0db15a28",
             "finder.js": "cf493c012dc964f1ea7e3183ac6a70fa0ce8b047fab2cf3994d03a3e3174cca0",
@@ -49,12 +50,13 @@ class ModuleTest(unittest.TestCase):
         upstream.pop("recursors.js")
         upstream.pop("proof-flow.js")
         upstream.pop("standard-arithmetic.js")
+        upstream.pop("correspondence.js")
         upstream.pop("bindings.js")
         upstream.pop("judgments.js")
         self.assertEqual(
             hashlib.sha256(json.dumps(upstream, sort_keys=True).encode()).hexdigest()[:12], "ca11668b129e"
         )
-        self.assertEqual(len(atlas.template()["files"]), 107)
+        self.assertEqual(len(atlas.template()["files"]), 108)
         bodies = {key: (self.data / key).read_bytes() for key in atlas.INDEX}
         atlas.check(rows, bodies.__getitem__)
         bodies["books.json"] += b" "

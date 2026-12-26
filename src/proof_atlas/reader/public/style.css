@@ -1,4 +1,29 @@
 @charset "UTF-8";
+.se2_atlas .coverageReport {
+  overflow-wrap: anywhere;
+}
+.se2_atlas .coverageReport summary, .se2_atlas .coverageReport section {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.se2_atlas .coverageReport summary {
+  cursor: pointer;
+}
+.se2_atlas .coverageReport small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+.se2_atlas .coverageReport button {
+  max-width: 100%;
+  margin: 4px 0;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.se2_atlas .coverageReport p {
+  margin: 8px 0;
+}
 .se2_atlas .guide {
   display: none;
 }

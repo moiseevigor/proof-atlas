@@ -31,6 +31,8 @@ greek = lambda c: "GREEK" in unicodedata.name(c, "")
 
 ACCENT = {"\u0307": "dot", "\u0308": "ddot", "\u0304": "bar", "\u0302": "hat", "\u0303": "tilde"}
 def math(s):
+    # Escape literal text before generating any TeX grouping braces.
+    s = s.replace("{", r"\{").replace("}", r"\}").replace("$", r"\$")
     s = re.sub("(.)([\u0302-\u0304\u0307\u0308])", lambda m: rf"\{ACCENT[m[2]]}{{{m[1]}}}", s)      # a combining accent typed after its letter: the math font has none
     s = re.sub(r"_([A-Za-z]{2,})", r"_{\\mathrm{\1}}", s)
     s = re.sub(f"([{SUBS}]+)", lambda m: "_{" + m[1].translate(SUB) + "}", s); s = re.sub(f"([{SUPS}]+)", lambda m: "^{" + m[1].translate(SUP) + "}", s)
@@ -62,7 +64,7 @@ def prose(s):
         out.append(pre + "$" + math(body) + "$" + post + tail)
     ws, depth = s.split(" "), 0
     for i, w in enumerate(ws):
-        num = re.fullmatch(r"[(\[]?\d[\d.]*[)\],]*", w)
+        num = re.fullmatch(r"[(\[]?\d[\d.]*[)\]},.]*", w)
         if mathy(w) or (depth > 0 and re.fullmatch(r"[\w(),.\[\]−+*/]{1,4}", w)) or (run and num) or (num and i + 1 < len(ws) and ws[i + 1][:1] in "=<>≤≥+−" and ws[i + 1]): 
             run.append(w); depth += sum(w.count(c) for c in "([") - sum(w.count(c) for c in ")]")
             if depth <= 0 and w[-1:] in ",.;:?!": flush(); depth = 0
@@ -370,18 +372,36 @@ def lean(c, x, passage=False):
     out = [rf"\colhead{{{'In the text' if passage else 'What Lean proves'} · {len(x['ids'])} result{'s' if len(x['ids']) > 1 else ''}}}" + (rf"\level{{{prose(label)}}}" if label else "")]
     if x["scope"]: out.append(rf"\leancovers{{{prose(x['scope'])}}}")
     repeat = []; lo, hi, free, put = x["line"], x["end"], [], []
+    local = {}
+    for edge in x.get("correspondences", []):
+        i = edge["term"]
+        label = edge["relation"]
+        if edge.get("clauses"):
+            label += " · item " + ", ".join(edge["clauses"])
+        if not edge.get("first"):
+            label += " · missing line range"
+        else:
+            label += f" · lines {edge['first']}-{edge['last']}"
+        if edge.get("scopeTypeHash") != edge["typeHash"]:
+            label += " · check Lean type"
+        local[i] = dict(decls[i], at=edge.get("first", 0), title=edge["title"],
+                        scope=label + ". " + edge["scope"])
     for i in x["ids"]:
-        d = decls[i]; n = place(d["at"], lo, hi) if d["source"] == bk["file"] and lo <= d["at"] <= hi else None
+        d = local.get(i, decls[i]); n = place(d["at"], lo, hi) if d["source"] == bk["file"] and lo <= d["at"] <= hi else None
         (put if n else free).append((n or (0, 0), d["line"], i))
     brief = []
-    if len(free) > 6: free, brief = [], sorted(free)      # many supporting results: names and links, so that the sheet stays readable
+    if len(free) > 6 and not local: free, brief = [], sorted(free)      # many supporting results: names and links, so that the sheet stays readable
     if free and put and any(i not in seen for _, _, i in free): out.append(r"\leanwhere{About the statement as a whole:}")
     for k, (n, _, i) in enumerate(sorted(free) + sorted(put)):
-        d = decls[i]; again = seen.get(i)
+        d = local.get(i, decls[i]); again = seen.get(i)
+        out.append("% Atlas link " + " ".join((x["id"] + " -> " + d["name"]).split()) + "\n")
         if again is None: count += 1; seen[i] = count
         if free and put and k == len(free) and any(j not in seen for _, _, j in put) and out[-1].endswith(('onepiece}', '4.2mm}')): out.append(r"\leanwhere{At a marked clause:}")
         if n == (0, 0) and top: n = top      # about the statement as a whole: its number stands at the head of the statement
         if n != (0, 0): marks.setdefault(n, set()).add(seen[i])
+        if again is not None and local:
+            out.append(rf"\leanrepeat{{\leanagain{{{again}}}{{{prose(d['title'])}}}}}\leansays{{{prose(d['scope'])}}}")
+            continue
         if again is not None: repeat.append(rf"\leanagain{{{again}}}{{{prose(d['title'])}}}"); continue
         url = f"{o.link}{urllib.parse.quote(f'book={o.book}&claim={c}&id={i}&mode=lean', safe='')}" if o.link else ""
         used, sig = signature(d); file = d["module"].split(".")[-1] + ".lean"; space = spaces.get((file, d["line"]), ""); known = {k: v for u in used for k, v in typed(lex(u)).items()}; around = set().union(*(bound(lex(v)) for v in used)) if used else set(); name = esc(d["name"]).replace(".", r".\allowbreak ").replace(r"\_", r"\_\allowbreak ")
@@ -414,6 +434,7 @@ def definitions():
     got = sorted(wanted.values(), key=lambda v: (v[0].split(".")[-1].lower(), v[1])); out = [r"\sheetsection{The Lean definitions used above}{The meaning of a Lean statement rests on these. Each is copied from the project's files.}"]
     for name, f, ln, doc, src, _ in got:
         vs = [v for s in scope(((o.edition / "lean" if f in own else o.lean) / f).read_text().split("\n"), ln - 1) for v in s]
+        out.append("% Atlas definition " + " ".join(name.split()) + "\n")
         out.append(rf"\defhead{{{f}:{ln}}}{{{esc(name)}}}" + (rf"\leansays{{{prose(doc)}}}" if doc else "") + code(src, file=f, space=spaces[f, ln], extra={n for v in vs for n in bound(lex(v))}, types={k: ty for v in vs for k, ty in typed(lex(v)).items()}) + rf"\deffoot{{{esc(f)}, line {ln}{'' if f in own else ' · from the project folder, not in the atlas'}}}")
     return "\n".join(out) if got else "", len(got)
 

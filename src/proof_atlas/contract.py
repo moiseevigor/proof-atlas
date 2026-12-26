@@ -212,6 +212,13 @@ def check(rows, body, *, reference_policy=None):
                 f"is not the SHA-256 of read/{key}.html in this version",
             )
 
+    if any("coverage" in b or any("correspondences" in x for x in b["claims"]) for b in books):
+        from .correspondence import validate
+        try:
+            validate(None, books, decls)
+        except (KeyError, AttributeError, IndexError, TypeError) as error:
+            raise ValueError(f"books.json: malformed correspondence ({error})") from error
+
     need(conf.get("schema") == CONTRACT, CONFIG, "schema", f"must be {CONTRACT!r}")
     need(text(conf.get("name")), CONFIG, "name", "must be the atlas's name")
     need(

@@ -120,13 +120,20 @@ function annotate(tokens){
  }
 }
 export function annotateClaim(prose,c,terms,lines,edition=false){
- const links=c.ids.map(id=>{
+ const links=c.correspondences?c.correspondences.filter(r=>r.first).map(r=>({...r,id:r.term})):c.ids.map(id=>{
   const t=terms[id]
   return {id,name:t.name,first:t.at,last:t.at+t.quote.split('\n').length-1}
  })
  const statement=prose.firstElementChild
  const special=c.id==='thm:first'&&edition&&firstTime(statement,links)
  annotate(special||align(statement,sourceTokens(lines,c.line,c.end),links))
+ if(c.correspondences&&c.proofs){
+  prose.querySelectorAll('.proof').forEach((block,i)=>{
+   const span=c.proofs[i]
+   if(span)annotate(align(block,sourceTokens(lines,...span),links))
+  })
+  return
+ }
  const proof=prose.querySelector('.proof')
  if(proof&&c.proof&&!c.assembled){
   const first=c.proof[0],last=lines.findIndex((line,i)=>i>=first-1&&line.includes('\\end{proof}'))+1

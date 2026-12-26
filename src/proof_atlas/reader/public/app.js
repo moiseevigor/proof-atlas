@@ -1,3 +1,4 @@
+import {coverageReport,forClaim} from './correspondence.js'
 import {judgments} from "./judgments.js"
 import {citations} from './citation-links.js'
 import {attachRounding} from './rounding.js'
@@ -562,8 +563,10 @@ function statement(i,j){
  let x=books[i].claims.concat(books[i].passages)[j]
  return action('<span>'+e(x.number)+'</span>'+e(x.title),'data-pick="'+i+','+j+'"','item '+(s.book===i&&s.claim===j?'chosen':''))
 }
+function reportButton(){return b.coverage?action('Coverage report','data-coverage-report'):''}
 function outline(expanded=false){
  let html='<div class="sectionTitle"><b>Reading order</b>'+action('Overview','data-intro')+'</div>'
+ html+=reportButton()
  story[s.book].groups.forEach(([start,title],n)=>{
    let end=story[s.book].groups[n+1]?.[0]??b.claims.length
    html+='<details '+(expanded||n===chapter?'open':'')+'><summary>'+e(title)+'</summary>'
@@ -637,10 +640,10 @@ function unavailableEdition(problem,lines){
  packet=null
 }
 function reviewKey(id,clause){
- return storage+b.sha+'/'+c.id+'/'+terms[id].sha+(clause?'/clause-v1/'+clause:'')
+ return storage+b.sha+'/'+c.id+'/'+terms[id].sha+(c.correspondences?.find(r=>r.term===id)?.fingerprint||'')+(clause?'/clause-v1/'+clause:'')
 }
 function description(id,clause){
- const term=terms[id]
+ const term=forClaim(b,c,terms[id],id)
  return {clause,clauseText:clause?clauseText($('reader'),clause):undefined,
   name:term.name,article:b.file,claim:c.id,moduleHash:term.hash,path:term.path,packetHash:term.sha,
   source:term.source,line:term.at,excerpt:term.quote,claimScope:c.scope,termScope:term.scope,
@@ -782,7 +785,7 @@ function paint(){
  for(const el of $('reader').querySelectorAll('[data-links]')){
   let ids=el.dataset.links.split(',').map(Number)
   el.classList.toggle('selectedLink',s.phrase?isSelected(el):ids.includes(s.id))
-  el.title=showCoverage?ids.map(id=>linkRole(el,id)+' · '+terms[id].title+' — '+verdict(id,el.dataset.clause)).join(' / '):''
+  el.title=showCoverage?ids.map(id=>linkRole(el,id)+' · '+forClaim(b,c,terms[id],id).title+' — '+verdict(id,el.dataset.clause)).join(' / '):''
   const group=(el.dataset.clause||'')+'/'+el.dataset.links
   if(showCoverage&&!seen.has(group)){
     el.tabIndex=0;el.setAttribute('role','button');seen.add(group)
@@ -793,8 +796,8 @@ function coverageList(ids=c.ids,kind='',clause){
  let title=kind?(kind==='selection'?'Selected text':labels[kind])+' · '+ids.length+(ids.length===1?' result':' results'):'Coverage · '+c.number
  if(clause==='branches'&&kind!=='selection')title='Inverse formula and consequences'
  let rows=ids.map(id=>{
-  const x=terms[id],marks=anchors(id).filter(el=>!clause||el.dataset.clause===clause)
-  const label=marks.length?[...new Set(marks.map(m=>linkRole(m,id)))].join(' / '):'Exact excerpt'
+  const x=forClaim(b,c,terms[id],id),marks=anchors(id).filter(el=>!clause||el.dataset.clause===clause)
+  const label=x.fingerprint&&!c.correspondences.find(r=>r.term===id).first?'No exact range':marks.length?[...new Set(marks.map(m=>linkRole(m,id)))].join(' / '):'Exact excerpt'
   return action('<b>'+e(x.title)+'</b><small>'+label+' · L'+x.at+' · '+e(verdict(id,clause))+'</small><span>'+e(x.scope)+'</span>','data-locate="'+id+'"'+(clause?' data-open-clause="'+clause+'"':''),'termRow '+(id===s.id?'chosen':''))
  }).join('')
  let empty=ids.length?'':'<p><b>No inline link in this selection.</b> This leaves its status unknown. '+action('See all results for this statement','data-list')+'</p>'
@@ -1171,7 +1174,7 @@ async function render(requestedReview){
  if(!all[s.claim])s.claim=story[s.book].start
  c=all[s.claim]
  if(!c.ids.includes(s.id))s.id=c.ids.find(k=>terms[k].name.endsWith('.'+preferred[s.book]))??c.ids[0]
- t=terms[s.id]
+ t=forClaim(b,c,terms[s.id],s.id)
 
  if(s.mode==='article'||(s.mode!=='geometry'&&main.dataset.panel==='map'))panel('article')
  else panel(main.dataset.panel)
@@ -1235,7 +1238,7 @@ async function render(requestedReview){
     if(serial!==sequence)return
     $('reader').dataset.key=key
     let idea=steps[c.id]||group[2]
-    $('reader').innerHTML='<div class="paperInner"><div class="kicker">'+e(story[s.book].title)+' &nbsp; / &nbsp; '+c.number+'</div><h1>'+e(c.title)+'</h1><p class="question">'+e(story[s.book].question)+'</p><div id="callerUse"></div><p class="guide">'+e(idea)+'</p><button class="strategy" data-strategy>'+(terms.length?'Proof strategy &amp; references':'Reading guide')+' →</button> &nbsp; <button class="strategy" data-evidence>Article evidence →</button><div class="legend"><button data-list>'+e(level(c))+' ↗</button><span>Linked</span><span>Selected</span>'+(config.guides&&c.id==='thm:first'?'<span>Conditional</span><span>Related</span>':'')+'</div><div class="prose">'+fragment+'</div><div class="continue">'+(t?action('See Lean evidence','data-mode="lean"'):'')+action('Next argument →','data-next')+'</div></div>'
+    $('reader').innerHTML='<div class="paperInner"><div class="kicker">'+e(story[s.book].title)+' &nbsp; / &nbsp; '+c.number+'</div><h1>'+e(c.title)+'</h1><p class="question">'+e(story[s.book].question)+'</p><div id="callerUse"></div><p class="guide">'+e(idea)+'</p><button class="strategy" data-strategy>'+(terms.length?'Proof strategy &amp; references':'Reading guide')+' →</button> &nbsp; <button class="strategy" data-evidence>Article evidence →</button><div class="legend">'+reportButton()+'<button data-list>'+e(level(c))+' ↗</button><span>Linked</span><span>Selected</span>'+(config.guides&&c.id==='thm:first'?'<span>Conditional</span><span>Related</span>':'')+'</div><div class="prose">'+fragment+'</div><div class="continue">'+(t?action('See Lean evidence','data-mode="lean"'):'')+action('Next argument →','data-next')+'</div></div>'
     $('reader').toggleAttribute('data-pinned',!!pinned)
     currentFragment=fragment
     citation.button($('reader').querySelector('.continue'),modal,s.book,s.claim,fragment)
@@ -1324,7 +1327,7 @@ async function render(requestedReview){
  }
  const linked=s.phrase?s.phrase.split(',').map(Number):c.ids
  const rest=c.ids.filter(id=>!linked.includes(id))
- const row=id=>action(e(terms[id].title),'data-witness="'+id+'"')
+ const row=id=>action(e(forClaim(b,c,terms[id],id).title),'data-witness="'+id+'"')
  const others=linked.filter(id=>id!==s.id),n=others.length+rest.length
  const judged=verdict(s.id,s.clause),open=['Needs review','Unreviewed'].includes(judged)
  const marks=anchors(s.id).filter(el=>!s.phrase||isSelected(el))
@@ -1332,7 +1335,7 @@ async function render(requestedReview){
   '<div class="verdict"><p role="status" id="referenceStatus">Checking the Lean reference…</p><p>'+(open?(judged==='Needs review'?'Marked as needing review: ':'')+'Nobody has judged in this browser whether it says the same as the text.':'Does it say the same as the text? '+e(judged)+'.')+'</p>'+action(open?'Confirm or dispute':'See or add a judgment','data-review')+'</div>'+
   '<details id="witness" data-id="'+s.id+'" '+(n<7?'open':'')+(n?'':' hidden')+'><summary>'+(s.phrase&&others.length?'Also linked to the selected text · '+others.length:'Other Lean results here · '+n)+'</summary>'+others.map(row).join('')+
   (rest.length?(others.length?'<h4>Elsewhere in this argument</h4>':'')+rest.map(row).join(''):'')+'</details>'+
-  '<details class="about"><summary>What Lean covers in this statement</summary><p>'+e(c.scope)+'</p>'+action(reviewSummary(clauseRows())+' ↗','data-list')+'</details>'+idea+written()
+  reportButton()+'<details class="about"><summary>What Lean covers in this statement</summary><p>'+e(c.scope)+'</p>'+action(reviewSummary(clauseRows())+' ↗','data-list')+'</details>'+idea+written()
  if(s.phrase){
   passagePreview(marks)
   if(s.view==='read')passageReviews($('witness'),b,c,new Set(linked.map(id=>terms[id].name)),s.clause,reopenPosition)
@@ -1482,6 +1485,14 @@ document.addEventListener('click',ev=>{
   ev.preventDefault()
  }
  let a=el.dataset
+ if('coverageReport'in a)return coverageReport(b,s.claim,{modal,e,action})
+ if('claimLink'in a){
+  $('dialog').close()
+  const claim=+a.claimLink
+  if(!a.result)return select(s.book,claim)
+  panel('evidence')
+  return change({claim,id:+a.result,mode:'lean',format:'read',view:'read',focus:'claim',route:'',phrase:'',clause:'',explore:''})
+ }
  if('witness'in a){
   const id=+a.witness
   if(s.phrase&&s.phrase.split(',').includes(a.witness))return change({id,route:''})
