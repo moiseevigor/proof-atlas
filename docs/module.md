@@ -13,9 +13,34 @@ project.build("edition", "site")
 
 Choose a fresh destination outside the edition. The generated site includes the exact reader files listed in atlas.template()["files"]. Keep manuscript-specific guides and the data in the consuming repository. Run the package tests when upgrading and compare each generated reader asset to atlas.read(path).
 
+## Reading an edition
+
+The default Focus view joins the indexed claims of the selected manuscript in order.
+Each fragment is checked against its edition before display. PDF-only passages
+remain available through Contents. Focus does not reconstruct missing prose.
+Move to either margin, tap the menu or press M to show the controls. Escape
+returns to Focus. Coverage displays the linked results for each claim.
+Scrolling to a new section updates the selection without adding history entries.
+
+Lean opens the selected declaration. Meaning gives the recorded scope, Lean
+shows packet source and Trace opens the proof term. On a narrow screen, use
+the bottom controls to switch between the article, evidence and map.
+
+Map has two views. Pyramid places the claim in its manuscript. Drag to rotate,
+Shift-drag to pan and use the wheel or zoom buttons to change scale. Argument
+uses the composition index to show a local neighborhood of a result. The
+index is bounded at 256 positions and the diagram shows up to six immediate
+inputs. Where no composition rule applies, the diagram shows local term
+structure. Select a node to open its occurrence in Trace. Edges describe
+compiled structure and do not establish mathematical necessity.
+
+To exercise every public edition, serve the built site on localhost and run
+`ATLAS_URL=http://127.0.0.1:8877/ CHROME=1 node site/reader-check.cjs`.
+Set `READER_SHOT=build/reader-` to save the desktop and phone examples.
+
 ## Inspect a proof
 
-Open **Proof term → Proof structure**. Select a binder, choose **Trace uses**, and enter an occurrence number. The selected variable links back to the binder in scope at that exact path. Two occurrences can share a stored node and refer to different binders. The URL records the path within the current edition. **Exact route** shows it alongside the node number. The search box and the exact term stand above the panel. After a click in the panel, **Exact term ↑** returns to them, and the lists you opened stay open. A label ending in * contains an operation whose definition the reader did not check.
+Open **Trace → Proof structure**. Select a binder, choose **Trace uses**, and enter an occurrence number. The selected variable links back to the binder in scope at that exact path. Two occurrences can share a stored node and refer to different binders. The URL records the path within the current edition. **Exact route** shows it alongside the node number. The search box and the exact term stand above the panel. After a click in the panel, **Exact term ↑** returns to them, and the lists you opened stay open. A label ending in * contains an operation whose definition the reader did not check.
 
 Local steps are compiled let bindings. **Case split** links the major premise and each constructor alternative. Two alternatives appear side by side. Longer lists use a vertical rail. **Non-branching elimination** has a separate counter for operations such as equality transport and elimination from False. A branch exposes inputs only where the corresponding lambdas occur. For example, the successor branch of `Nat.rec` receives the predecessor and a recursive result, while `Nat.casesOn` receives only the predecessor. Select a call to inspect its function and ordered arguments.
 

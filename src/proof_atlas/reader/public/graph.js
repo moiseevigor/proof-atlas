@@ -1,7 +1,7 @@
 const FACT='#f49ac2'
 export function pyramid(canvas,choose,keys=()=>{}){
  const g=canvas.getContext('2d'),tip=document.querySelector('#tip')
- let layerNames,w,h,nodes=[],lines=[],direct=[],yaw=-.46,pitch=.27,z=1,ox=0,oy=0,drag,spin=false,edges=false,hover,frame,lit=null,focus=2,counts,boxes=[],turning,flat=true,held=false
+ let layerNames,w,h,nodes=[],lines=[],direct=[],yaw=-.46,pitch=.27,z=1,ox=0,oy=0,drag,spin=false,edges=false,hover,frame,lit=null,focus=2,counts,boxes=[],turning,flat=false,held=false
  const q=id=>document.getElementById(id)
  function size(){let r=devicePixelRatio;w=canvas.clientWidth;h=canvas.clientHeight;canvas.width=w*r;canvas.height=h*r;g.setTransform(r,0,0,r,0,0);draw()}
  function load(book,groups,terms,ci,ti){
@@ -206,11 +206,11 @@ export function pyramid(canvas,choose,keys=()=>{}){
   const to=Math.max(.4,Math.min(14,z*f)),k=to/z,cy=flat?62+(h-118)/2:h/2
   ox=(x-w/2)*(1-k)+ox*k;oy=(y-cy)*(1-k)+oy*k;z=to;draw()
  }
- // The small tree lets the wheel scroll the page; a pinch, or the large tree, zooms.
- canvas.onwheel=e=>{if(!lit&&!e.ctrlKey)return;e.preventDefault();scale(Math.exp(-e.deltaY*.002),e.offsetX,e.offsetY)}
+ // The compact and expanded canvases share the same camera.
+ canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.002),e.offsetX,e.offsetY)}
  canvas.onkeydown=e=>{if(keys(e)||e.defaultPrevented)return;if(!e.key.startsWith('Arrow'))return;e.preventDefault();yaw+=e.key==='ArrowRight'?.2:e.key==='ArrowLeft'?-.2:0;pitch+=e.key==='ArrowUp'?.2:e.key==='ArrowDown'?-.2:0;draw()}
  q('plus').onclick=()=>scale(1.25);q('minus').onclick=()=>scale(.8)
- q('reset').onclick=()=>{yaw=-.46;pitch=lit&&w>420?.48:.27;ox=oy=0;z=1;setSpin(false);setFlat(true);setEdges(false);draw()}
+ q('reset').onclick=()=>{yaw=-.46;pitch=lit&&w>420?.48:.27;ox=oy=0;z=1;setSpin(false);setFlat(false);setEdges(false);draw()}
  function setFlat(next){flat=next;q('flat').classList.toggle('on',flat);q('flat').setAttribute('aria-pressed',String(flat))}
  function setEdges(next){edges=next;q('edges').classList.toggle('on',edges);q('edges').setAttribute('aria-pressed',String(edges))}
  q('flat').onclick=()=>{setFlat(!flat);ox=oy=0;z=1;draw()}

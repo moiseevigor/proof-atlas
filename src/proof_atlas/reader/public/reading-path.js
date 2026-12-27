@@ -3,8 +3,9 @@ export function readingPath(){
  return history.state?.readingPath||[]
 }
 export function rememberCitation(reader,book,claim,edition,link,hash){
+ const scroller=reader.closest('#stream')||reader
  const anchors=[...reader.querySelectorAll('a[data-pick]')]
- const origin={book,claim,edition,hash,top:reader.scrollTop,width:reader.clientWidth}
+ const origin={book,claim,edition,hash,top:scroller.scrollTop,width:scroller.clientWidth}
  if(link){
   origin.pinnedFirst=!!reader.querySelector('[data-clause="root"]')
   const guide=link.closest('.winding')
@@ -38,13 +39,14 @@ export function rememberCitation(reader,book,claim,edition,link,hash){
   if(link.dataset.fold)origin.fold=link.dataset.fold
   origin.ordinal=anchors.indexOf(link)
   origin.reference=link.dataset.reference
-  origin.offset=link.getBoundingClientRect().top-reader.getBoundingClientRect().top
+  origin.offset=link.getBoundingClientRect().top-scroller.getBoundingClientRect().top
  }
  const path=readingPath()
  history.replaceState({readingPath:path,origin},'')
  return [...path,origin]
 }
 export function restoreCitation(reader,book,claim,edition){
+ const scroller=reader.closest('#stream')||reader
  const origin=history.state?.origin
  if(!origin||origin.book!==book||origin.claim!==claim||origin.edition!==edition)return false
  const slope=origin.slope&&[...reader.querySelectorAll('[data-slope]')].find(x=>x.dataset.slope===origin.slope)
@@ -96,11 +98,11 @@ export function restoreCitation(reader,book,claim,edition){
  const anchor=origin.slope?slope:origin.countCall||origin.pair?pair:origin.rankStep?rank:origin.kernel?kernel:origin.rotation?rotation:origin.clock?clock:origin.winding?evidence:origin.fold?fold:origin.ordinal===-1?reader.querySelector('[data-strategy]'):reader.querySelectorAll('a[data-pick]')[origin.ordinal]
  if(anchor&&anchor.dataset.reference===origin.reference){
   anchor.focus({preventScroll:true})
-  const offset=origin.width===reader.clientWidth?origin.offset:reader.clientHeight/2
-  reader.scrollTop+=anchor.getBoundingClientRect().top-reader.getBoundingClientRect().top-
-   Math.max(0,Math.min(offset,reader.clientHeight-anchor.offsetHeight))
+  const offset=origin.width===scroller.clientWidth?origin.offset:scroller.clientHeight/2
+  scroller.scrollTop+=anchor.getBoundingClientRect().top-scroller.getBoundingClientRect().top-
+   Math.max(0,Math.min(offset,scroller.clientHeight-anchor.offsetHeight))
  }else{
-  reader.scrollTop=origin.top
+  scroller.scrollTop=origin.top
  }
  return true
 }

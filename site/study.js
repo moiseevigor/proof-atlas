@@ -62,9 +62,9 @@ const followUp = {
 }
 const settings = document.querySelector('script[data-study]').dataset
 const study = studies[settings.study]
-const reader = document.getElementById('reader')
+const reader = document.getElementById('stream')
 function attachStudy() {
-  const guide = reader.querySelector('.guide')
+  const guide = reader.querySelector('.manuscript')
   if (!guide || reader.querySelector('.atlas_study')) return
   const panel = document.createElement('section')
   panel.className = 'atlas_study'
@@ -97,8 +97,8 @@ function attachStudy() {
   }
   control.addEventListener('input', update)
   update()
-  guide.after(panel)
+  guide.append(panel)
 }
-// Switching claims replaces the article. Keep the experiment out of the citation text.
+// The experiment stays with the manuscript introduction. Keep the experiment out of the citation text.
 new MutationObserver(attachStudy).observe(reader, {childList:true})
 attachStudy()

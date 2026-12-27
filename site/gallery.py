@@ -158,7 +158,7 @@ def edition(site, work, item):
 <p>{item['question']}</p><p><strong>{item['text']}</strong></p>
 <h2>Argument</h2><p>{item['proof']}</p><p>{item['example']}</p>
 <aside><strong>What Lean checks</strong><p>{item['scope']}</p>
-<a class="read" href="reader/#book=0&amp;claim=0&amp;mode=geometry&amp;view=tree&amp;id=0&amp;route={record['path']}">Explore the proof →</a></aside>
+<a class="readArticle" href="reader/">Read the article →</a> · <a class="read" href="reader/#book=0&amp;claim=0&amp;mode=geometry&amp;view=tree&amp;id=0&amp;route={record['path']}">Explore the proof →</a></aside>
 <h2>{title}</h2><p>{text}</p><p>{proof}</p>
 <p><a class="comparison" href="reader/#book=0&amp;claim=1&amp;mode=geometry&amp;view=tree&amp;id=1&amp;route={follow['path']}">Inspect the second proof →</a></p>
 <details><summary>{item['challenge']}</summary><p>{item['answer']}</p></details>
@@ -180,7 +180,7 @@ def edition(site, work, item):
 def gallery(site, work):
     entries = "".join(edition(site, work, item) for item in PROBLEMS)
     publish_studies(site, work, STUDIES)
-    rows = "".join(f'<a class="study" href="/{slug}/#book=0&amp;claim={claim}&amp;mode=article">{title} <span>{description} →</span></a>'
+    rows = "".join(f'<a class="study" href="/{slug}/">{title} <span>{description} →</span></a>'
                    for slug, _, claim, title, description in STUDIES)
     shelf = f'<div class="shelf">{entries}</div><h2>Evidence in science</h2>{rows}'
     home = site / "index.html"

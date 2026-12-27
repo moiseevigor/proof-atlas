@@ -4715,3 +4715,467 @@
   text-transform: none;
   letter-spacing: normal;
 }
+
+.se2_atlas #atlasReader {
+  --ink:#202124;
+  --muted:#586069;
+  --line:#dce0e4;
+  --green:#234c91;
+  background: white;
+  color: var(--ink);
+}
+.se2_atlas #atlasReader header {
+  height: 56px;
+  gap: 8px;
+  padding: 0 14px;
+  z-index: 8;
+}
+.se2_atlas #atlasReader header .division {
+  display: none;
+}
+.se2_atlas #atlasReader header #book:has(option:only-child) {
+  display: none;
+}
+.se2_atlas #atlasReader header button, .se2_atlas #atlasReader .bar button {
+  border-color: transparent;
+}
+.se2_atlas #atlasReader header nav, .se2_atlas #atlasReader .tabs {
+  background: #edf0f5;
+}
+.se2_atlas #atlasReader #tools, .se2_atlas #atlasReader .marginEdge {
+  display: none;
+}
+.se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(.marked):not(:has(#citationNotice)) #tools {
+  display: block;
+  position: fixed;
+  top: 10px;
+  left: 8px;
+  z-index: 4;
+  border: none;
+  font-size: 19px;
+  color: #555;
+}
+.se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(.marked):not(:has(#citationNotice)) .marginEdge {
+  display: block;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 17px;
+  z-index: 3;
+}
+.se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(.marked):not(:has(#citationNotice)) .marginEdge.end {
+  left: auto;
+  right: 0;
+}
+.se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(.marked):not(:has(#citationNotice)) header, .se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(.marked):not(:has(#citationNotice)) #reading > .bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  transform: translateY(-240%);
+  background: white;
+}
+.se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(.marked):not(:has(#citationNotice)) header {
+  top: 0;
+}
+.se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(.marked):not(:has(#citationNotice)) #reading > .bar {
+  top: 56px;
+  z-index: 7;
+}
+.se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(.marked):not(:has(#citationNotice)).showTools header, .se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(.marked):not(:has(#citationNotice)).showTools #reading > .bar, .se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(.marked):not(:has(#citationNotice)):has(header:hover, header:focus-within, #reading > .bar:hover, #reading > .bar:focus-within) header, .se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(.marked):not(:has(#citationNotice)):has(header:hover, header:focus-within, #reading > .bar:hover, #reading > .bar:focus-within) #reading > .bar {
+  transform: none;
+}
+.se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(.marked):not(:has(#citationNotice)) .manuscript {
+  padding-top: 100px;
+}
+.se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(.marked):not(:has(#citationNotice)) #stream {
+  --green:#202124;
+  color: #202124;
+}
+.se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(.marked):not(:has(#citationNotice)) .paperInner > :not(.prose, h1, h2, .atlas_study) {
+  display: none;
+}
+.se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(.marked):not(:has(#citationNotice)) .prose > div:first-child {
+  border: 0;
+}
+.se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(.marked):not(:has(#citationNotice)) .atlas_study {
+  background: white;
+  color: inherit;
+  padding: 12px 0;
+  border-block: 1px solid var(--line);
+  border-radius: 0;
+  filter: grayscale(1);
+}
+.se2_atlas #atlasReader #stream {
+  display: none;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: white;
+  scroll-padding-top: 18px;
+}
+.se2_atlas #atlasReader .flow #stream {
+  display: block;
+  flex: 1;
+}
+.se2_atlas #atlasReader .flow #stream:after {
+  content: "";
+  display: block;
+  height: 85dvh;
+}
+.se2_atlas #atlasReader #stream #reader {
+  background: white;
+  overflow: visible;
+  border: none;
+}
+.se2_atlas #atlasReader .manuscript, .se2_atlas #atlasReader .paperInner {
+  max-width: 740px;
+  margin: auto;
+  padding: 20px clamp(22px, 3vw, 46px);
+  overflow-wrap: anywhere;
+}
+.se2_atlas #atlasReader .manuscript h1 {
+  font: normal clamp(36px, 3.8vw, 54px)/1.1 var(--serif);
+  text-wrap: balance;
+  letter-spacing: -0.035em;
+}
+.se2_atlas #atlasReader .manuscript p {
+  font: 21px/1.53 var(--serif);
+  margin-bottom: 0;
+}
+.se2_atlas #atlasReader #stream article {
+  position: relative;
+}
+.se2_atlas #atlasReader #stream article > .paperInner[hidden] {
+  display: none;
+}
+.se2_atlas #atlasReader #stream article .paperInner > h1, .se2_atlas #atlasReader #stream article .paperInner > h2 {
+  font: normal 29px/1.18 var(--serif);
+  letter-spacing: -0.025em;
+  margin: 0 0 16px;
+}
+.se2_atlas #atlasReader #stream .prose {
+  font: 19px/1.62 var(--serif);
+}
+.se2_atlas #atlasReader #stream .kicker, .se2_atlas #atlasReader #stream .question, .se2_atlas #atlasReader #stream .guide {
+  display: none;
+}
+.se2_atlas #atlasReader #stream .strategy {
+  margin-right: 12px;
+}
+.se2_atlas #atlasReader #stream #reader[data-pinned] .kicker {
+  display: block;
+}
+.se2_atlas #atlasReader #stream .prose summary {
+  cursor: pointer;
+  font: 500 14px/1.5 system-ui;
+  color: var(--muted);
+}
+.se2_atlas #atlasReader #stream .linkCount {
+  margin: 0 auto 15px;
+  color: var(--green);
+  background: #edf3fc;
+  border: none;
+}
+.se2_atlas #atlasReader #stream .linkCount:not([hidden]) {
+  display: block;
+}
+.se2_atlas #atlasReader #stream.covered article {
+  border-inline-start: 3px solid #c8d6ed;
+}
+.se2_atlas #atlasReader #stream.covered article:has(#reader) {
+  border-color: var(--green);
+}
+.se2_atlas #atlasReader #reading .bar {
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+.se2_atlas #atlasReader #reading .bar [aria-pressed=true] {
+  background: #e8f0fc;
+  color: var(--green);
+}
+.se2_atlas #atlasReader #left, .se2_atlas #atlasReader aside#evidence {
+  background: #f8f9fb;
+}
+.se2_atlas #atlasReader #mapChoice, .se2_atlas #atlasReader .camera {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  padding: 10px 0;
+}
+.se2_atlas #atlasReader #mapChoice button, .se2_atlas #atlasReader .camera button {
+  border: none;
+  background: none;
+  min-height: 34px;
+}
+.se2_atlas #atlasReader #mapChoice [aria-pressed=true] {
+  background: #e5ecf9;
+  color: var(--green);
+}
+.se2_atlas #atlasReader main:not(.pyramid) :is(#space, #branch), .se2_atlas #atlasReader main.pyramid #argumentMap, .se2_atlas #atlasReader main.exploring #mapChoice {
+  display: none;
+}
+.se2_atlas #atlasReader #argumentMap {
+  padding: 0 15px 16px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  flex: none;
+}
+.se2_atlas #atlasReader #argumentMap small, .se2_atlas #atlasReader .argumentNote p {
+  font: 13px/1.45 system-ui;
+  color: var(--muted);
+}
+.se2_atlas #atlasReader .argumentNote b {
+  font: normal 21px/1.2 var(--serif);
+}
+.se2_atlas #atlasReader .argumentNote button {
+  margin-bottom: 8px;
+}
+.se2_atlas #atlasReader .argumentStage {
+  height: clamp(235px, 36vh, 440px);
+  position: relative;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  overflow: hidden;
+}
+.se2_atlas #atlasReader .argumentStage svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  stroke: #94a9c7;
+  stroke-width: 1.6;
+}
+.se2_atlas #atlasReader .argumentStage button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: 33%;
+  padding: 5px 1px;
+  border: 0;
+  background: #f8f9fb;
+  font: 500 12px/1.15 system-ui;
+  overflow-wrap: anywhere;
+}
+.se2_atlas #atlasReader .argumentStage button:before {
+  content: "";
+  display: block;
+  width: 10px;
+  height: 10px;
+  background: white;
+  border: 2px solid #465d7a;
+  border-radius: 50%;
+  margin: 0 auto 4px;
+}
+.se2_atlas #atlasReader .argumentStage [aria-current=true], .se2_atlas #atlasReader .argumentStage button:hover {
+  color: var(--green);
+  background: #e8f0fc;
+}
+.se2_atlas #atlasReader .argumentStage [aria-current=true]:before {
+  background: var(--green);
+  border-color: var(--green);
+}
+.se2_atlas #atlasReader .argumentStage.compact button:not(:hover, :focus-visible) {
+  font-size: 0;
+  background: none;
+}
+.se2_atlas #atlasReader .argumentStage.compact button:before {
+  margin: 0;
+}
+.se2_atlas #atlasReader #outline {
+  background: inherit;
+}
+.se2_atlas #atlasReader #left {
+  overflow: auto;
+}
+.se2_atlas #atlasReader #space .control {
+  flex-wrap: wrap;
+}
+.se2_atlas #atlasReader #step {
+  padding: 16px 18px 4px;
+  background: none;
+  border: none;
+}
+.se2_atlas #atlasReader #step h2 {
+  display: block;
+  font: normal 24px/1.18 var(--serif);
+  margin: 10px 0;
+}
+.se2_atlas #atlasReader #content {
+  padding: 0 18px 30px;
+}
+.se2_atlas #atlasReader #proof {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.se2_atlas #atlasReader #proof > * {
+  min-width: 0;
+}
+.se2_atlas #atlasReader #proof > .tabs {
+  order: -1;
+  margin: 10px 0 8px;
+  display: flex;
+}
+.se2_atlas #atlasReader #proof > .tabs button {
+  flex: 1;
+  min-height: 32px;
+}
+.se2_atlas #atlasReader #proof > pre {
+  background: white;
+  padding: 13px;
+  border: 1px solid var(--line);
+  font: 13px/1.65 Menlo, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.se2_atlas #atlasReader #proof > h3 {
+  font: 600 16px/1.35 system-ui;
+}
+@media (max-width: 960px) {
+  .se2_atlas #atlasReader header {
+    gap: 3px;
+    padding: 3px 6px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .se2_atlas #atlasReader header strong, .se2_atlas #atlasReader header kbd {
+    display: none;
+  }
+  .se2_atlas #atlasReader header > * {
+    flex: none;
+  }
+  .se2_atlas #atlasReader #modes {
+    width: auto;
+    order: 0;
+    flex-wrap: nowrap;
+  }
+  .se2_atlas #atlasReader header button, .se2_atlas #atlasReader #modes button {
+    padding: 6px;
+    font-size: 12px;
+  }
+  .se2_atlas #atlasReader .manuscript p, .se2_atlas #atlasReader #stream .prose {
+    font-size: 17px;
+  }
+  .se2_atlas #atlasReader #panels {
+    display: none;
+  }
+  .se2_atlas #atlasReader main:not([data-mode=article]) #panels {
+    display: flex;
+  }
+  .se2_atlas #atlasReader main[data-panel=map] #left, .se2_atlas #atlasReader main[data-panel=evidence] #evidence {
+    height: 55dvh;
+    flex: none;
+    order: 3;
+    display: flex;
+    border-top: 1px solid #b5c3d6;
+  }
+  .se2_atlas #atlasReader main[data-panel=map] #left {
+    flex-direction: column;
+  }
+  .se2_atlas #atlasReader main[data-panel=map] #space {
+    flex: 0 0 315px;
+  }
+  .se2_atlas #atlasReader main[data-panel=map] #argumentMap .argumentStage {
+    height: 28dvh;
+    min-height: 210px;
+  }
+  .se2_atlas #atlasReader main[data-panel=map] #outline {
+    display: none;
+  }
+  .se2_atlas #atlasReader main:not([data-panel=article]) #reading.flow {
+    display: flex;
+    flex: 1;
+    height: auto;
+  }
+  .se2_atlas #atlasReader main:not([data-panel=article]) #reading.flow .bar {
+    display: none;
+  }
+  .se2_atlas #atlasReader #reading.flow > .bar {
+    padding: 3px;
+    gap: 1px;
+  }
+  .se2_atlas #atlasReader .bar button {
+    font-size: 12px;
+    padding: 5px;
+  }
+  .se2_atlas #atlasReader #content {
+    flex: none;
+  }
+  .se2_atlas #atlasReader #mapChoice {
+    padding: 5px;
+  }
+  .se2_atlas #atlasReader .paperInner {
+    padding: 18px 21px;
+  }
+  .se2_atlas #atlasReader #stream article .paperInner > h1, .se2_atlas #atlasReader #stream article .paperInner > h2 {
+    font-size: 25px;
+  }
+}
+
+.se2_atlas #atlasReader #stream, .se2_atlas #atlasReader #stream #reader, .se2_atlas #atlasReader #stream article, .se2_atlas #atlasReader .manuscript {
+  color: #202124;
+}
+.se2_atlas #atlasReader #stream .paperInner > h2 {
+  color: #202124;
+}
+.se2_atlas #atlasReader #stream .prose {
+  color: #202124;
+}
+.se2_atlas #atlasReader .argumentStage button {
+  letter-spacing: normal;
+  text-transform: none;
+  font-family: Arial, sans-serif;
+}
+.se2_atlas #atlasReader #argumentMap small {
+  text-transform: none;
+  letter-spacing: normal;
+}
+.se2_atlas #atlasReader #outline .chosen {
+  background: #e8f0fc;
+}
+@media (max-width: 960px) {
+  .se2_atlas #atlasReader #panels {
+    order: 5;
+  }
+  .se2_atlas #atlasReader header #modes {
+    margin: 0 auto;
+  }
+  .se2_atlas #atlasReader header {
+    justify-content: space-between;
+  }
+  .se2_atlas #atlasReader #reading.flow {
+    overflow: hidden;
+  }
+  .se2_atlas #atlasReader main[data-panel=map] #left {
+    isolation: isolate;
+  }
+  .se2_atlas #atlasReader #step {
+    position: static;
+  }
+}
+
+.se2_atlas #atlasReader #proof > pre b {
+  color: #623c8b;
+  font-weight: 600;
+}
+.se2_atlas #atlasReader #stream .paperInner > .continue {
+  display: flex;
+}
+.se2_atlas #atlasReader #stream .continue [data-next], .se2_atlas #atlasReader #stream .continue [data-mode] {
+  display: none;
+}
+.se2_atlas #atlasReader #stream article .paperInner > .legend {
+  display: flex;
+}
+.se2_atlas #atlasReader #stream article .paperInner > .legend:not(:has(button:not([data-list]))) {
+  display: none;
+}
+.se2_atlas #atlasReader.marked #stream article .paperInner > .legend {
+  display: flex;
+}
+.se2_atlas #atlasReader #stream .prose pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

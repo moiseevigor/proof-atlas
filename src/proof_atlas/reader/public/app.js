@@ -1,3 +1,5 @@
+import {continuous} from './continuous.js'
+import {argumentMap} from './argument-map.js'
 import {coverageReport,forClaim} from './correspondence.js'
 import {judgments} from "./judgments.js"
 import {citations} from './citation-links.js'
@@ -477,8 +479,9 @@ function land(force){
  const at=mark||$('reader').querySelector(level==='0'?'.question':'h1')
  if(!at)return
  // Scroll the article only: scrollIntoView would also move the page.
- const r=$('reader')
- r.scrollTop=mark?r.scrollTop+mark.getBoundingClientRect().top-r.getBoundingClientRect().top-r.clientHeight/3:0
+ const r=$('stream')
+ if(mark)r.scrollTop+=mark.getBoundingClientRect().top-r.getBoundingClientRect().top-r.clientHeight/3
+ else manuscript.jump()
  for(const old of r.querySelectorAll('.landed'))old.classList.remove('landed')
  void at.offsetWidth
  at.classList.add('landed')
@@ -511,6 +514,45 @@ async function updateGeometry(serial,all){
  }
 }
 const main=document.querySelector('main')
+let scrolling=false
+const manuscript=continuous(terms,(claim,inspect,links,clause)=>{
+ if(!main.querySelector('#reading.flow')||$('dialog').open||$('citationNotice'))return
+ const id=(inspect&&links)?Number(links.split(",")[0]):b.claims[claim].ids[0]
+ scrolling=true
+ if(inspect)panel('evidence')
+ const next={book:s.book,claim,mode:inspect&&s.mode==='article'?'lean':s.mode,view:s.view==='tree'?'read':s.view}
+ if(id!=null)next.id=id
+ if(inspect&&links){next.phrase=links;if(clause)next.clause=clause}
+ history.replaceState({readingPath:readingPath()},'','#'+new URLSearchParams(next))
+ render()
+})
+const diagram=argumentMap($('argumentMap'),route=>{
+ panel('evidence')
+ change({view:'tree',route})
+})
+let pyramid=false
+function chooseMap(usePyramid){
+ pyramid=usePyramid
+ main.classList.toggle('pyramid',pyramid)
+ $('pyramidTab').setAttribute('aria-pressed',String(pyramid))
+ $('argumentTab').setAttribute('aria-pressed',String(!pyramid))
+ if(!pyramid&&packet)diagram.show(packet,s.route||(s.view==='tree'?t.path:''))
+}
+$('pyramidTab').onclick=()=>chooseMap(true)
+$('argumentTab').onclick=()=>{chooseMap(false);if(s.explore)closeExplorer()}
+let hideTools
+function tools(){
+ document.body.classList.add('showTools')
+ clearTimeout(hideTools)
+ hideTools=setTimeout(()=>document.body.classList.remove('showTools'),3000)
+}
+$('tools').onclick=()=>{tools();$('browse').focus({preventScroll:true})}
+for(const edge of document.querySelectorAll('.marginEdge'))edge.onpointerenter=tools
+document.addEventListener('keydown',ev=>{
+ if($('dialog').open||ev.target.matches('input,textarea,select,[contenteditable]')||ev.metaKey||ev.ctrlKey)return
+ if(ev.key.toLowerCase()==='m')$('tools').click()
+ if(ev.key==='Escape')$('modes').firstElementChild.click()
+})
 function panel(name){
  main.dataset.panel=name
  for(const button of $('panels').children)button.setAttribute('aria-pressed',String(button.dataset.panel===name))
@@ -529,7 +571,7 @@ function change(update,path=('claim' in update)?[]:readingPath()){
 function select(book,claim,id=null,path=[]){
  panel('article')
  if(book===s.book&&claim===s.claim&&id===null&&s.format==='read'&&s.focus==='claim'){
-  $('reader').scrollTop=0
+  manuscript.jump()
   return
  }
  let bookData=books[book],x=bookData.claims.concat(bookData.passages)[claim]
@@ -611,7 +653,7 @@ function find(){
    }show()
  })
 }
-let showCoverage=true
+let showCoverage=false
 let selectionIds=[],selectionClause
 document.addEventListener('selectionchange',()=>{
  const sel=getSelection(),prose=$('reader').querySelector('.prose')
@@ -778,6 +820,8 @@ function linkRole(mark,id){
  return labels[mark.dataset.level]
 }
 function paint(){
+ manuscript.coverage(showCoverage)
+ document.body.classList.toggle('marked',showCoverage)
  $('coverage').setAttribute('aria-pressed',String(showCoverage))
  $('reader').classList.toggle('covered',showCoverage)
  $('reader').querySelector('.legend button').textContent=clauseMark('expansion')?'3 proof steps · 4 links ↗':clauseMark('root')?'7 clauses · 3 matches · 3 related · 1 conditional ↗':config.guides&&c.id==='thm:first'?'Clause map unavailable · source links only ↗':level(c)+(c.ids.length?' · '+c.ids.filter(id=>anchors(id).length).length+'/'+c.ids.length+' results located ↗':'')
@@ -1083,8 +1127,8 @@ function whereLine(){
 }
 function proof(scope){
  const history=notes(s.id,s.clause)
- let html=(s.view==='read'&&scope?scope.html:'')+'<h3 aria-live="polite">'+e(t.title)+'</h3><p class="scope">'+e(t.scope)+'</p>'+whereLine()+
-  '<div class="tabs">'+[['read','Mathematics'],['lean','Lean source'],['tree','Proof term']].map(([id,title])=>action(title,'data-view="'+id+'"',s.view===id?'active':'')).join('')+'</div>'
+ let html=(s.view==='read'&&scope?scope.html:'')+'<h3 '+(c.title===t.title?'hidden':'')+' aria-live="polite">'+e(t.title)+'</h3><p class="scope">'+e(t.scope)+'</p>'+whereLine()+
+  '<div class="tabs">'+[['read','Meaning'],['lean','Lean'],['tree','Trace']].map(([id,title])=>action(title,'data-view="'+id+'"',s.view===id?'active':'')).join('')+'</div>'
  if(t.name==='JacobiConcrete.open_and_edge_Q_positive'&&$('reader').querySelector('[data-sign]')){
    html+='<div class="why"><small>One lemma, two calls</small>'+
     '<p>The interior uses p₀ &lt; p &lt; p₁. The edge needs 2E &lt; K at p₁.</p>'+
@@ -1136,6 +1180,10 @@ async function retryReference(){
 }
 async function render(requestedReview){
  let serial=++sequence
+ const keep=scrolling
+ scrolling=false
+ manuscript.loading()
+ diagram.clear('Reading proof…')
  request?.abort()
  request=null
  packet=null
@@ -1168,7 +1216,7 @@ async function render(requestedReview){
   main.style.removeProperty('display')
   header.style.removeProperty('display')
  }
- s={book:+args.book||0,claim:args.claim==null?(story[+args.book||0]?.start??3):+args.claim,id:+args.id,mode:args.mode||'geometry',format:args.format||'read',view:args.view||'read',route:args.route||'',focus:args.focus||'claim',explore:/^[0-3]$/.test(args.explore)?args.explore:'',refs:config.references&&args.refs==='1'&&(/^[0-3]$/.test(args.explore)||phone.matches)?'1':'',fact:args.refs==='1'&&/^[\w.-]{1,80}$/.test(args.fact)?args.fact:''}
+ s={book:+args.book||0,claim:args.claim==null?0:+args.claim,id:+args.id,mode:args.mode||(args.route?'geometry':'article'),format:args.format||'read',view:args.view||'read',route:args.route||'',focus:args.focus||'claim',explore:/^[0-3]$/.test(args.explore)?args.explore:'',refs:config.references&&args.refs==='1'&&(/^[0-3]$/.test(args.explore)||phone.matches)?'1':'',fact:args.refs==='1'&&/^[\w.-]{1,80}$/.test(args.fact)?args.fact:''}
  b=books[s.book]||books[0];s.book=books.indexOf(b)
  let all=b.claims.concat(b.passages)
  if(!all[s.claim])s.claim=story[s.book].start
@@ -1181,6 +1229,9 @@ async function render(requestedReview){
  if(!['geometry','article','lean'].includes(s.mode))s.mode='geometry'
  $('book').value=s.book;document.querySelector('main').dataset.mode=s.mode
  document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('active',x.dataset.mode===s.mode))
+ if(s.explore)chooseMap(true)
+ else if(args.map==='pyramid'||args.map==='argument')chooseMap(args.map==='pyramid')
+ if(!t)diagram.clear('No Lean result is linked to this passage. The pyramid shows its place in the manuscript.')
  chapter=groupFor(s.book,s.claim)
  let group=story[s.book].groups[chapter],at=tour.findIndex(([i,j])=>i===s.book&&j===s.claim)
  const outlineKey=s.book+'-'+s.claim
@@ -1218,6 +1269,7 @@ async function render(requestedReview){
  if(copy)$('reviewCopy').href=copy.file+(c.kind==='passage'?'':'#nameddest=claim'+s.claim)
  $('coverage').disabled=true
  if(reflow){
+  manuscript.mount(b,s.book,s.claim,story[s.book],keep)
   let key=s.book+'-'+s.claim
   const newArticle=!!pinned||$('reader').dataset.key!==key||$('reader').hasAttribute('data-pinned')
   if(newArticle){
@@ -1238,7 +1290,7 @@ async function render(requestedReview){
     if(serial!==sequence)return
     $('reader').dataset.key=key
     let idea=steps[c.id]||group[2]
-    $('reader').innerHTML='<div class="paperInner"><div class="kicker">'+e(story[s.book].title)+' &nbsp; / &nbsp; '+c.number+'</div><h1>'+e(c.title)+'</h1><p class="question">'+e(story[s.book].question)+'</p><div id="callerUse"></div><p class="guide">'+e(idea)+'</p><button class="strategy" data-strategy>'+(terms.length?'Proof strategy &amp; references':'Reading guide')+' →</button> &nbsp; <button class="strategy" data-evidence>Article evidence →</button><div class="legend">'+reportButton()+'<button data-list>'+e(level(c))+' ↗</button><span>Linked</span><span>Selected</span>'+(config.guides&&c.id==='thm:first'?'<span>Conditional</span><span>Related</span>':'')+'</div><div class="prose">'+fragment+'</div><div class="continue">'+(t?action('See Lean evidence','data-mode="lean"'):'')+action('Next argument →','data-next')+'</div></div>'
+    $('reader').innerHTML='<div class="paperInner"><div class="kicker">'+e(story[s.book].title)+' &nbsp; / &nbsp; '+c.number+'</div><h1>'+e(c.title)+'</h1><p class="question">'+e(story[s.book].question)+'</p><div id="callerUse"></div><p class="guide">'+e(idea)+'</p><button class="strategy" data-strategy>'+(terms.length?'Proof strategy &amp; references':'Reading guide')+' →</button> <button class="strategy" data-evidence>Article evidence →</button><div class="legend">'+reportButton()+'<button data-list>'+e(level(c))+' ↗</button><span>Linked</span><span>Selected</span>'+(config.guides&&c.id==='thm:first'?'<span>Conditional</span><span>Related</span>':'')+'</div><div class="prose">'+fragment+'</div><div class="continue">'+(t?action('See Lean evidence','data-mode="lean"'):'')+action('Next argument →','data-next')+'</div></div>'
     $('reader').toggleAttribute('data-pinned',!!pinned)
     currentFragment=fragment
     citation.button($('reader').querySelector('.continue'),modal,s.book,s.claim,fragment)
@@ -1276,8 +1328,8 @@ async function render(requestedReview){
     if(rotation)$('reader').querySelector('.legend').before(rotation)
     if(winding)$('reader').querySelector('.legend').before(winding)
     if(clauseMark('expansion'))attachCrossing($('reader'))
-    $('reader').scrollTop=0
   }
+  manuscript.ready()
   $('callerUse').innerHTML=useInCaller(back.hidden?null:caller,c)
   const clause=args.clause||undefined
   if(args.phrase&&anchors(s.id).some(el=>el.dataset.links===args.phrase&&el.dataset.clause===clause)){
@@ -1347,6 +1399,7 @@ async function render(requestedReview){
   let z=pinned?.packet??await fetchTerm(s.id,t,request.signal)
   if(sequence!==serial)return
   packet=z
+  if(s.mode==='geometry'&&!pyramid)diagram.show(z,s.route||(s.view==='tree'?t.path:''))
   referenceStatus('Compiled in Lean, and matched to the archive.')
   const scope=s.clause&&clauseScope(s.clause,s.id,z,t)
   $('proof').innerHTML=proof(scope);$('proof').dataset.ready=''
@@ -1402,7 +1455,12 @@ async function render(requestedReview){
     annotations=null
    }
    if(s.view==='lean'){
-    explanationList($('proof').querySelector('pre'),positions,true)
+    const pre=$('proof').querySelector('pre')
+    explanationList(pre,positions,true)
+    if(!pre.childElementCount){
+     // Preserve the packet text, including whitespace, when copying source.
+     pre.innerHTML=e(packet.lean).replace(/\b(theorem|lemma|def|by|have|induction|with|exact|rfl|rw|apply|simp|constructor|omega)\b/g,'<b>$1</b>')
+    }
     return
    }
    const explainCrossing=clauseMark('expansion')&&crossingContext(packet,t,showGuideClause)
@@ -1411,6 +1469,7 @@ async function render(requestedReview){
    finder($('finder'),packet,t,s.route||t.path,route=>{
     if(s.route===route)return
     s.route=route
+    if(s.mode==='geometry'&&!pyramid)diagram.show(packet,route)
     history.pushState({readingPath:readingPath()},'','#'+new URLSearchParams(s))
    },(context,path)=>{
     showJudgments(context,path)
@@ -1464,6 +1523,7 @@ async function render(requestedReview){
   }
  }catch(err){
   if(serial!==sequence)return
+  if(!packet)diagram.clear('Lean evidence unavailable for this selection.')
   if(!packet)referenceStatus('The Lean reference could not be checked.',true)
   $('proof').innerHTML='<p role="alert">'+e(err.message)+'</p>'+action('Retry reference check','data-retry-reference')
  }
@@ -1471,7 +1531,7 @@ async function render(requestedReview){
 document.title=config.name+' · Proof Atlas'
 document.querySelector('.division').textContent=config.name
 $('book').innerHTML=story.map((a,i)=>'<option value="'+i+'">'+e(part(i)+a.title)+'</option>').join('')
-$('book').onchange=event=>select(+event.target.value,story[+event.target.value].start)
+$('book').onchange=event=>select(+event.target.value,0)
 $('search').onclick=find;$('review').onclick=reviews;$('close').onclick=()=>$('dialog').close()
 $('browse').onclick=()=>{
  modal('Contents · '+story[s.book].title,outline(true))
@@ -1637,8 +1697,14 @@ document.addEventListener('click',ev=>{
  if(a.pick)select(...a.pick.split(',').map(Number))
  if('term'in a)openTerm(+a.term)
  if('mode'in a){
-  panel(el.closest('.continue')?'evidence':'article')
-  change({mode:a.mode})
+  panel(a.mode==='geometry'?'map':a.mode==='lean'?'evidence':'article')
+  if(a.mode==='article'){
+   document.body.classList.remove('showTools','marked')
+   showCoverage=false
+   el.blur()
+   if(s.mode==='article'&&$('reader').querySelector('.legend'))paint()
+  }
+  change({mode:a.mode,explore:'',refs:'',fact:'',...(a.mode==='lean'&&s.mode==='article'?{view:'lean'}:{}),...(a.mode==='article'?{view:'read',route:'',clause:'',phrase:''}:{})})
  }
  if('backStep'in a)return change({view:'read',route:'',step:a.backStep})
  if('backComparison'in a)return change({view:'read',route:'',comparison:'yes'})

@@ -217,6 +217,7 @@ async function check(){
       for(const url of [cubes,cubes.replace('geometry','article'),...studies]){
         await page.goto(url)
         await page.waitForSelector('#reader .prose',{state:'attached'})
+        if(await page.locator('#tools').isVisible())await page.keyboard.press('m')
         const back=page.locator('.atlas_return')
         assert.ok(await back.isVisible())
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width,url)

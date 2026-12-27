@@ -71,6 +71,8 @@ async function run(){
   await page.goto(base+'#strengthen')
   await page.locator('#strengthen .equation').waitFor()
   await page.locator('.opening .primary').click()
+  await page.locator('main[data-mode=article] #reader .prose').waitFor()
+  await page.goto(base+'gallery/collatz/reader/#book=0&claim=0&mode=geometry&view=tree&id=0&route=value/body/fn/arg/body')
   await page.locator('.termTree .active[data-route="value/body/fn/arg/body"]').waitFor()
   await page.goto(base)
   await page.click('#open')

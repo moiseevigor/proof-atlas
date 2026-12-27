@@ -25,9 +25,11 @@ class ModuleTest(unittest.TestCase):
         self.assertFalse(atlas.uses({"contract": "ProofAtlas/1"}))
         self.assertIsNone(atlas.read("../reader/LICENSE"))
         self.assertIsNone(atlas.read("atlas.json"))
-        self.assertEqual(atlas.about()["version"], "7c7d21e2f423")
-        # Substitute the imported digests to check the other 85 assets.
+        self.assertEqual(atlas.about()["version"], "6920d911fdd6")
+        # Substitute the imported digests to check the other 83 assets.
         upstream = atlas.template()["files"] | {
+            "reading-path.js": "938900f6ff46ab3a04a02650cf6828a4c139d89361d497d1ec3723e572e65788",
+            "graph.js": "5d6c533e79159bd3d0b253c598bfafd714ab4927adf2b9253fd85fc2b1064152",
             "manuscript-reviews.js": "6fd03946a1d8c8f93097b5f3294ba67521346b7f3b6e21aa51e4fdbe4e2ab416",
             "call-inputs.js": "e55a8dd7dc73d757e43cb26f0a5dd5735c5aeee1251171a23b11a7a046c11aad",
             "style.css": "daa031490b9af4e97396f46f83ef67273626e769235bd340ca670e4592d6ac1b",
@@ -53,10 +55,12 @@ class ModuleTest(unittest.TestCase):
         upstream.pop("correspondence.js")
         upstream.pop("bindings.js")
         upstream.pop("judgments.js")
+        upstream.pop("continuous.js")
+        upstream.pop("argument-map.js")
         self.assertEqual(
             hashlib.sha256(json.dumps(upstream, sort_keys=True).encode()).hexdigest()[:12], "ca11668b129e"
         )
-        self.assertEqual(len(atlas.template()["files"]), 108)
+        self.assertEqual(len(atlas.template()["files"]), 110)
         bodies = {key: (self.data / key).read_bytes() for key in atlas.INDEX}
         atlas.check(rows, bodies.__getitem__)
         bodies["books.json"] += b" "
