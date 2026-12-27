@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Powers of two in the Collatz map · Proof Atlas</title>
+<style>/*STYLES*/</style>
+<body data-start="START_VIEW">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="contents" viewBox="0 0 24 24"><path d="M3 5h2m4 0h12M3 12h2m4 0h12M3 19h2m4 0h12"/></symbol>
+<symbol id="graph" viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="M11 8l-5 7m7-7 5 7"/></symbol>
+<symbol id="text" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 8h8m-8 4h8m-8 4h5"/></symbol>
+<symbol id="code" viewBox="0 0 24 24"><path d="M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+<symbol id="mark" viewBox="0 0 24 24"><path d="M4 19h16M8 14l-2 2m4 0-4-4L16 2l4 4z"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6"/></symbol>
+</defs></svg>
+<div id="edgeL" class="edge"></div><div id="edgeR" class="edge"></div>
+<header id="tools">
+<nav aria-label="Reader tools">
+<button data-tool="toc"><svg><use href="#contents"/></svg>Contents</button>
+<button data-tool="map"><svg><use href="#graph"/></svg>Map</button>
+<button data-tool="paper"><svg><use href="#text"/></svg>Focus</button>
+<button data-tool="coverage"><svg><use href="#mark"/></svg>Coverage</button>
+<button data-tool="lean"><svg><use href="#code"/></svg>Lean</button>
+</nav>
+</header>
+<button id="menu" aria-label="Show reading tools" title="Reading tools (M)"><svg><use href="#contents"/></svg></button>
+<aside id="left" hidden>
+<div class="bar"><button data-tool="toc">Contents</button><button data-tool="map">Proof map</button><button class="close" aria-label="Close left panel"><svg><use href="#close"/></svg></button></div>
+<div id="toc">
+<p id="location"></p><progress id="progress" max="1" value="0" aria-label="Reading progress"></progress>
+<nav aria-label="Article sections" id="sections"></nav>
+<p class="hint">Select a section to return to its place in the article.</p>
+</div>
+<div id="map" hidden>
+<div class="seg"><button id="ideas">Argument</button><button id="term">Lean term</button></div>
+<div id="stage"><svg id="plot" role="group" tabindex="0" aria-label="Three-dimensional proof map. Drag or use arrow keys to rotate."></svg></div>
+<div id="camera"><button id="out" aria-label="Zoom out">−</button><output id="zoom">100%</output><button id="in" aria-label="Zoom in">+</button><button id="pan" aria-pressed="false">Pan</button><button id="reset">Reset</button></div>
+<div id="caption"></div>
+<p class="hint">Drag to rotate. Shift-drag to move. Select a node to inspect it.</p>
+</div></aside>
+<main><article>
+<h1>Powers of two in the Collatz map</h1>
+<p class="lead">Starting from 32, five halvings take us to 1. Starting from 12, we reach an odd number after just two steps. What distinguishes these two paths?</p>
+<figure>
+<svg viewBox="0 0 674 150" role="img" aria-label="32 goes to 16, 8, 4, 2 and 1. 12 goes to 6, 3, 10, 5 and 16, where the paths meet.">
+<defs><marker id="arr" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="currentColor"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="1.25" marker-end="url(#arr)">
+<path d="M39 116h51"/><path d="M125 116h53"/><path d="M212 116h50"/><path d="M303 116h50"/><path d="M383 114Q410 113 430 86"/>
+<path d="M291 44Q375 44 428 65"/><path d="M475 74h23"/><path d="M524 74h17"/><path d="M566 74h14"/><path d="M610 74h20"/>
+</g>
+<g text-anchor="middle" fill="currentColor" font-size="24">
+<text x="20" y="124">12</text><text x="108" y="124">6</text><text x="195" y="124">3</text><text x="282" y="124">10</text><text x="368" y="124">5</text>
+<text x="269" y="52">32</text><text x="452" y="82">16</text><text x="512" y="82">8</text><text x="554" y="82">4</text><text x="596" y="82">2</text><text x="649" y="82">1</text>
+</g></svg>
+<figcaption>Both paths pass through 16. Four halvings remain.</figcaption>
+</figure>
+<section data-name="The rule"><h2>1. The rule</h2>
+<p>Let <i>T</i> act on a positive integer <i>n</i>. Divide by two when <i>n</i> is even. When it is odd, triple it and add one.</p>
+<div class="eq"><math display="block"><mrow><mi>T</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="true">{</mo><mtable columnalign="left left" rowspacing=".45em"><mtr><mtd><mfrac><mi>n</mi><mn>2</mn></mfrac></mtd><mtd><mtext>if&#160;</mtext><mi>n</mi><mtext>&#160;is even,</mtext></mtd></mtr><mtr><mtd><mn>3</mn><mi>n</mi><mo>+</mo><mn>1</mn></mtd><mtd><mtext>if&#160;</mtext><mi>n</mi><mtext>&#160;is odd.</mtext></mtd></mtr></mtable></mrow></math></div>
+<p>The Collatz conjecture asks whether every positive integer eventually reaches 1. We can answer this for one infinite family.</p></section>
+<section data-name="Iteration"><h2>2. Iteration</h2>
+<p>Write <i>T</i><sup><i>k</i></sup>(<i>n</i>) for the number after <i>k</i> steps. With no steps the number stays unchanged. For one more step we can apply the rule first and then take the remaining <i>k</i> steps.</p>
+<div class="eq"><i>T</i>⁰(<i>n</i>) = <i>n</i>, &emsp; <i>T</i><sup><i>k</i>+1</sup>(<i>n</i>) = <i>T</i><sup><i>k</i></sup>(<i>T</i>(<i>n</i>)).</div></section>
+<section data-name="The claim"><h2>3. Powers of two</h2>
+<p><b>Theorem.</b> For every integer <i>k</i> ≥ 0, the number 2<sup><i>k</i></sup> reaches 1 after <i>k</i> steps.</p>
+<div class="eq"><i>T</i><sup><i>k</i></sup>(2<sup><i>k</i></sup>) = 1.</div>
+<p>We use induction on the exponent. The important point is that one step removes exactly one factor of two.</p></section>
+<section data-name="Base case"><h3>Base case</h3><p>For <i>k</i> = 0 we start at 2⁰ = 1. There is nothing to do.</p></section>
+<section data-name="Induction step"><h3>Induction step</h3>
+<p>Suppose that 2<sup><i>k</i></sup> reaches 1 in <i>k</i> steps. Start instead at 2<sup><i>k</i>+1</sup>. Since this is twice an integer, the even branch applies.</p>
+<div class="eq"><i>T</i>(2<sup><i>k</i>+1</sup>) = <span class="frac"><span>2 · 2<sup><i>k</i></sup></span><span>2</span></span> = 2<sup><i>k</i></sup>.</div>
+<p>The odd branch would require twice an integer to have remainder 1 on division by two. This is impossible.</p></section>
+<section data-name="Using the hypothesis"><h3>Using the hypothesis</h3>
+<p>After this first step we are in precisely the situation covered by the induction hypothesis.</p>
+<div class="eq"><i>T</i><sup><i>k</i>+1</sup>(2<sup><i>k</i>+1</sup>) = <i>T</i><sup><i>k</i></sup>(2<sup><i>k</i></sup>) = 1.</div><p>This completes the induction. <span style="float:right">□</span></p></section>
+<section data-name="Starting at 12"><h2>4. Starting at 12</h2><p>The same calculation for 12 stops after two halvings. The third step must use the odd branch.</p>
+<div class="eq">12 → 6 → 3 → 10.</div><p>In particular, <i>T</i>²(12) = 3 and <i>T</i>³(12) = 10. The exponent in the theorem counts steps because each halving leaves another power of two.</p></section>
+<section data-name="What remains open"><h2>5. What remains open</h2><p>For a general starting number the odd branch can increase the value. The argument above gives no bound on how long it takes to reach the next power of two, or even whether one will be reached.</p><p>Reaching any power of two would suffice. From that point the theorem supplies the rest of the path.</p></section>
+</article></main>
+<aside id="right" hidden>
+<div class="bar"><b>Lean review</b><button class="close" aria-label="Close Lean review"><svg><use href="#close"/></svg></button></div>
+<div id="review"></div></aside>
+<script>const data=/*DATA*/;
+/*LOGIC*/</script></body></html>
