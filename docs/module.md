@@ -15,7 +15,7 @@ Choose a fresh destination outside the edition. The generated site includes the 
 
 ## Inspect a proof
 
-Open **Proof term → Proof structure**. Select a binder, choose **Trace uses**, and enter an occurrence number. The selected variable links back to the binder in scope at that exact path. Two occurrences can share a stored node and refer to different binders. The URL records the path within the current edition. **Exact route** shows it alongside the node number.
+Open **Proof term → Proof structure**. Select a binder, choose **Trace uses**, and enter an occurrence number. The selected variable links back to the binder in scope at that exact path. Two occurrences can share a stored node and refer to different binders. The URL records the path within the current edition. **Exact route** shows it alongside the node number. The search box and the exact term stand above the panel. After a click in the panel, **Exact term ↑** returns to them, and the lists you opened stay open. A label ending in * contains an operation whose definition the reader did not check.
 
 Local steps are compiled let bindings. **Case split** links the major premise and each constructor alternative. Two alternatives appear side by side. Longer lists use a vertical rail. **Non-branching elimination** has a separate counter for operations such as equality transport and elimination from False. A branch exposes inputs only where the corresponding lambdas occur. For example, the successor branch of `Nat.rec` receives the predecessor and a recursive result, while `Nat.casesOn` receives only the predecessor. Select a call to inspect its function and ordered arguments.
 

@@ -131,6 +131,58 @@ Following discussion.
         self.assertNotIn(r"\switchcolumn", proof.split(r"\end{inference}", 1)[1].rsplit(r"\end{proof}", 1)[0])
         self.assertIn(r"\switchcolumn", proof.rsplit(r"\end{proof}", 1)[1])
 
+    def statement(self, opening, before=""):
+        """The first statement of the example, opened and preceded as given; the copy, and its first result."""
+        article = self.data / "temperature.tex"
+        text = article.read_text()
+        books = json.loads((self.data / "books.json").read_bytes())
+        first = books[0]["claims"][0]
+        rows = text.split("\n")
+        old = rows[first["line"] - 1]
+        env = re.match(r"\\begin\{([a-z]+)\}", old)[1]
+        new = opening.replace("ENV", env)
+        rows[first["line"] - 1] = before + new
+        shift, grown = before.count("\n"), new.count("\n")
+        for claim in books[0]["claims"]:
+            late = claim is not first
+            claim["line"] += shift + grown * late
+            claim["end"] += shift + grown
+            if claim.get("proof"):
+                claim["proof"][0] += shift + grown
+        article.write_text("\n".join(rows))
+        (self.data / "books.json").write_text(json.dumps(books))
+        terms = json.loads((self.data / "atlas.json").read_bytes())
+        terms[0]["at"] = 0      # about the statement as a whole
+        (self.data / "atlas.json").write_text(json.dumps(terms))
+        for claim in books[0]["claims"]:
+            claim["ids"] = [0]
+        (self.data / "books.json").write_text(json.dumps(books))
+        return review_pdf.latex(self.data)[0]
+
+    def test_number_stands_after_the_title(self):
+        for opening in (
+            r"\begin{ENV}[Title]",
+            r"\begin{ENV} [Title]",
+            "\\begin{ENV}\n  [Title]",
+            "\\begin{ENV}% note\n[Title]",
+            r"\begin{ENV}[Title on $[0,1)$]",
+        ):
+            with self.subTest(opening):
+                self.setUp()
+                source = self.statement(opening)
+                self.assertRegex(source, r"\[Title[^\n]*\]\\marktarget\{1\}")
+        self.setUp()
+        self.assertRegex(self.statement(r"\begin{ENV}"), r"\\begin\{[a-z]+\}\\marktarget\{1\}")
+
+    def test_lists_opened_by_macros(self):
+        for before in ("\\bi\n\\item one\n\\end{itemize}\n", "\\newcommand{\\bi}{\\begin{itemize}}\n\\bi\n\\item one\n\\end{itemize}\n"):
+            with self.subTest(before):
+                self.setUp()
+                source = self.statement(r"\begin{ENV}[Title]", before)
+                self.assertEqual(source.count(r"\item one"), 1)
+                # the list and the statement after it are rows of their own
+                self.assertIn(r"\switchcolumn", source.split(r"\end{itemize}", 1)[1].split(r"[Title]", 1)[0])
+
     def test_nested_let_keeps_its_lines(self):
         self.lean()
         nested = LEAN.replace("    let w := p.width\n", "    let w := let x := p.width\n      let y := x + 0\n      y\n")

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import {createHash} from 'node:crypto'
-import {arithmeticTree,formula,certificate,composition,stepIndex,strategy} from '../src/proof_atlas/reader/public/proof-flow.js'
+import {arithmeticTree,formula,certificate,composition,stepIndex,strategy,preview} from '../src/proof_atlas/reader/public/proof-flow.js'
 import {catalogue} from '../src/proof_atlas/reader/public/recursors.js'
 import {follow} from '../src/proof_atlas/reader/public/term.js'
 
@@ -334,7 +334,7 @@ async function testBrowser(browser){
    }
    const panel=()=>host.querySelector('.composition')
    if(!panel())throw Error('Missing composition')
-   const squares=()=>[...panel().querySelectorAll('details button')].filter(b=>b.querySelector('small').textContent==='Square bound')
+   const squares=()=>[...panel().querySelectorAll('details button')].filter(b=>b.querySelector('small')?.textContent==='Square bound')
    const paths=squares().map(b=>b.dataset.route)
    for(const path of paths){
     const button=squares().find(b=>b.dataset.route===path)
@@ -357,7 +357,7 @@ async function testBrowser(browser){
   }
  }
  assert.equal(proofViews,16)
- assert.equal(squareClicks,75)
+ assert.equal(squareClicks,129)
  console.log('Chrome verified',proofViews,'compositions and',squareClicks,'square links and returns')
  assert.equal(rendered,links)
  console.log('Chrome verified',rendered,'rendered links')
@@ -367,4 +367,27 @@ if(process.argv.includes('--browser')){
  const {chromium}=createRequire(import.meta.url)('playwright')
  const browser=await chromium.launch(process.env.CHROME?{channel:'chrome'}:{})
  try{await testBrowser(browser)}finally{await browser.close()}
+}
+
+// Labels keep their operands. A trailing * marks an instance the reader does
+// not know, and never appears on a known one.
+{
+ const z={kind:[],children:[],payloads:[]}
+ const put=(k,p,c=[])=>{z.kind.push(k);z.children.push(c);return z.payloads.push(p)-1}
+ const named=name=>put(4,{name})
+ const app=(name,...args)=>args.reduce((f,x)=>put(5,{},[f,x]),named(name))
+ const real=()=>named('Real')
+ const n=()=>put(9,{literalKind:'natVal',value:'2'})
+ const show=i=>{z.value=i;return preview(z,'value')}
+ const neg=inst=>app('Neg.neg',real(),named(inst),n())
+ assert.equal(show(neg('Real.instNeg')),'−2')
+ assert.equal(show(neg('Custom.neg')),'−2 *')
+ const pow=app('HPow.hPow',real(),named('Nat'),real(),named('Custom.pow'),neg('Real.instNeg'),n())
+ assert.equal(show(pow),'(−2) ^ 2 *')
+ for(const [name,sign] of [['LT.lt','<'],['LE.le','≤'],['GT.gt','>'],['GE.ge','≥']]){
+  assert.equal(show(app(name,real(),named(name.endsWith('t')?'Real.instLT':'Real.instLE'),n(),n())),'2 '+sign+' 2')
+  assert.equal(show(app(name,named('Nat'),named('Custom.order'),n(),n())),'2 '+sign+' 2 *')
+ }
+ assert.equal(show(app('LT.lt',real(),named('Real.instLT'),n(),n())),'2 < 2')
+ assert.equal(show(app('LT.lt',real(),named('Real.instLT'),n())),'LT.lt …')
 }
