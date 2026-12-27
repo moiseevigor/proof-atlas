@@ -50,8 +50,22 @@ async function run(){
        await page.reload()
        await page.waitForSelector('main.verify .termTree .active[data-route="'+route+'"]')
       }
-      await click('#step [data-priority]')
+      if(collatz){
+       await page.keyboard.press('/')
+       await page.waitForSelector('#dialog[open]')
+       await page.keyboard.press('Escape')
+       await page.waitForSelector('#dialog:not([open])',{state:'attached'})
+       assert.equal(await page.locator('main.verify').count(),1)
+       await page.keyboard.press('Escape')
+      }else await click('#step [data-priority]')
       await page.waitForSelector('main:not(.verify) .termTree .active[data-route="'+route+'"]')
+      if(collatz){
+       assert.equal(new URLSearchParams(new URL(page.url()).hash.slice(1)).get('route'),route)
+       await page.keyboard.press('Escape')
+       await page.waitForSelector('main[data-mode=article]')
+       await page.keyboard.press('Escape')
+       await page.waitForSelector('#browse:focus')
+      }
       assert.deepEqual(errors,[])
       checked++
      }

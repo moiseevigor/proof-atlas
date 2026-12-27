@@ -21,7 +21,9 @@ The default Focus view joins the indexed claims of the selected manuscript in or
 Each fragment is checked against its edition before display. PDF-only passages
 remain available through Contents. Focus does not reconstruct missing prose.
 Move to either margin, tap the menu or press M to show the controls. Escape
-returns to Focus. Coverage displays the linked results for each claim.
+closes an open dialog or enlarged graph first. In Lean-first review it restores
+the article-first layout with the same selected occurrence. Press Escape again
+to return to Focus. In plain Focus it reveals the reading tools. Coverage displays the linked results for each claim.
 Scrolling to a new section updates the selection without adding history entries.
 
 Lean opens the selected declaration. Statement shows the recorded scope

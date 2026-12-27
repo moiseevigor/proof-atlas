@@ -552,7 +552,18 @@ for(const edge of document.querySelectorAll('.marginEdge'))edge.onpointerenter=t
 document.addEventListener('keydown',ev=>{
  if($('dialog').open||ev.target.matches('input,textarea,select,[contenteditable]')||ev.metaKey||ev.ctrlKey)return
  if(ev.key.toLowerCase()==='m')$('tools').click()
- if(ev.key==='Escape')$('modes').firstElementChild.click()
+ if(ev.key!=='Escape'||ev.repeat||ev.defaultPrevented||!s||$('citationNotice'))return
+ ev.preventDefault()
+ if(s.explore)return closeExplorer()
+ if(s.layout==='verify'){
+  panel('evidence')
+  return change({layout:''})
+ }
+ if(s.mode==='article'&&!showCoverage&&$('reading').classList.contains('flow')){
+  $('tools').click()
+  return
+ }
+ $('modes').firstElementChild.click()
 })
 function panel(name){
  main.dataset.panel=name
@@ -1241,7 +1252,7 @@ async function render(requestedReview){
   header.style.removeProperty('display')
  }
  s={book:+args.book||0,claim:args.claim==null?0:+args.claim,id:+args.id,mode:args.mode||(args.route?'geometry':'article'),format:args.format||'read',view:args.view||'read',route:args.route||'',focus:args.focus||'claim',explore:/^[0-3]$/.test(args.explore)?args.explore:'',refs:config.references&&args.refs==='1'&&(/^[0-3]$/.test(args.explore)||phone.matches)?'1':'',fact:args.refs==='1'&&/^[\w.-]{1,80}$/.test(args.fact)?args.fact:''}
- if(serial===1&&s.mode==='lean'&&args.view)panel('evidence')
+ if((serial===1||main.dataset.mode==='article')&&s.mode==='lean'&&args.view)panel('evidence')
  if(args.layout==='verify'&&['geometry','lean'].includes(s.mode)){
   s.layout='verify'
   if(!args.view)s.view='lean'
