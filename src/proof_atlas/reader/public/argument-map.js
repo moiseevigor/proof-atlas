@@ -64,11 +64,17 @@ export function argumentMap(host,inspect){
     const row=byRoute.get(route)
     return {route,role,name:row?.title||row?.opaque||preview(z,route,2)}
    }
-   const current=path||rows[0].route
+   const outline=outlineSteps(z)
+   const facts=outline.steps.filter(x=>x.role!=='Definition')
+   const overview=(!path||path==='value')&&facts.length>=2&&rows.length<=3
+   const current=overview?'value':path||rows[0].route
    const row=byRoute.get(current)
    const {node}=follow(z,current)
    const up=row?.parent||(!row&&current.includes('/')?current.slice(0,current.lastIndexOf('/')):null)
-   const edges=row?.edges.length?row.edges:ports[z.kind[node]].map(port=>({role:port,target:current+'/'+port}))
+   const edges=overview?facts.map(step=>{
+    const names=step.role==='Rewrite'?rewriteInputs(z,step.route).map(x=>x.name):[]
+    return {role:names.length?'Use '+names.join(', '):step.name,target:step.route}
+   }).concat({role:'Finish',target:outline.route}):row?.edges.length?row.edges:ports[z.kind[node]].map(port=>({role:port,target:current+'/'+port}))
    nodes=[]
    if(up)nodes.push({...item(up,'Parent'),x:0,y:-.39,z:-.11})
    const center=nodes.length
@@ -78,7 +84,7 @@ export function argumentMap(host,inspect){
     const x=(i%cols-(cols-1)/2)*.31
     nodes.push({...item(target,role),parent:center,x,y:(up ? .21 : .06)+Math.floor(i/3)*.17,z:.12+x*.5})
    })
-   if(!up&&edges.length<=3){
+   if(!overview&&!up&&edges.length<=3){
     nodes.slice(1).forEach((p,i)=>{
      const next=byRoute.get(p.route)?.edges
      if(next?.length===1)nodes.push({...item(next[0].target,next[0].role),parent:i+1,x:p.x,y:.365,z:-.12})
@@ -98,11 +104,80 @@ export function argumentMap(host,inspect){
     stage.append(button);p.button=button
    })
    note.innerHTML='<b>'+e(nodes[center].name)+'</b><p>'+e(row?.edges.length?'Proof inputs':'Local term structure')+' · '+(truncated?'first ':'')+rows.length+' positions in the proof outline'+(edges.length>6?' · first 6 inputs shown':'')+'</p>'
+   if(overview)note.innerHTML='<b>Argument</b><p>Branches group steps inside this proof. Select a step to inspect its term.'+(edges.length>6?' First six shown.':'')+'</p>'
    const root=document.createElement('button')
-   root.textContent='Back to result';root.onclick=()=>inspect(rows[0].route)
-   if(current!==rows[0].route)note.append(root)
+   root.textContent='Back to result';root.onclick=()=>inspect(facts.length>=2&&rows.length<=3?'value':rows[0].route)
+   if(!overview&&current!==rows[0].route)note.append(root)
    draw()
   }catch{clear('This occurrence could not be mapped. Inspect the proof term in Lean.')}
  }
  return {show,clear}
+}
+
+// Only follow an outer introduction, local definition or a recognized wrapper.
+// Each displayed fact points into the original packet, including its scope.
+export function outlineSteps(z){
+ const steps=[]
+ let route='value',node=z.value
+ for(let n=0;n<96;n++){
+  const kind=z.kind[node],kids=z.children[node]
+  if(kind===6||kind===8||kind===10){
+   if(kind===8){
+    const name=z.payloads[node].declName||'Local'
+    const role=z.payloads[node].nondep?'Local':'Definition'
+    steps.push({role,name,route:route+'/value',statement:route+'/type',binder:route})
+   }
+   route+='/'+ports[kind].at(-1)
+   node=kids.at(-1)
+   continue
+  }
+  let head=node,arity=0
+  while(z.kind[head]===5&&arity<32){head=z.children[head][0];arity++}
+  const name=z.kind[head]===4?z.payloads[head].name:''
+  if(name==='id'&&arity===2){
+   route+='/arg';node=kids[1];continue
+  }
+  if((name==='Eq.mpr'||name==='Eq.mp')&&arity===4){
+   steps.push({role:'Rewrite',name,route:route+'/fn/arg',statement:route+'/fn/fn/arg'})
+   route+='/arg';node=kids[1];continue
+  }
+  break
+ }
+ return {steps,route}
+}
+// Identify actual outer variables in small equality witnesses, with full binder scope.
+function rewriteInputs(z,route){
+ const stack=[route],inputs=new Map()
+ for(let n=0;stack.length&&n<2048;n++){
+  const path=stack.pop(),{node,scope}=follow(z,path)
+  if(z.kind[node]===0){
+   const b=scope[z.payloads[node].index]
+   if(b&&route.startsWith(b.path+'/')&&z.kind[b.node]===6&&z.kind[z.children[b.node][0]]===5)
+    inputs.set(b.path,{name:z.payloads[b.node].binderName,route:b.path})
+  }else for(const port of ports[z.kind[node]])stack.push(path+'/'+port)
+ }
+ return [...inputs.values()]
+}
+export function mathematicalOutline(z,sha){
+ const {steps,route}=outlineSteps(z)
+ if(!steps.length)return ''
+ const labels=sha==='d6f7c6b3f7367d02828bb47bbf71bdba5bc72d2fee54c1da0f6aa947049764d7'?
+  {G:'Express the gap using the lower cut',P:'Prove positivity of the normalized target',D:'Factor the cubic coefficient',E:'Rescale the bound to the normalized target'}:{}
+ const projection=sha==='b19c709b5848ce8f9e1c39b55b2b70de7081d5c9f8d2bda11c7ce464b4111613'
+ const rows=steps.map(step=>{
+  const label=step.role==='Definition'?step.route:step.statement
+  const text=labels[step.name]||preview(z,label,4)
+  let caption=e(text)
+  if(step.role==='Rewrite'){
+   const uses=rewriteInputs(z,step.route)
+   if(uses.length)caption=uses.map(x=>e(x.name)+' · '+e(preview(z,x.route+'/domain',6))).join(' / ')
+  }
+  return '<li><button data-route="'+step.route+'"><b>'+e(step.name)+'</b> '+step.role+'<code>'+caption+'</code></button>'+
+   (step.binder?'<button data-uses="'+step.binder+'">Uses</button>':'')+'</li>'
+ })
+ const first=steps.findIndex(x=>x.role!=='Definition')
+ const list=first>0?'<details><summary>'+first+' local definitions</summary><ol>'+rows.slice(0,first).join('')+'</ol></details>':''
+ return '<details class="mathOutline" open><summary>Argument · '+steps.length+' steps</summary>'+list+'<ol>'+rows.slice(Math.max(first,0)).join('')+
+  '<li><button data-route="'+route+'"><b>'+(projection?'Polynomial identity · ring':labels.E?'Conclude positivity':'Remaining term')+'</b> · '+BigInt(z.expanded[follow(z,route).node]).toLocaleString('en-US')+' occurrences</button></li></ol>'+
+  '<small>Term order. '+(projection||labels.E?'Descriptions are editorial. ':'')+' Select a step to inspect its evidence. * marks an unchecked operator preview.</small></details>'
 }

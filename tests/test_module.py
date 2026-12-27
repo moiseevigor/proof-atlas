@@ -25,7 +25,7 @@ class ModuleTest(unittest.TestCase):
         self.assertFalse(atlas.uses({"contract": "ProofAtlas/1"}))
         self.assertIsNone(atlas.read("../reader/LICENSE"))
         self.assertIsNone(atlas.read("atlas.json"))
-        self.assertEqual(atlas.about()["version"], "d437b717ce16")
+        self.assertEqual(atlas.about()["version"], "f06f0a1426c4")
         # Substitute the imported digests to check the other 83 assets.
         upstream = atlas.template()["files"] | {
             "reading-path.js": "938900f6ff46ab3a04a02650cf6828a4c139d89361d497d1ec3723e572e65788",

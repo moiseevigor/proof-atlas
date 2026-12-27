@@ -1,5 +1,5 @@
 import {continuous} from './continuous.js'
-import {argumentMap} from './argument-map.js'
+import {argumentMap,mathematicalOutline} from './argument-map.js'
 import {coverageReport,forClaim} from './correspondence.js'
 import {judgments} from "./judgments.js"
 import {citations} from './citation-links.js'
@@ -1181,13 +1181,16 @@ function whereLine(){
 // Read binders from the compiled type, never from a colon in the source file.
 // Each label leads to the full occurrence, including implicit arguments.
 function statementOutline(z){
+ const pairs=readerInputs(z,t.sha).rows
  let node=z.type,path='type',rows='',count=0
  function part(label,route){
   return '<button class="typePart" data-route="'+route+'"><span>'+e(label)+'</span><code>'+e(preview(z,route))+'</code></button>'
  }
  while(z.kind[node]===7&&count<16){
   const binder=z.payloads[node].binderName
-  rows+=part(binder&&binder!=='_'?binder:'Input '+(count+1),path+'/domain')
+  const pair=pairs.find(x=>x.statement===path)
+  rows+='<div class="inputRow">'+part(binder&&binder!=='_'?binder:'Input '+(count+1),path+'/domain')+
+   (pair?'<button data-uses="'+pair.proof+'">Find uses</button>':'')+'</div>'
   path+='/body'
   node=z.children[node][1]
   count++
@@ -1209,7 +1212,7 @@ function proof(scope){
     action('Compare both calls →','data-sign')+'</div>'
  }
  if(s.view==='read'){
-   html+=statementOutline(packet)+'<div class="inputTrace" id="statementInputs"></div>'
+   html+=mathematicalOutline(packet,t.sha)+statementOutline(packet)+'<div class="inputTrace" id="statementInputs"></div>'
    html+=stepGuide(packet,t)
    if(s.id===842&&readingPath().at(-1)?.pair)html+=action('Return to the crossing argument →','data-caller')
    if(!scope&&s.clause!=='cut')html+=clauseGuide(s.clause)
@@ -1611,6 +1614,8 @@ async function render(requestedReview,tabScroll,passage){
     if(annotations)showLinks(context,annotations.get(path),reopenPosition)
     else if(annotations===null)context.insertAdjacentHTML('beforeend','<p>Guide positions unavailable for this edition.</p>')
    },positions)
+   if(args.uses&&s.route===args.uses&&$('finder').querySelector('.termTree .active')?.dataset.route===args.uses)
+    $('finder').querySelector('.context [data-binder-search]')?.click()
    if(tabScroll===undefined&&s.mode!=='article'){
     if($('finder').getClientRects().length){
      const note=$('finder').querySelector('.crossingContext')
@@ -1828,6 +1833,10 @@ document.addEventListener('click',ev=>{
  if('view'in a){
   if(a.view===s.view)return
   return change({view:a.view},readingPath(),$('evidence').scrollTop)
+ }
+ if(a.uses){
+  panel('evidence')
+  return change({route:a.uses,view:'tree',uses:a.uses})
  }
  if('route'in a)change({route:a.route,view:'tree'})
  if('main'in a)change({focus:'claim'})

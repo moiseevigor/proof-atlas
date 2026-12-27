@@ -334,7 +334,8 @@ export function finder(root,z,t,path,navigate,annotate,positions=[]){
   }
   if(ports[z.kind[node]].includes('body')){
    const b=document.createElement('button')
-   b.textContent='Find uses of '+(z.payloads[node].binderName||'this binder')
+   b.dataset.binderSearch=route
+   b.textContent='Find uses of '+(z.payloads[node].binderName||z.payloads[node].declName||'this binder')
    b.onclick=()=>{
     query.value=''
     search(binderUses(z,route),'References in this body, including nested types')

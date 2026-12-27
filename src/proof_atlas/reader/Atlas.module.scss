@@ -1483,3 +1483,20 @@ h1{font:normal clamp(30px,2.7vw,46px)/1.07 var(--serif);letter-spacing:-1px;marg
   header .atlas_note{display:none}
  }
 }
+
+.atlas :global #atlasReader {
+ #proof .inputRow{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+ #proof .inputRow .typePart{flex:1;min-width:0;border-bottom:0}
+ #proof [data-uses]{color:var(--green);background:transparent;border:0;font:500 13px system-ui;white-space:nowrap;min-height:36px}
+ #proof [data-uses]:hover{background:#e8f0fc}
+ .mathOutline{margin:14px 0;padding:12px 0;background:transparent;border:0;border-block:1px solid var(--line)}
+ .mathOutline summary{font:600 14px system-ui;cursor:pointer}
+ .mathOutline details{margin:10px 0;border:none;padding:0 12px}
+ .mathOutline ol{margin:10px 0 10px 10px;padding:0;border-left:1px solid #aebdd0}
+ .mathOutline li{display:flex;position:relative;align-items:center;margin-left:10px}
+ .mathOutline li::before{content:'';position:absolute;left:-14px;top:17px;width:7px;height:7px;border-radius:50%;background:#34578d}
+ .mathOutline button[data-route]{min-width:0;flex:1;text-align:left;white-space:normal;overflow-wrap:anywhere;background:transparent;border:0;font:14px/1.5 system-ui;color:#243f69;padding:8px}
+ .mathOutline button:hover{background:#e8f0fc}
+ .mathOutline code{display:block;color:#222;white-space:normal;font:16px/1.45 var(--serif);background:none;padding:0}
+ .mathOutline small{display:block;color:#526174;line-height:1.55;font-size:12px}
+}
