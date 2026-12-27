@@ -71,3 +71,17 @@ previous package, host directory and pin as a rollback set. Never mix sets.
   the original type routes. Source numbers count lines within the displayed
   excerpt, while the module link gives the recorded declaration line.
   Changing layout does not rerun Lean or certify the article interpretation.
+
+## Comparison and deep proof navigation
+
+Use Compare from the reading toolbar or append `&compare=1` to an existing
+article hash. The reader consumes this one-time option on opening. Close or
+Escape returns to the underlying article. Search starts with the indexed
+prose, names and loaded statements. Load all statements checks the rest of
+the linked packets for this manuscript. The comparison is scoped to claims,
+including partial correspondences. Keep the original PDF available for
+material outside the claim index.
+
+Rebuild all reader assets together, including locate.js. The large-proof
+walkthrough and test protocol are in
+[the design review](../design/reader/large-proof-review.md).
