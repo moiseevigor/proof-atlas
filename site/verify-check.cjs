@@ -26,15 +26,12 @@ async function run(){
       const focus=url+'#mode=lean&view=lean&claim='+claim+'&id='+id
       await page.goto(focus)
       await page.waitForSelector('#proof>pre')
-      await click('#step [data-priority]')
-      await page.waitForSelector('main.verify #proof>pre')
+      await click('#step [data-enlarge]')
+      await page.waitForSelector('main[data-expanded=verify] #proof>pre')
       const z=JSON.parse(zlib.gunzipSync(await (await page.request.get(url+'terms/'+id+'.gz')).body()))
       assert.equal(await page.locator('#proof>pre').textContent(),z.lean)
-      if(width>960){
-       const evidence=await page.locator('#evidence').boundingBox()
-       const reading=await page.locator('#reading').boundingBox()
-       assert(evidence.x<reading.x&&evidence.width>reading.width)
-      }else assert(!await page.locator('#reading').isVisible())
+      assert(!await page.locator('#reading').isVisible())
+      assert(!await page.locator('#left').isVisible())
       const collatz=url.includes('collatz')&&claim===0
       if(collatz)await shot('verify')
       await click('#proof [data-view=read]')
@@ -48,17 +45,17 @@ async function run(){
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width)
       if(collatz){
        await page.reload()
-       await page.waitForSelector('main.verify .termTree .active[data-route="'+route+'"]')
+       await page.waitForSelector('main[data-expanded=verify] .termTree .active[data-route="'+route+'"]')
       }
       if(collatz){
        await page.keyboard.press('/')
        await page.waitForSelector('#dialog[open]')
        await page.keyboard.press('Escape')
        await page.waitForSelector('#dialog:not([open])',{state:'attached'})
-       assert.equal(await page.locator('main.verify').count(),1)
+       assert.equal(await page.locator('main[data-expanded=verify]').count(),1)
        await page.keyboard.press('Escape')
-      }else await click('#step [data-priority]')
-      await page.waitForSelector('main:not(.verify) .termTree .active[data-route="'+route+'"]')
+      }else await click('#restorePane')
+      await page.waitForSelector('main[data-expanded=""] .termTree .active[data-route="'+route+'"]')
       if(collatz){
        assert.equal(new URLSearchParams(new URL(page.url()).hash.slice(1)).get('route'),route)
        await page.keyboard.press('Escape')

@@ -537,7 +537,7 @@ function chooseMap(usePyramid){
  main.classList.toggle('pyramid',pyramid)
  $('pyramidTab').setAttribute('aria-pressed',String(pyramid))
  $('argumentTab').setAttribute('aria-pressed',String(!pyramid))
- if(!pyramid&&packet)diagram.show(packet,s.route||(s.view==='tree'?t.path:''))
+ if(!pyramid&&packet)diagram.show(packet,s.route)
 }
 $('pyramidTab').onclick=()=>chooseMap(true)
 $('argumentTab').onclick=()=>{chooseMap(false);if(s.explore)closeExplorer()}
@@ -555,30 +555,48 @@ document.addEventListener('keydown',ev=>{
  if(ev.key!=='Escape'||ev.repeat||ev.defaultPrevented||!s||$('citationNotice'))return
  ev.preventDefault()
  if(s.explore)return closeExplorer()
- if(s.layout==='verify'){
-  panel('evidence')
-  return change({layout:''})
- }
+ if(s.layout)return resizePane('')
  if(s.mode==='article'&&!showCoverage&&$('reading').classList.contains('flow')){
   $('tools').click()
   return
  }
  $('modes').firstElementChild.click()
 })
+function displayPane(layout){
+ main.dataset.expanded=layout||''
+ $('restorePane').hidden=!layout
+}
+function resizePane(layout){
+ // Change the visible panes without reconstructing the selected proof.
+ const url=new URLSearchParams(location.hash.slice(1))
+ if(layout){
+  s.layout=layout
+  url.set('layout',layout)
+ }else{
+  delete s.layout
+  url.delete('layout')
+ }
+ displayPane(layout)
+ history.replaceState(history.state,'','#'+url)
+}
+$('restorePane').onclick=()=>resizePane('')
 function panel(name){
  main.dataset.panel=name
+ if(phone.matches&&s?.mode==='geometry'){
+  for(const button of $('modes').children)button.classList.toggle('active',button.dataset.mode===(name==='map'?'geometry':name==='evidence'?'lean':'article'))
+ }
  for(const button of $('panels').children)button.setAttribute('aria-pressed',String(button.dataset.panel===name))
 }
-function change(update,path=('claim' in update)?[]:readingPath()){
+function change(update,path=('claim' in update)?[]:readingPath(),tabScroll){
  const u={...s,...update}
  if(!u.layout)delete u.layout
  if('claim'in update&&!('fact'in update))u.fact=''
  for(const k of ['refs','fact'])if(!u[k])delete u[k]      // the address stays as it was while references are off
  if('claim'in update||update.locate==='yes'||update.focus){delete u.phrase;delete u.clause}
  const hash='#'+new URLSearchParams(u)
- if(path.length){
+ if(path.length||tabScroll!==undefined){
   history.pushState({readingPath:path},'',hash)
-  render()
+  render(undefined,tabScroll)
  }else location.hash=hash
 }
 function select(book,claim,id=null,path=[]){
@@ -1161,7 +1179,7 @@ function statementOutline(z){
 function proof(scope){
  const history=notes(s.id,s.clause)
  let html=(s.view==='read'&&scope?scope.html:'')+'<h3 '+(c.title===t.title?'hidden':'')+' aria-live="polite">'+e(t.title)+'</h3>'+
-  (s.view==='read'?'<p class="scope">'+e(t.scope)+'</p>':'')+whereLine()+
+  (s.view==='read'?'<p class="scope">'+e(t.scope)+'</p>':'')+(s.view==='tree'?'':whereLine())+
   '<div class="tabs">'+[['read','Statement'],['lean','Source'],['tree','Trace']].map(([id,title])=>action(title,'data-view="'+id+'"',s.view===id?'active':'')).join('')+'</div>'
  if(t.name==='JacobiConcrete.open_and_edge_Q_positive'&&$('reader').querySelector('[data-sign]')){
    html+='<div class="why"><small>One lemma, two calls</small>'+
@@ -1184,8 +1202,7 @@ function proof(scope){
    html+='<div class="sourceHead"><code>'+e(t.name)+'</code><a href="lean/'+e(t.module.split('.').at(-1))+'.lean" target="_blank">'+e(t.module)+' · L'+t.line+' ↗</a></div>'+
     '<pre>'+e(packet.lean)+'</pre><details class="scopeNote"><summary>Scope of this result</summary><p>'+e(t.scope)+'</p></details>'
  }else{
-   html+=linkedClauses().length>1?action('Choose passage ↗','data-passages','showPassage'):action('Show passage ↗','data-locate="'+s.id+'"','showPassage')
-   html+='<div id="finder"></div>'
+   html+='<div id="finder"></div>'+whereLine()
  }
  for(const rec of history){
   html+='<p>'+e(rec.status)+' · '+e(rec.reviewer)+' · '+e(rec.reason)+'</p>'
@@ -1213,14 +1230,15 @@ async function retryReference(){
  await checking
  if(sequence===current)$('proof').querySelector('button')?.focus({preventScroll:true})
 }
-async function render(requestedReview){
+async function render(requestedReview,tabScroll){
  let serial=++sequence
  const keep=scrolling
  scrolling=false
  manuscript.loading()
- diagram.clear('Reading proof…')
+ if(tabScroll===undefined)diagram.clear('Reading proof…')
  request?.abort()
  request=null
+ const samePacket=tabScroll!==undefined?packet:null
  packet=null
  $('inspect').hidden=true
  const params=new URLSearchParams(location.hash.slice(1))
@@ -1253,12 +1271,12 @@ async function render(requestedReview){
  }
  s={book:+args.book||0,claim:args.claim==null?0:+args.claim,id:+args.id,mode:args.mode||(args.route?'geometry':'article'),format:args.format||'read',view:args.view||'read',route:args.route||'',focus:args.focus||'claim',explore:/^[0-3]$/.test(args.explore)?args.explore:'',refs:config.references&&args.refs==='1'&&(/^[0-3]$/.test(args.explore)||phone.matches)?'1':'',fact:args.refs==='1'&&/^[\w.-]{1,80}$/.test(args.fact)?args.fact:''}
  if((serial===1||main.dataset.mode==='article')&&s.mode==='lean'&&args.view)panel('evidence')
- if(args.layout==='verify'&&['geometry','lean'].includes(s.mode)){
-  s.layout='verify'
-  if(!args.view)s.view='lean'
-  if(!main.classList.contains('verify'))panel('evidence')
+ if(['verify','paper'].includes(args.layout)&&['geometry','lean'].includes(s.mode)){
+  s.layout=args.layout
+  if(!args.view&&s.layout==='verify')s.view='lean'
+  if(main.dataset.expanded!==s.layout)panel(s.layout==='verify'?'evidence':'article')
  }
- main.classList.toggle('verify',!!s.layout)
+ displayPane(s.layout)
  b=books[s.book]||books[0];s.book=books.indexOf(b)
  let all=b.claims.concat(b.passages)
  if(!all[s.claim])s.claim=story[s.book].start
@@ -1274,6 +1292,7 @@ async function render(requestedReview){
  if(s.explore)chooseMap(true)
  else if(args.map==='pyramid'||args.map==='argument')chooseMap(args.map==='pyramid')
  if(!t)diagram.clear('No Lean result is linked to this passage. The pyramid shows its place in the manuscript.')
+ if(phone.matches&&s.mode==='geometry')panel(main.dataset.panel)
  chapter=groupFor(s.book,s.claim)
  let group=story[s.book].groups[chapter],at=tour.findIndex(([i,j])=>i===s.book&&j===s.claim)
  const outlineKey=s.book+'-'+s.claim
@@ -1284,7 +1303,9 @@ async function render(requestedReview){
   let picked=$('outline').querySelector('.chosen')
   if(picked)$('outline').scrollTop=Math.max(0,picked.offsetTop-110)
  }
- updateGeometry(serial,all)
+ if(tabScroll===undefined)updateGeometry(serial,all)
+ // Keep enough room for the visible tab bar while reloading a packet.
+ $('content').style.minHeight=tabScroll?($('evidence').clientHeight+tabScroll)+'px':''
  $('content').replaceChildren()
  $('step').replaceChildren()
  let primary=!!t&&s.focus==='proof',source=primary?books.find(x=>x.file===t.source):b
@@ -1333,6 +1354,8 @@ async function render(requestedReview){
     $('reader').dataset.key=key
     let idea=steps[c.id]||group[2]
     $('reader').innerHTML='<div class="paperInner"><div class="kicker">'+e(story[s.book].title)+' &nbsp; / &nbsp; '+c.number+'</div><h1>'+e(c.title)+'</h1><p class="question">'+e(story[s.book].question)+'</p><div id="callerUse"></div><p class="guide">'+e(idea)+'</p><button class="strategy" data-strategy>'+(terms.length?'Proof strategy &amp; references':'Reading guide')+' →</button> <button class="strategy" data-evidence>Article evidence →</button><div class="legend">'+reportButton()+'<button data-list>'+e(level(c))+' ↗</button><span>Linked</span><span>Selected</span>'+(config.guides&&c.id==='thm:first'?'<span>Conditional</span><span>Related</span>':'')+'</div><div class="prose">'+fragment+'</div><div class="continue">'+(t?action('See Lean evidence','data-mode="lean"'):'')+action('Next argument →','data-next')+'</div></div>'
+    const foot=$('reader').querySelector('.continue')
+    if(!config.guides)for(const button of $('reader').querySelectorAll('button.strategy'))foot.append(button)
     $('reader').toggleAttribute('data-pinned',!!pinned)
     currentFragment=fragment
     citation.button($('reader').querySelector('.continue'),modal,s.book,s.claim,fragment)
@@ -1412,7 +1435,10 @@ async function render(requestedReview){
   return
  }
  const special=c.status==='open'?'Open conjecture':c.status==='conditional'?'Conditional on the conjecture':''
- $('step').innerHTML='<div class="sectionTitle"><span class="eyebrow">'+(t?'What Lean proves · ':'')+e(c.kind)+' '+c.number+'</span>'+action(s.layout?'Article first':'Lean first','data-priority','priority')+action('Next →','data-next')+'</div><h2>'+e(c.title)+'</h2>'+(special?'<p class="special">'+special+'</p>':'')
+ $('step').innerHTML='<div class="sectionTitle"><h2>'+e(c.title)+'</h2>'+
+  action('Next','data-next aria-label="Next claim"')+
+  action('Expand Lean','data-enlarge="verify"','enlarge')+'</div>'+
+  (special?'<p class="special">'+special+'</p>':'')
  // The article shows the idea above the statement; the full page and a passage do not.
  const idea=!reflow&&s.claim<b.claims.length?'<details class="idea"><summary>'+e(group[1])+'</summary><p>'+e(steps[c.id]||group[2])+'</p></details>':''
  if(!t){
@@ -1434,14 +1460,14 @@ async function render(requestedReview){
   passagePreview(marks)
   if(s.view==='read')passageReviews($('witness'),b,c,new Set(linked.map(id=>terms[id].name)),s.clause,reopenPosition)
  }
- if(s.mode!=='article'&&s.view==='tree'&&args.route&&!args.locate&&!history.state?.origin)panel('evidence')
- showEvidence()
+ if(tabScroll===undefined&&s.mode!=='article'&&s.view==='tree'&&args.route&&!args.locate&&!history.state?.origin)panel('evidence')
+ if(tabScroll===undefined)showEvidence()
  request=new AbortController()
  try{
-  let z=pinned?.packet??await fetchTerm(s.id,t,request.signal)
+  let z=samePacket??pinned?.packet??await fetchTerm(s.id,t,request.signal)
   if(sequence!==serial)return
   packet=z
-  if(s.mode==='geometry'&&!pyramid)diagram.show(z,s.route||(s.view==='tree'?t.path:''))
+  if(s.mode==='geometry'&&!pyramid&&!samePacket)diagram.show(z,s.route)
   referenceStatus('Compiled in Lean, and matched to the archive.')
   const scope=s.clause&&clauseScope(s.clause,s.id,z,t)
   $('proof').innerHTML=proof(scope);$('proof').dataset.ready=''
@@ -1553,12 +1579,11 @@ async function render(requestedReview){
     if(annotations)showLinks(context,annotations.get(path),reopenPosition)
     else if(annotations===null)context.insertAdjacentHTML('beforeend','<p>Guide positions unavailable for this edition.</p>')
    },positions)
-   if(s.mode!=='article'){
+   if(tabScroll===undefined&&s.mode!=='article'){
     if($('finder').getClientRects().length){
      const note=$('finder').querySelector('.crossingContext')
      const active=$('finder').querySelector('.termTree .active')
-     const start=note&&active?note:$('proof')
-     start.scrollIntoView({block:'start'})
+     if(note&&active)note.scrollIntoView({block:'start'})
      if(note&&active)active.scrollIntoView({block:'nearest'})
      if(active&&scope&&s.route===scope.route&&!args.locate){
       active.focus({preventScroll:true})
@@ -1572,6 +1597,15 @@ async function render(requestedReview){
   if(!packet)diagram.clear('Lean evidence unavailable for this selection.')
   if(!packet)referenceStatus('The Lean reference could not be checked.',true)
   $('proof').innerHTML='<p role="alert">'+e(err.message)+'</p>'+action('Retry reference check','data-retry-reference')
+ }finally{
+  if(serial===sequence&&tabScroll!==undefined){
+   // A shorter tab must still allow the old toolbar offset. Limit the
+   // spacer to the heading height when the sticky bar is already at the top.
+   const offset=Math.min(tabScroll,$('step').offsetHeight+10)
+   $('content').style.minHeight=offset?($('evidence').clientHeight+offset-$('step').offsetHeight)+'px':''
+   $('evidence').scrollTop=offset
+   $('proof')?.querySelector('.tabs .active')?.focus({preventScroll:true})
+  }
  }
 }
 document.title=config.name+' · Proof Atlas'
@@ -1742,11 +1776,12 @@ document.addEventListener('click',ev=>{
  if(a.cross){const [book,claim]=a.cross.split(',').map(Number);change({book,claim,focus:'claim',format:'read',locate:'yes'})}
  if(a.pick)select(...a.pick.split(',').map(Number))
  if('term'in a)openTerm(+a.term)
- if('priority'in a){
-  panel('evidence')
-  return change({layout:s.layout?'':'verify',...(s.view==='read'&&!s.layout?{view:'lean'}:{})})
- }
+ if(a.enlarge)return resizePane(a.enlarge)
  if('mode'in a){
+  if(phone.matches&&s.mode==='geometry'&&a.mode!=='article'&&!s.layout){
+   panel(a.mode==='geometry'?'map':'evidence')
+   return
+  }
   panel(a.mode==='geometry'?'map':a.mode==='lean'?'evidence':'article')
   if(a.mode==='article'){
    document.body.classList.remove('showTools','marked')
@@ -1754,11 +1789,14 @@ document.addEventListener('click',ev=>{
    el.blur()
    if(s.mode==='article'&&$('reader').querySelector('.legend'))paint()
   }
-  change({mode:a.mode,explore:'',refs:'',fact:'',...(a.mode==='lean'&&s.mode==='article'?{view:'lean'}:{}),...(a.mode==='article'?{layout:'',view:'read',route:'',clause:'',phrase:''}:{})})
+  change({mode:a.mode,layout:'',explore:'',refs:'',fact:'',...(a.mode==='lean'&&s.mode==='article'?{view:'lean'}:{}),...(a.mode==='article'?{view:'read',route:'',clause:'',phrase:''}:{})})
  }
  if('backStep'in a)return change({view:'read',route:'',step:a.backStep})
  if('backComparison'in a)return change({view:'read',route:'',comparison:'yes'})
- if('view'in a)change({view:a.view,route:''})
+ if('view'in a){
+  if(a.view===s.view)return
+  return change({view:a.view},readingPath(),$('evidence').scrollTop)
+ }
  if('route'in a)change({route:a.route,view:'tree'})
  if('main'in a)change({focus:'claim'})
  if('written'in a||'proof'in a||'main'in a)panel('article')

@@ -85,7 +85,7 @@ async function run(){
      await click('#proof [data-view=lean]')
      await page.waitForSelector('#proof > pre')
      if(collatz&&j===0)await shot('source')
-     if(width<500)await click('#panels [data-panel=map]')
+     if(width<500)await click('#modes [data-mode=geometry]')
     }
     await page.keyboard.press('Escape')
     await page.waitForSelector('main[data-mode=article]')

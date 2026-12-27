@@ -1,4 +1,4 @@
-# Upgrading the reader for continuous reading and Lean-first review
+# Upgrading the reader for continuous reading and pane expansion
 
 ## Compatibility
 
@@ -57,7 +57,9 @@ previous package, host directory and pin as a rollback set. Never mix sets.
 - Existing `mode=article|lean|geometry` and `view=read|lean|tree` values
   remain valid. The tab names are now Statement, Source and Trace.
   Existing explicit proof links still take precedence over Focus.
-- Add `layout=verify` to a Lean or map link to give Lean priority.
+- Use `layout=verify` for expanded Lean or `layout=paper` for the expanded
+  article in Lean or Map mode. Earlier preview links with `layout=verify`
+  now expand Lean. Remove the layout parameter for a split view.
   For example, `#mode=lean&view=lean&layout=verify&book=0&claim=0`.
   Add `map=pyramid` or `map=argument` in geometry mode.
 - Integrations tracking scroll position should use `#stream`.

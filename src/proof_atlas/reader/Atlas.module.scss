@@ -1391,7 +1391,7 @@ h1{font:normal clamp(30px,2.7vw,46px)/1.07 var(--serif);letter-spacing:-1px;marg
 }
 
 .atlas :global #atlasReader{
- #step .priority{border:1px solid #becce0;padding:5px 9px;border-radius:6px;color:var(--green);font:500 13px system-ui;white-space:nowrap;margin-left:auto}
+ #step .enlarge{border:1px solid #becce0;padding:5px 9px;border-radius:6px;color:var(--green);font:500 13px system-ui;white-space:nowrap;margin-left:auto}
  #step .sectionTitle{flex-wrap:wrap}
  #proof .typeOutline{margin-bottom:14px;overflow-wrap:anywhere}
  #proof .typeOutline h4{margin:12px 0 3px}
@@ -1408,26 +1408,29 @@ h1{font:normal clamp(30px,2.7vw,46px)/1.07 var(--serif);letter-spacing:-1px;marg
  #proof .sourceLine:before{content:attr(data-row);position:absolute;left:-42px;width:30px;text-align:right;color:#667282;font-size:12px;user-select:none}
  #proof .scopeNote{margin:0 0 12px}
  #proof .scopeNote p{font:17px/1.55 var(--serif)}
- @media(min-width:961px){
-  main.verify:not(.exploring){
-   grid-template-columns:minmax(0,1fr) clamp(315px,31vw,510px);
-   &[data-mode=geometry]{grid-template-columns:clamp(265px,21vw,370px) minmax(0,1fr) clamp(290px,26vw,450px)}
-   #evidence{order:1;background:white;border-left:0;border-right:1px solid var(--line)}
-   #reading{order:2;background:#f8f9fb}
-   #stream,#stream #reader,#stream .paperInner{background:#f8f9fb}
-   #stream .paperInner,.manuscript{padding:18px 22px}
-   #stream .prose,.manuscript p{font-size:17px}
-   .manuscript h1{font-size:32px}
-   #stream article .paperInner>h1,#stream article .paperInner>h2{font-size:23px}
-   #step,#content{padding-inline:clamp(20px,3vw,60px);max-width:980px;width:100%;margin-inline:auto}
+ #restorePane:not([hidden]){display:inline-flex;color:var(--green);white-space:nowrap;margin-left:auto}
+ #evidence{overflow-anchor:none}
+ main[data-mode=article] #expandArticle,main:not([data-expanded=""]) [data-enlarge]{display:none}
+ main:is([data-expanded=paper],[data-expanded=verify]){
+  display:flex;flex-direction:column;
+  #left,#panels{display:none}
+  &[data-expanded=paper]{
+   #reading{display:flex;flex:1;height:auto}
+   #reading .bar{display:flex}
+   #evidence{display:none}
+  }
+  &[data-expanded=verify]{
+   #reading{display:none}
+   #evidence{display:block;flex:1;height:auto;background:white;border:none}
+   #step,#content{padding-inline:clamp(18px,3vw,60px);max-width:980px;width:100%;margin-inline:auto}
    #proof>pre{font:14px/1.8 Menlo,monospace;background:#fafbfc}
    #proof .tabs{max-width:460px;width:100%}
   }
  }
  @media(max-width:960px){
-  main.verify[data-panel=evidence] #reading.flow{display:none}
-  main.verify[data-panel=evidence] #evidence{flex:1;height:auto}
-  #step .priority{min-height:36px}
+  &:has(main:is([data-expanded=paper],[data-expanded=verify])) header .atlas_note{display:none}
+  main:not([data-mode=article]) #reading.flow .bar{display:flex}
+  #step .enlarge{min-height:36px}
   #proof>pre:has(.sourceLine){padding-left:38px}
   #proof .sourceLine:before{left:-39px}
  }
@@ -1438,4 +1441,36 @@ h1{font:normal clamp(30px,2.7vw,46px)/1.07 var(--serif);letter-spacing:-1px;marg
  .typePart{align-items:baseline}
  .typeOutline h4{margin-top:5px}
  .typeOutline small{line-height:1.55}
+}
+
+.atlas :global #atlasReader {
+ #step .sectionTitle{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center}
+ #step .sectionTitle h2{margin:0;font:500 15px/1.35 system-ui;color:var(--ink);overflow-wrap:anywhere;letter-spacing:normal}
+ #step .sectionTitle button,.bar #expandArticle,#restorePane{display:inline-flex;align-items:center;justify-content:center;gap:5px;text-decoration:none;padding:6px;font:500 12px system-ui;min-height:34px;border:0;color:var(--green)}
+ #step .sectionTitle [data-enlarge]::before,#expandArticle::before{content:"";width:13px;height:13px;background:linear-gradient(currentColor,currentColor) left top/5px 1.5px,linear-gradient(currentColor,currentColor) right top/5px 1.5px,linear-gradient(currentColor,currentColor) left bottom/5px 1.5px,linear-gradient(currentColor,currentColor) right bottom/5px 1.5px,linear-gradient(currentColor,currentColor) left top/1.5px 5px,linear-gradient(currentColor,currentColor) right top/1.5px 5px,linear-gradient(currentColor,currentColor) left bottom/1.5px 5px,linear-gradient(currentColor,currentColor) right bottom/1.5px 5px;background-repeat:no-repeat}
+ .bar #expandArticle{margin-left:auto}
+ #restorePane[hidden],main[data-mode=article] .bar #expandArticle,main:not([data-expanded=""]) #step .sectionTitle [data-enlarge],main:not([data-expanded=""]) .bar #expandArticle{display:none}
+ #restorePane{background:#e8f0fc}
+ #stream .continue{justify-content:flex-start;gap:10px;align-items:baseline}
+ #stream .continue .strategy{margin:0;font:13px system-ui}
+ #stream .continue button{white-space:normal}
+ #proof>.tabs{position:sticky;top:0;z-index:3;flex:none;margin-bottom:12px}
+ #proof>.tabs button{font-size:14px}
+ #proof .where{margin:3px 0 8px}
+ #proof #finder{display:flex;flex-direction:column}
+ #finder .termTree{order:-1;margin-top:0}
+ #finder .termTree>.switch{margin-top:0}
+ #finder .termTree>.switch button{min-height:34px}
+ #finder .lookup{margin-top:12px}
+ #finder .proofFlow{min-width:0}
+ #evidence #content{min-width:0}
+ @media(max-width:960px){
+  main:not([data-mode=article]) #panels{display:none}
+  #step{padding:9px 13px 0}
+  #step .sectionTitle h2{font-size:14px}
+  #proof>.tabs button{min-height:36px}
+  header #modes{flex:none}
+  #reading .bar #expandArticle{font-size:12px}
+  header .atlas_note{display:none}
+ }
 }

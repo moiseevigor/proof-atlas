@@ -21,18 +21,21 @@ The default Focus view joins the indexed claims of the selected manuscript in or
 Each fragment is checked against its edition before display. PDF-only passages
 remain available through Contents. Focus does not reconstruct missing prose.
 Move to either margin, tap the menu or press M to show the controls. Escape
-closes an open dialog or enlarged graph first. In Lean-first review it restores
-the article-first layout with the same selected occurrence. Press Escape again
+closes an open dialog or enlarged graph first. In an expanded pane it restores
+the split with the same selected occurrence. Press Escape again
 to return to Focus. In plain Focus it reveals the reading tools. Coverage displays the linked results for each claim.
 Scrolling to a new section updates the selection without adding history entries.
 
 Lean opens the selected declaration. Statement shows the recorded scope
 and previews the inputs and conclusion from the compiled type. Select a row
 to inspect its exact occurrence. Source shows the packet excerpt. Trace
-opens the proof term. Choose Lean first to make the proof the main column
-with the article beside it. On a narrow screen, use the bottom controls to
-switch between the article, evidence and map. Article first restores the
-reading layout. Both maps remain available.
+opens the proof term. With no explicit selection, Trace starts at the archived
+reference while the argument graph stays at the result. Selecting an occurrence
+links the inspector and graph. Switching tabs keeps the selected route.
+
+Use Expand Lean or Expand article to give one pane the full width. Restore
+or Escape reopens the split. On narrow screens the top controls switch
+between Focus, Lean and Map.
 
 Map has two views. Pyramid places the claim in its manuscript. Drag to rotate,
 Shift-drag to pan and use the wheel or zoom buttons to change scale. Argument

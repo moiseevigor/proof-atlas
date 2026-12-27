@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Proof Atlas · Reader interactions</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:32px 5vw 64px;max-width:1180px;color:#202124;font:16px/1.5 system-ui;background:white}
+header,nav,.toggle{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between;color:#586069;font-size:14px}h1,h2{font:normal 40px/1.1 Georgia;letter-spacing:-.03em;margin:28px 0 10px}h2{font-size:28px}
+p{max-width:78ch;margin:7px 0 20px}
+button{color:#294463;cursor:pointer;font:500 14px system-ui;border:0;border-radius:6px;padding:10px;background:#edf1f6}
+button[aria-pressed=true]{color:white;background:#234c91}
+button:focus-visible{outline:2px solid #234c91;outline-offset:3px}
+nav{margin:24px 0 12px;gap:6px}
+#graph{position:relative;display:grid;grid-template-columns:22% 30% 30%;gap:9%;align-items:center;padding:18px 0;border-block:1px solid #dce0e4}
+#graph>div{display:grid;gap:16px}
+#graph svg{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+.node{padding:10px 12px;border:1px solid #b2c5e1;border-radius:6px;background:#f6f9ff;font-size:14px;min-height:64px;display:grid;align-content:center;line-height:1.35}
+.node small{font-size:13px;color:#526378;margin-top:3px}
+.cause{background:#234c91;color:white;border:0;font:21px Georgia;text-align:center;padding:18px 8px}
+.bad{background:#fff7f2;border-color:#deb397;color:#923219}
+.bad small{color:#923219}
+.fixed{background:white;border-style:dashed;border-color:#b9c0ca;color:#586069}
+#record{overflow:auto}table{border-collapse:collapse;font-size:14px;width:100%;text-align:left}td,th{padding:8px 10px 8px 0;border-bottom:1px solid #e4e6ea;vertical-align:top}th{font-weight:550}
+code{overflow-wrap:anywhere;font-size:13px}footer{margin-top:22px;font-size:13px;color:#586069}
+@media(max-width:650px){body{padding:18px}h1{font-size:33px}#graph{padding-left:17px;grid-template-columns:46% 46%;column-gap:8%;row-gap:36px}#graph .cause{grid-column:1/-1;min-height:42px;padding:9px}#graph .node{padding:9px;font-size:13px;overflow-wrap:anywhere}#graph .node small{font-size:12px}nav button{font-size:13px;padding:9px}#graph>div{gap:12px}header{font-size:13px}}
+</style>
+<header>Proof Atlas / Collatz reader<div class="toggle"><button id="desk" aria-pressed="true">Desktop · 1440</button><button id="phone" aria-pressed="false">Phone · 390</button></div></header>
+<h1>Reader interactions</h1>
+<p>Choose an action to follow its effects. Solid lines show what changed. Dashed lines show what stayed in place.</p>
+<nav aria-label="Actions"></nav>
+<section id="graph"><svg aria-hidden="true"></svg><strong class="node cause"></strong><div id="state"></div><div id="effect"></div></section>
+<section aria-live="polite"><h2 id="title"></h2><p id="reason"></p></section>
+<details open><summary>Browser measurements</summary><div id="record"></div></details>
+<footer>Chrome · Collatz, powersReachOne · Prior build cb95ad4 and local revision. The arrows explain the code paths. The table reports observed endpoints for one scripted sequence at each width. A packet request is counted even if the response is cached.</footer>
+<script>
+const data=/*RECORDS*/
+const actions={
+ trace:['Open Trace','Trace now changes only the inspector','Previously the tab switch reused a navigation handler. It scrolled the proof to the top, loaded the packet again and used the archived citation as the map root. Trace can display the archived reference without selecting it on the map. Selecting a term explicitly links the two views.'],
+ source:['Open Source','Changing tabs preserves the result','Leaving Trace used to clear the route and reset the graph. The selected occurrence now survives tab changes.'],
+ node:['Select a node','Selection connects the two views','The node supplies an explicit occurrence path. Trace and the argument graph use that same path. On a phone the map gives way to the inspector.'],
+ lean:['Expand Lean','Only the layout changes','The article and graph are hidden. The proof stays mounted. Restore or Escape returns to the previous split.'],
+ paper:['Expand article','The article takes the available width','The inspector stays mounted with its selected route. Expanding the article does not select a different proof.'],
+ restore:['Restore','Return to the split','The expanded pane returns to its previous size. The current proof and graph root survive the resize.'],
+ coverage:['Coverage','Marks refer to the current edition','Changing coverage adds links to the manuscript without changing the map’s root. A click on a link is a separate navigation action.'],
+ rotate:['Rotate map','The camera moves','The camera projects the same positions at a different angle. Rotation leaves the selected occurrence alone.'],
+ scroll:['Read next claim','The active proof follows the article','After scrolling settles, the reader selects the next claim and its linked declaration. The previous occurrence belongs to another proof, so the new graph starts at its own result.']
+}
+const $=s=>document.querySelector(s)
+let width=1440,action='trace'
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;')
+function lines(){
+ const host=$('#graph'),box=host.getBoundingClientRect(),svg=$('svg')
+ svg.innerHTML=''
+ function connect(a,b,style){
+  const A=a.getBoundingClientRect(),B=b.getBoundingClientRect()
+  const vertical=B.top>=A.bottom&&A.right>B.left
+  const x=(vertical?B.left+B.width/2:A.right)-box.left,y=(vertical?A.bottom:A.top+A.height/2)-box.top
+  let u=(vertical?x+box.left:B.left)-box.left,v=(vertical?B.top:B.top+B.height/2)-box.top
+  const mid=(x+u)/2
+  const color=style==='bad'?'#a13d26':style==='fixed'?'#8a949e':'#234c91'
+  const mobile=a=== $('.cause')&&matchMedia('(max-width:650px)').matches
+  const path=mobile?'M'+(A.left-box.left+15)+' '+(A.bottom-box.top)+'v14H4V'+(B.top-box.top+B.height/2)+'H'+(B.left-box.left):vertical?'M'+x+' '+y+'V'+v:'M'+x+' '+y+'C'+mid+' '+y+' '+mid+' '+v+' '+u+' '+v
+  if(mobile){u=B.left-box.left;v=B.top-box.top+B.height/2}
+  svg.innerHTML+='<path d="'+path+'" stroke="'+color+'" stroke-width="1.7" fill="none" '+(style==='fixed'?'stroke-dasharray="4 4"':'')+'/><path d="M'+u+' '+v+(mobile?'l-7 -4v8z':vertical?'l-4 -7h8z':'l-7 -4v8z')+'" fill="'+color+'"/>'
+ }
+ ;[...$('#state').children].forEach((el,i)=>{
+  const style=el.dataset.style
+  connect($('.cause'),el,style)
+  connect(el,$('#effect').children[i],style)
+ })
+}
+function draw(){
+ const [name,title,reason]=actions[action]
+ $('#desk').setAttribute('aria-pressed',width===1440);$('#phone').setAttribute('aria-pressed',width===390)
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.action===action))
+ const row=key=>data[key+width].find(r=>r.action===action)
+ const old=row('old'),now=row('new'),{before:a,after:b}=now
+ const distance=r=>Math.round(r.after.tab-r.before.tab)
+ const requests=r=>r.after.packets-r.before.packets
+ const tab=['trace','source'].includes(action)
+ let rows=[]
+ if(tab){
+  rows=[
+   ['Inspector tab',b.view==='tree'?'Trace':'Source','Inspector changes',b.view==='tree'?'Show compiled term':'Show source excerpt',''],
+   ['Reload proof packet','Prior build only','One extra request','Same declaration','bad'],
+   ['Proof navigation','Prior build only','Map root replaced',action==='trace'?'Result → archived reference':'Archived reference → result','bad'],
+   ['Automatic scrolling','Prior build only','Tabs moved '+Math.abs(distance(old))+' px',distance(old)<0?'Up the screen':'Down the screen','bad'],
+   ['Current selection','Kept by the revised reader','Map and tabs stay put','No extra packet request','fixed']]
+ }else if(action==='node')rows=[['Occurrence path','Explicitly chosen','Trace opens','Exact term'],['Map selection','Same occurrence','Graph recenters','Selected input'],['Article claim','Unchanged','Same passage','No claim change','fixed']]
+ else if(action==='scroll')rows=[['Active claim','First → second','Lean declaration','powersReachOne → oddTurn'],['Proof packet','New declaration','Map resets','Root of the new proof']]
+ else rows=[[...({lean:['Pane size','Lean expanded','Lean fills the reader','Restore available'],paper:['Pane size','Article expanded','Article fills the reader','Restore available'],restore:['Pane size','Split restored','Article visible','Inspector visible'],rotate:['Camera angle','Arrow key','Projection changes','Nodes move'],coverage:['Annotation visibility','Off → on','Coverage marks','Linked results visible']})[action]],['Proof selection','Unchanged','Same graph root','No new occurrence','fixed']]
+ $('.cause').textContent=name
+ for(const [id,k] of [['#state',0],['#effect',2]])$(id).innerHTML=rows.map(r=>'<div class="node '+(r[4]||'')+'" data-style="'+(r[4]||'')+'"><b>'+r[k]+'</b><small>'+r[k+1]+'</small></div>').join('')
+ $('#title').textContent=title;$('#reason').textContent=reason
+ const fields=[['Active claim',r=>r.before.claim+' → '+r.after.claim],['Graph root',r=>r.before.root===r.after.root?'Unchanged':r.before.root+' → '+r.after.root],['Packet requests',requests]]
+ if(tab)fields.unshift(['Tab movement',r=>distance(r)+' px'])
+ if(action==='rotate')fields.push(['Last node, x',r=>r.before.angle+' → '+r.after.angle])
+ if(action==='coverage')fields.push(['Coverage',r=>r.before.marks+' → '+r.after.marks])
+ if(['lean','paper','restore'].includes(action))fields.push(['Expanded pane',r=>(r.before.pane||'none')+' → '+(r.after.pane||'none')])
+ if(action==='node')fields.push(['Trace route',r=>r.after.trace])
+ $('#record').innerHTML='<table><tr><th>Observation</th>'+(old?'<th>Prior reader</th>':'')+'<th>Revised reader</th></tr>'+fields.map(([label,fn])=>'<tr><td>'+label+'</td>'+[old,now].filter(Boolean).map(r=>'<td><code>'+esc(fn(r))+'</code></td>').join('')+'</tr>').join('')+'</table>'
+ lines()
+}
+for(const [id,[name]] of Object.entries(actions)){
+ const btn=document.createElement('button');btn.textContent=name;btn.dataset.action=id;btn.onclick=()=>{action=id;draw()};$('nav').append(btn)
+}
+$('#desk').onclick=()=>{width=1440;draw()};$('#phone').onclick=()=>{width=390;draw()}
+new ResizeObserver(lines).observe($('#graph'));draw()
+</script></html>
