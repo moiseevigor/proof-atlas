@@ -1,20 +1,20 @@
 import {ports,follow} from './term.js'
 
 // Shared expressions can have distinct arguments at different absolute paths.
-export function occurrences(z,query){
+export function occurrences(z,query,base='value',exact=''){
  const q=query.trim().toLowerCase()
  if(!q)throw Error('Enter part of a Lean constant name')
  const counts=z.kind.reduce((a,k,i)=>{
-  let n=Number(k===4&&z.payloads[i].name.toLowerCase().includes(q))
+  let n=Number(k===4&&(exact?z.payloads[i].name===exact:z.payloads[i].name.toLowerCase().includes(q)))
   for(const c of z.children[i])n+=a[c]
   if(!Number.isSafeInteger(n))throw Error('Search count unavailable')
   a.push(n)
   return a
  },[])
- const total=counts[z.value]
+ const root=follow(z,base).node,total=counts[root]
  function at(rank){
   if(!Number.isSafeInteger(rank)||rank<1||rank>total)throw Error('Invalid position')
-  let node=z.value,path='value'
+  let node=root,path=base
   while(z.kind[node]!==4){
    const slot=z.children[node].findIndex(c=>{
     if(rank<=counts[c])return true
@@ -91,4 +91,20 @@ export function binderUses(z,source){
   return path
  }
  return {total,at}
+}
+
+// Accumulate multiplicities down the shared DAG without expanding occurrences.
+export function constantGroups(z,query,base='value'){
+ const root=follow(z,base).node,weight=new Float64Array(root+1)
+ const names=new Map(),q=query.trim().toLowerCase()
+ weight[root]=1
+ for(let i=root;i>=0;i--){
+  if(!weight[i])continue
+  if(z.kind[i]===4){
+   const name=z.payloads[i].name
+   if(name.toLowerCase().includes(q))names.set(name,(names.get(name)||0)+weight[i])
+  }
+  for(const child of z.children[i])weight[child]+=weight[i]
+ }
+ return [...names].sort((a,b)=>b[1]-a[1])
 }

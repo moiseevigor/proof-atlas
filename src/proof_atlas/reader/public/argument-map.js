@@ -66,7 +66,8 @@ export function argumentMap(host,inspect){
    }
    const outline=outlineSteps(z)
    const facts=outline.steps.filter(x=>x.role!=='Definition')
-   const overview=(!path||path==='value')&&facts.length>=2&&rows.length<=3
+   const useOutline=facts.length>=2&&(rows.length<=3||facts.some(x=>x.role==='Rewrite'))
+   const overview=(!path||path==='value')&&useOutline
    const current=overview?'value':path||rows[0].route
    const row=byRoute.get(current)
    const {node}=follow(z,current)
@@ -78,7 +79,7 @@ export function argumentMap(host,inspect){
    nodes=[]
    if(up)nodes.push({...item(up,'Parent'),x:0,y:-.39,z:-.11})
    const center=nodes.length
-   nodes.push({...item(current,row?.role||'Occurrence'),x:0,y:up?-.14:-.32,z:0,parent:0})
+   nodes.push({...item(current,overview?'Result':row?.role||'Occurrence'),x:0,y:up?-.14:-.32,z:0,parent:0})
    const cols=Math.min(3,edges.length)
    edges.slice(0,6).forEach(({target,role},i)=>{
     const x=(i%cols-(cols-1)/2)*.31
@@ -106,7 +107,7 @@ export function argumentMap(host,inspect){
    note.innerHTML='<b>'+e(nodes[center].name)+'</b><p>'+e(row?.edges.length?'Proof inputs':'Local term structure')+' · '+(truncated?'first ':'')+rows.length+' positions in the proof outline'+(edges.length>6?' · first 6 inputs shown':'')+'</p>'
    if(overview)note.innerHTML='<b>Argument</b><p>Branches group steps inside this proof. Select a step to inspect its term.'+(edges.length>6?' First six shown.':'')+'</p>'
    const root=document.createElement('button')
-   root.textContent='Back to result';root.onclick=()=>inspect(facts.length>=2&&rows.length<=3?'value':rows[0].route)
+   root.textContent='Back to result';root.onclick=()=>inspect(useOutline?'value':rows[0].route)
    if(!overview&&current!==rows[0].route)note.append(root)
    draw()
   }catch{clear('This occurrence could not be mapped. Inspect the proof term in Lean.')}

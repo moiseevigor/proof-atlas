@@ -1573,11 +1573,21 @@ async function render(requestedReview,tabScroll,passage){
    const explainCrossing=clauseMark('expansion')&&crossingContext(packet,t,showGuideClause)
    const showJudgments=await judgments(config.occurrenceEvidence,indexDigest,t,packet)
    if(sequence!==serial)return
+   let openingUses=!!args.uses&&s.route===args.uses
    finder($('finder'),packet,t,s.route||t.path,route=>{
     if(s.route===route)return
     s.route=route
     if(s.mode==='geometry'&&!pyramid)diagram.show(packet,route)
-    history.pushState({readingPath:readingPath()},'','#'+new URLSearchParams(s))
+    const method=openingUses?'replaceState':'pushState'
+    openingUses=false
+    history[method]({readingPath:readingPath(),tracePrev:true},'','#'+new URLSearchParams(s))
+    if(!$('finder').querySelector('.tracePrevious')){
+     const back=document.createElement('button')
+     back.className='tracePrevious'
+     back.textContent='← Previous position'
+     back.onclick=()=>history.back()
+     $('finder').prepend(back)
+    }
    },(context,path)=>{
     showJudgments(context,path)
     if(scope){

@@ -1500,3 +1500,8 @@ h1{font:normal clamp(30px,2.7vw,46px)/1.07 var(--serif);letter-spacing:-1px;marg
  .mathOutline code{display:block;color:#222;white-space:normal;font:16px/1.45 var(--serif);background:none;padding:0}
  .mathOutline small{display:block;color:#526174;line-height:1.55;font-size:12px}
 }
+
+.atlas :global #atlasReader #finder {
+ .results select{width:100%;margin-bottom:6px;min-height:36px;font:14px system-ui;color:#203b60;background:white;border:1px solid #bdc9da;border-radius:6px}
+ .tracePrevious{order:-2;align-self:flex-start;color:var(--green);background:none;border:0;padding:6px 0}
+}

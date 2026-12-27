@@ -3,7 +3,8 @@ import {bindingPanel} from './bindings.js'
 import {compareOccurrences} from './occurrence-groups.js'
 import {inputContext,readerInputs} from './inputs.js'
 import {positionVerdict} from './position-reviews.js'
-import {application,binderUses,occurrences} from './locate.js'
+import {outlineSteps} from './argument-map.js'
+import {application,binderUses,occurrences,constantGroups} from './locate.js'
 import {escape as e,follow,geometry,ports} from './term.js'
 
 const kernelRoles=[
@@ -338,6 +339,7 @@ export function finder(root,z,t,path,navigate,annotate,positions=[]){
    b.textContent='Find uses of '+(z.payloads[node].binderName||z.payloads[node].declName||'this binder')
    b.onclick=()=>{
     query.value=''
+    filter={binder:route}
     search(binderUses(z,route),'References in this body, including nested types')
    }
    context.append(b)
@@ -354,31 +356,62 @@ export function finder(root,z,t,path,navigate,annotate,positions=[]){
   const paused=results.querySelector('small')
   if(paused)paused.hidden=route===matchPath
   navigate(route)
+  remember()
  }
- function search(hits,title){
+ let filter
+ function remember(){
+  if(!filter)return
+  history.replaceState({...history.state,proofSearch:{...filter,sha:t.sha}},'')
+ }
+ function search(hits,title,rank=1,restore=false){
   results.textContent=title
-  if(!hits.total){results.textContent+=' · No matches';return}
+  if(!hits.total){results.textContent+=' · No matches';remember();return}
   results.insertAdjacentHTML('beforeend','<form><button type="button" aria-label="Previous occurrence">←</button><input type="number" aria-label="Occurrence number" min="1" required><span></span><button>Go</button><button type="button" aria-label="Next occurrence">→</button></form><small hidden>Viewing a different position. Go opens the numbered search match.</small>')
   const controls=results.querySelector('form')
   const [prev,input,count,,next]=controls.children
   input.max=hits.total
   count.textContent='of '+hits.total.toLocaleString('en-US')
-  function show(n){
+  function show(n,quiet=false){
+   filter.rank=n
    input.value=n
    prev.disabled=n===1
    next.disabled=n===hits.total
    prev.onclick=()=>show(n-1)
    next.onclick=()=>show(n+1)
    matchPath=hits.at(n)
-   visit(matchPath)
+   if(!quiet)visit(matchPath)
+   else results.querySelector('small').hidden=path===matchPath
   }
   controls.onsubmit=event=>{event.preventDefault();show(input.valueAsNumber)}
-  show(1)
+  show(rank<=hits.total?rank:1,restore)
+ }
+ function constantSearch(state,restore=false){
+  filter=state
+  const {q,base='value',name='',rank=1}=state
+  query.value=q
+  const groups=constantGroups(z,q,base)
+  search(occurrences(z,q,base,name),'Proof matches for “'+q+'”',rank,restore)
+  function pick(label,options,value,change){
+   const select=document.createElement('select')
+   select.setAttribute('aria-label',label)
+   for(const [text,key] of options)select.add(new Option(text,key))
+   select.value=value
+   select.onchange=()=>change(select.value)
+   results.prepend(select)
+  }
+  if(groups.length>1||name)pick('Constant name',[
+   ['All '+groups.length+' names',''],...groups.map(([key,n])=>[key+' · '+n.toLocaleString('en-US'),key])
+  ],name,v=>constantSearch({q,base,name:v}))
+  const {steps,route}=outlineSteps(z)
+  if(steps.length)pick('Argument region',[
+   ['Whole proof','value'],...steps.map((s,i)=>[(i+1)+' · '+s.name,s.route]),['Remaining term',route]
+  ],base,v=>constantSearch({q,base:v}))
  }
  form.onsubmit=event=>{
   event.preventDefault()
-  if(!query.value.trim()){results.textContent='Enter part of a Lean constant name';return}
-  search(occurrences(z,query.value),'Proof matches for “'+query.value.trim()+'”')
+  const q=query.value.trim()
+  if(!q){results.textContent='Enter part of a Lean constant name';return}
+  constantSearch({q})
  }
  root.onclick=event=>{
   const button=event.target.closest('[data-route]')
@@ -408,8 +441,23 @@ export function finder(root,z,t,path,navigate,annotate,positions=[]){
   if(context.querySelector('.crossingContext'))active?.scrollIntoView({block:'nearest'})
   active?.focus({preventScroll:true})
  }
+ const saved=history.state?.proofSearch
+ if(history.state?.tracePrev){
+  const back=document.createElement('button')
+  back.className='tracePrevious'
+  back.textContent='← Previous position'
+  back.onclick=()=>history.back()
+  root.prepend(back)
+ }
  try{inspect(path)}catch(error){
   context.textContent='Unable to open this position. '+error.message
   tree.innerHTML='<button data-route="'+t.path+'">Return to archived reference</button>'
+ }
+ if(saved?.sha===t.sha){
+  if(saved.q)constantSearch(saved,true)
+  else if(saved.binder){
+   filter=saved
+   search(binderUses(z,saved.binder),'Uses of the selected binder',saved.rank,true)
+  }
  }
 }
