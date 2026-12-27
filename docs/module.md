@@ -13,6 +13,8 @@ project.build("edition", "site")
 
 Choose a fresh destination outside the edition. The generated site includes the exact reader files listed in atlas.template()["files"]. Keep manuscript-specific guides and the data in the consuming repository. Run the package tests when upgrading and compare each generated reader asset to atlas.read(path).
 
+See the [reader upgrade guide](reader-upgrade.md) for compatibility, host pins and rollback.
+
 ## Reading an edition
 
 The default Focus view joins the indexed claims of the selected manuscript in order.
@@ -22,9 +24,13 @@ Move to either margin, tap the menu or press M to show the controls. Escape
 returns to Focus. Coverage displays the linked results for each claim.
 Scrolling to a new section updates the selection without adding history entries.
 
-Lean opens the selected declaration. Meaning gives the recorded scope, Lean
-shows packet source and Trace opens the proof term. On a narrow screen, use
-the bottom controls to switch between the article, evidence and map.
+Lean opens the selected declaration. Statement shows the recorded scope
+and previews the inputs and conclusion from the compiled type. Select a row
+to inspect its exact occurrence. Source shows the packet excerpt. Trace
+opens the proof term. Choose Lean first to make the proof the main column
+with the article beside it. On a narrow screen, use the bottom controls to
+switch between the article, evidence and map. Article first restores the
+reading layout. Both maps remain available.
 
 Map has two views. Pyramid places the claim in its manuscript. Drag to rotate,
 Shift-drag to pan and use the wheel or zoom buttons to change scale. Argument
