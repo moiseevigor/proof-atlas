@@ -515,18 +515,52 @@ async function updateGeometry(serial,all){
  }
 }
 const main=document.querySelector('main')
-let scrolling=false
-const manuscript=continuous(terms,(claim,inspect,links,clause)=>{
+const manuscript=continuous(terms,selectSection)
+let selection
+function cancelSelection(){
+ selection?.abort()
+ selection=null
+ $('stream').removeAttribute('aria-busy')
+}
+async function selectSection(claim,inspect,target){
  if(!main.querySelector('#reading.flow')||$('dialog').open||$('citationNotice'))return
- const id=(inspect&&links)?Number(links.split(",")[0]):b.claims[claim].ids[0]
- scrolling=true
- if(inspect)panel('evidence')
- const next={book:s.book,claim,...(s.layout?{layout:s.layout}:{}),mode:inspect&&s.mode==='article'?'lean':s.mode,view:s.view==='tree'?'read':s.view}
+ cancelSelection()
+ const current=claim===s.claim
+ const links=inspect&&target?.dataset.links
+ const ids=links?links.split(',').map(Number):b.claims[claim].ids
+ const id=current&&ids.includes(s.id)?s.id:ids[0]
+ const clause=links?target.dataset.clause:undefined
+ const same=current&&id===s.id&&!!packet
+ if(current&&!inspect)return
+ if(inspect&&same&&s.view==='read'&&(!links||isSelected(target))){
+  const restore=manuscript.anchor(target)
+  if(s.layout==='paper')resizePane('')
+  panel('evidence')
+  restore()
+  return
+ }
+ const next={book:s.book,claim,mode:inspect&&s.mode==='article'?'lean':s.mode,view:inspect||s.view==='tree'?'read':s.view}
+ if(same&&s.route)next.route=s.route
+ if(!inspect&&s.layout)next.layout=s.layout
  if(id!=null)next.id=id
- if(inspect&&links){next.phrase=links;if(clause)next.clause=clause}
+ if(links){next.phrase=links;if(clause)next.clause=clause}
+ // Leave the previous coherent selection visible until the new files are checked.
+ const controller=selection=new AbortController()
+ const position=$('stream').scrollTop
+ $('stream').setAttribute('aria-busy','true')
+ const [article,result]=await Promise.all([
+  current?null:readingEdition(b,b.claims[claim],s.book+'-'+claim),
+  same?packet:next.mode==='article'||id==null?null:
+   fetchTerm(id,forClaim(b,b.claims[claim],terms[id],id),controller.signal).catch(error=>({error}))
+ ])
+ if(controller.signal.aborted)return
+ if(position!==$('stream').scrollTop)return cancelSelection()
+ const restore=manuscript.anchor(inspect?target:null)
+ if(inspect)panel('evidence')
+ if(links)clickedMark=target
  history.replaceState({readingPath:readingPath()},'','#'+new URLSearchParams(next))
- render()
-})
+ render(undefined,undefined,{article,result,restore,same})
+}
 const diagram=argumentMap($('argumentMap'),route=>{
  panel('evidence')
  change({view:'tree',route})
@@ -855,7 +889,7 @@ function paint(){
  document.body.classList.toggle('marked',showCoverage)
  $('coverage').setAttribute('aria-pressed',String(showCoverage))
  $('reader').classList.toggle('covered',showCoverage)
- $('reader').querySelector('.legend button').textContent=clauseMark('expansion')?'3 proof steps · 4 links ↗':clauseMark('root')?'7 clauses · 3 matches · 3 related · 1 conditional ↗':config.guides&&c.id==='thm:first'?'Clause map unavailable · source links only ↗':level(c)+(c.ids.length?' · '+c.ids.filter(id=>anchors(id).length).length+'/'+c.ids.length+' results located ↗':'')
+ $('reader').querySelector('.legend [data-list]').textContent=clauseMark('expansion')?'3 proof steps · 4 links ↗':clauseMark('root')?'7 clauses · 3 matches · 3 related · 1 conditional ↗':config.guides&&c.id==='thm:first'?'Clause map unavailable · source links only ↗':level(c)+(c.ids.length?' · '+c.ids.filter(id=>anchors(id).length).length+'/'+c.ids.length+' results located ↗':'')
  const seen=new Set()
  for(const el of $('reader').querySelectorAll('[data-links]')){
   let ids=el.dataset.links.split(',').map(Number)
@@ -945,25 +979,10 @@ function passagePreview(marks){
  $('proof').before(preview)
 }
 function chooseLink(el){
- const ids=el.dataset.links.split(',').map(Number)
- if(s.mode==='article')return coverageList(ids,el.dataset.level,el.dataset.clause)
- clickedMark=el
- if(matchMedia('(max-width:960px)').matches)panel('evidence')
- const id=ids.includes(s.id)?s.id:ids[0]
- const phrase=el.dataset.links
- if(s.id===id&&isSelected(el)&&s.view==='read'){
-  $('passagePreview')?.remove()
-  $('content').querySelector('.passageReviews')?.remove()
-  passageReviews($('witness'),b,c,new Set(ids.map(id=>terms[id].name)),s.clause,reopenPosition)
-  passagePreview(anchors(id).filter(isSelected))
-  showEvidence()
- }
- else change({id,phrase,clause:el.dataset.clause||'',view:'read',route:''})
+ selectSection(s.claim,true,el)
 }
 function showEvidence(){
  $('evidence').scrollTop=0
- if(s.phrase&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
-  $('content').animate({backgroundColor:['#dceeff','transparent']},{duration:650})
 }
 $('reader').addEventListener('keydown',ev=>{
  const el=ev.target.closest('[data-links]')
@@ -975,7 +994,10 @@ $('reader').addEventListener('click',ev=>{
 })
 $('coverage').onclick=()=>{
  if(!$('reading').classList.contains('flow'))return coverageList()
+ const restore=manuscript.anchor()
+ cancelSelection()
  showCoverage=!showCoverage;paint()
+ restore()
 }
 function key(){return reviewKey(s.id,s.clause)}
 async function inspectSign(record){
@@ -1230,15 +1252,15 @@ async function retryReference(){
  await checking
  if(sequence===current)$('proof').querySelector('button')?.focus({preventScroll:true})
 }
-async function render(requestedReview,tabScroll){
+async function render(requestedReview,tabScroll,passage){
+ cancelSelection()
  let serial=++sequence
- const keep=scrolling
- scrolling=false
+ const keep=!!passage
  manuscript.loading()
- if(tabScroll===undefined)diagram.clear('Reading proof…')
+ if(!keep&&tabScroll===undefined)diagram.clear('Reading proof…')
  request?.abort()
  request=null
- const samePacket=tabScroll!==undefined?packet:null
+ const samePacket=tabScroll!==undefined||passage?.same?packet:null
  packet=null
  $('inspect').hidden=true
  const params=new URLSearchParams(location.hash.slice(1))
@@ -1303,7 +1325,7 @@ async function render(requestedReview,tabScroll){
   let picked=$('outline').querySelector('.chosen')
   if(picked)$('outline').scrollTop=Math.max(0,picked.offsetTop-110)
  }
- if(tabScroll===undefined)updateGeometry(serial,all)
+ if(!passage?.same&&tabScroll===undefined)updateGeometry(serial,all)
  // Keep enough room for the visible tab bar while reloading a packet.
  $('content').style.minHeight=tabScroll?($('evidence').clientHeight+tabScroll)+'px':''
  $('content').replaceChildren()
@@ -1332,15 +1354,21 @@ async function render(requestedReview,tabScroll){
  if(copy)$('reviewCopy').href=copy.file+(c.kind==='passage'?'':'#nameddest=claim'+s.claim)
  $('coverage').disabled=true
  if(reflow){
-  manuscript.mount(b,s.book,s.claim,story[s.book],keep)
+  // Keep the static section visible during asynchronous guide preparation.
+  const mount=()=>manuscript.mount(b,s.book,s.claim,story[s.book],keep)
+  if(!keep)mount()
   let key=s.book+'-'+s.claim
   const newArticle=!!pinned||$('reader').dataset.key!==key||$('reader').hasAttribute('data-pinned')
   if(newArticle){
     $('reader').dataset.key=''
-    $('reader').textContent='Loading argument…'
-    const {fragment,lines,problem}=pinned?.article??await readingEdition(b,c,key)
+    if(!keep)$('reader').textContent='Loading argument…'
+    const {fragment,lines,problem}=pinned?.article??passage?.article??await readingEdition(b,c,key)
     if(serial!==sequence)return
-    if(problem)return unavailableEdition(problem,lines)
+    if(problem){
+     if(keep)mount()
+     diagram.clear('Article unavailable.')
+     return unavailableEdition(problem,lines)
+    }
     const [edition,guide,winding,clock,kernel,rotation,slope]=await Promise.all([
      matchesEdition(fragment,lines,b,c.id),foldGuide(s.book,s.claim,fragment,lines,books),
      windingGuide(b,s.claim,terms,history.state?.origin?.windingWindow??caller?.windingWindow),
@@ -1351,6 +1379,7 @@ async function render(requestedReview,tabScroll){
     ])
     if(clock||winding)await attachInversionReviews(clock||winding,b,terms,lines)
     if(serial!==sequence)return
+    if(keep)mount()
     $('reader').dataset.key=key
     let idea=steps[c.id]||group[2]
     $('reader').innerHTML='<div class="paperInner"><div class="kicker">'+e(story[s.book].title)+' &nbsp; / &nbsp; '+c.number+'</div><h1>'+e(c.title)+'</h1><p class="question">'+e(story[s.book].question)+'</p><div id="callerUse"></div><p class="guide">'+e(idea)+'</p><button class="strategy" data-strategy>'+(terms.length?'Proof strategy &amp; references':'Reading guide')+' →</button> <button class="strategy" data-evidence>Article evidence →</button><div class="legend">'+reportButton()+'<button data-list>'+e(level(c))+' ↗</button><span>Linked</span><span>Selected</span>'+(config.guides&&c.id==='thm:first'?'<span>Conditional</span><span>Related</span>':'')+'</div><div class="prose">'+fragment+'</div><div class="continue">'+(t?action('See Lean evidence','data-mode="lean"'):'')+action('Next argument →','data-next')+'</div></div>'
@@ -1394,6 +1423,7 @@ async function render(requestedReview,tabScroll){
     if(winding)$('reader').querySelector('.legend').before(winding)
     if(clauseMark('expansion'))attachCrossing($('reader'))
   }
+  if(keep&&!newArticle)mount()
   manuscript.ready()
   $('callerUse').innerHTML=useInCaller(back.hidden?null:caller,c)
   const clause=args.clause||undefined
@@ -1406,7 +1436,8 @@ async function render(requestedReview,tabScroll){
   land()
   if(history.state?.origin)panel('article')
   const restored=restoreCitation($('reader'),s.book,s.claim,b.sha)
-  if(newArticle&&!restored&&s.clause)clauseMark(s.clause).scrollIntoView({block:'center'})
+  passage?.restore()
+  if(!keep&&newArticle&&!restored&&s.clause)clauseMark(s.clause).scrollIntoView({block:'center'})
   readKey=''
  }else if(pageKey!==readKey){
   readKey=''
@@ -1464,7 +1495,8 @@ async function render(requestedReview,tabScroll){
  if(tabScroll===undefined)showEvidence()
  request=new AbortController()
  try{
-  let z=samePacket??pinned?.packet??await fetchTerm(s.id,t,request.signal)
+  if(passage?.result?.error)throw passage.result.error
+  let z=samePacket??passage?.result??pinned?.packet??await fetchTerm(s.id,t,request.signal)
   if(sequence!==serial)return
   packet=z
   if(s.mode==='geometry'&&!pyramid&&!samePacket)diagram.show(z,s.route)

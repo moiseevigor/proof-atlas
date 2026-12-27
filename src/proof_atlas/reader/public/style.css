@@ -4745,7 +4745,7 @@
 .se2_atlas #atlasReader #tools, .se2_atlas #atlasReader .marginEdge {
   display: none;
 }
-.se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(.marked):not(:has(#citationNotice)) #tools {
+.se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(:has(#citationNotice)) #tools {
   display: block;
   position: fixed;
   top: 10px;
@@ -4755,7 +4755,7 @@
   font-size: 19px;
   color: #555;
 }
-.se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(.marked):not(:has(#citationNotice)) .marginEdge {
+.se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(:has(#citationNotice)) .marginEdge {
   display: block;
   position: fixed;
   top: 0;
@@ -4764,41 +4764,41 @@
   width: 17px;
   z-index: 3;
 }
-.se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(.marked):not(:has(#citationNotice)) .marginEdge.end {
+.se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(:has(#citationNotice)) .marginEdge.end {
   left: auto;
   right: 0;
 }
-.se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(.marked):not(:has(#citationNotice)) header, .se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(.marked):not(:has(#citationNotice)) #reading > .bar {
+.se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(:has(#citationNotice)) header, .se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(:has(#citationNotice)) #reading > .bar {
   position: fixed;
   left: 0;
   right: 0;
   transform: translateY(-240%);
   background: white;
 }
-.se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(.marked):not(:has(#citationNotice)) header {
+.se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(:has(#citationNotice)) header {
   top: 0;
 }
-.se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(.marked):not(:has(#citationNotice)) #reading > .bar {
+.se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(:has(#citationNotice)) #reading > .bar {
   top: 56px;
   z-index: 7;
 }
-.se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(.marked):not(:has(#citationNotice)).showTools header, .se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(.marked):not(:has(#citationNotice)).showTools #reading > .bar, .se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(.marked):not(:has(#citationNotice)):has(header:hover, header:focus-within, #reading > .bar:hover, #reading > .bar:focus-within) header, .se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(.marked):not(:has(#citationNotice)):has(header:hover, header:focus-within, #reading > .bar:hover, #reading > .bar:focus-within) #reading > .bar {
+.se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(:has(#citationNotice)).marked header, .se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(:has(#citationNotice)).marked #reading > .bar, .se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(:has(#citationNotice)).showTools header, .se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(:has(#citationNotice)).showTools #reading > .bar, .se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(:has(#citationNotice)):has(header:hover, header:focus-within, #reading > .bar:hover, #reading > .bar:focus-within) header, .se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(:has(#citationNotice)):has(header:hover, header:focus-within, #reading > .bar:hover, #reading > .bar:focus-within) #reading > .bar {
   transform: none;
 }
-.se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(.marked):not(:has(#citationNotice)) .manuscript {
+.se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(:has(#citationNotice)) .manuscript {
   padding-top: 100px;
 }
-.se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(.marked):not(:has(#citationNotice)) #stream {
+.se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(:has(#citationNotice)):not(.marked) #stream {
   --green:#202124;
   color: #202124;
 }
-.se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(.marked):not(:has(#citationNotice)) .paperInner > :not(.prose, h1, h2, .atlas_study) {
+.se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(:has(#citationNotice)) .paperInner > :not(.prose, h1, h2, .atlas_study) {
   display: none;
 }
-.se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(.marked):not(:has(#citationNotice)) .prose > div:first-child {
+.se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(:has(#citationNotice)) .prose > div:first-child {
   border: 0;
 }
-.se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(.marked):not(:has(#citationNotice)) .atlas_study {
+.se2_atlas #atlasReader:has(main[data-mode=article] .flow):not(:has(#citationNotice)) .atlas_study {
   background: white;
   color: inherit;
   padding: 12px 0;
@@ -4880,11 +4880,33 @@
 .se2_atlas #atlasReader #stream .linkCount:not([hidden]) {
   display: block;
 }
-.se2_atlas #atlasReader #stream.covered article {
-  border-inline-start: 3px solid #c8d6ed;
+.se2_atlas #atlasReader #reading.flow #coverage::after {
+  content: " " attr(data-count);
+  font-variant-numeric: tabular-nums;
 }
-.se2_atlas #atlasReader #stream.covered article:has(#reader) {
-  border-color: var(--green);
+.se2_atlas #atlasReader #reading.flow #coverage[aria-pressed=true] {
+  background: linear-gradient(to right, #246653 var(--linked), #bbc4d0 var(--linked)) bottom/100% 3px no-repeat #e8f0fc;
+}
+.se2_atlas #atlasReader #stream .linkCount[hidden] {
+  display: block;
+  visibility: hidden;
+}
+.se2_atlas #atlasReader #stream .linkCount:disabled {
+  background: #f3f4f6;
+  color: #505964;
+  cursor: default;
+}
+.se2_atlas #atlasReader #stream.covered article::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: #c8d6ed;
+  z-index: 1;
+  pointer-events: none;
+}
+.se2_atlas #atlasReader #stream.covered article:has(#reader)::before {
+  background: var(--green);
 }
 .se2_atlas #atlasReader #reading .bar {
   background: white;
@@ -5172,8 +5194,17 @@
 .se2_atlas #atlasReader #stream article .paperInner > .legend:not(:has(button:not([data-list]))) {
   display: none;
 }
-.se2_atlas #atlasReader.marked #stream article .paperInner > .legend {
+.se2_atlas #atlasReader.marked #stream article .paperInner > .legend:has(button:not([data-list])) {
   display: flex;
+}
+.se2_atlas #atlasReader #stream article:has(.continue .strategy) .continue {
+  min-height: 28px;
+}
+.se2_atlas #atlasReader #stream article > .paperInner:not(#reader):not([hidden]) {
+  padding-bottom: 78px;
+}
+.se2_atlas #atlasReader #stream .linkCount:not(:disabled)::after {
+  content: " →";
 }
 .se2_atlas #atlasReader #stream .prose pre {
   white-space: pre-wrap;

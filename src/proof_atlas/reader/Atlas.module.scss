@@ -1270,18 +1270,18 @@ h1{font:normal clamp(30px,2.7vw,46px)/1.07 var(--serif);letter-spacing:-1px;marg
   header button,.bar button{border-color:transparent}
   header nav,.tabs{background:#edf0f5}
   #tools,.marginEdge{display:none}
-  &:has(main[data-mode=article] .flow):not(.marked):not(:has(#citationNotice)){
+  &:has(main[data-mode=article] .flow):not(:has(#citationNotice)){
    #tools{display:block;position:fixed;top:10px;left:8px;z-index:4;border:none;font-size:19px;color:#555}
    .marginEdge{display:block;position:fixed;top:0;bottom:0;left:0;width:17px;z-index:3}
    .marginEdge.end{left:auto;right:0}
    header,#reading>.bar{position:fixed;left:0;right:0;transform:translateY(-240%);background:white}
    header{top:0}
    #reading>.bar{top:56px;z-index:7}
-   &.showTools,&:has(header:hover,header:focus-within,#reading>.bar:hover,#reading>.bar:focus-within){
+   &.marked,&.showTools,&:has(header:hover,header:focus-within,#reading>.bar:hover,#reading>.bar:focus-within){
     header,#reading>.bar{transform:none}
    }
    .manuscript{padding-top:100px}
-   #stream{--green:#202124;color:#202124}
+   &:not(.marked) #stream{--green:#202124;color:#202124}
    .paperInner>:not(.prose,h1,h2,.atlas_study){display:none}
    .prose>div:first-child{border:0}
    .atlas_study{background:white;color:inherit;padding:12px 0;border-block:1px solid var(--line);border-radius:0;filter:grayscale(1)}
@@ -1303,8 +1303,14 @@ h1{font:normal clamp(30px,2.7vw,46px)/1.07 var(--serif);letter-spacing:-1px;marg
   #stream .prose summary{cursor:pointer;font:500 14px/1.5 system-ui;color:var(--muted)}
   #stream .linkCount{margin:0 auto 15px;color:var(--green);background:#edf3fc;border:none}
   #stream .linkCount:not([hidden]){display:block}
-  #stream.covered article{border-inline-start:3px solid #c8d6ed}
-  #stream.covered article:has(#reader){border-color:var(--green)}
+  #reading.flow #coverage::after{content:" " attr(data-count);font-variant-numeric:tabular-nums}
+  #reading.flow #coverage[aria-pressed=true]{
+   background:linear-gradient(to right,#246653 var(--linked),#bbc4d0 var(--linked)) bottom/100% 3px no-repeat #e8f0fc
+  }
+  #stream .linkCount[hidden]{display:block;visibility:hidden}
+  #stream .linkCount:disabled{background:#f3f4f6;color:#505964;cursor:default}
+  #stream.covered article::before{content:'';position:absolute;inset:0 auto 0 0;width:3px;background:#c8d6ed;z-index:1;pointer-events:none}
+  #stream.covered article:has(#reader)::before{background:var(--green)}
   #reading .bar{background:white;border-bottom:1px solid var(--line)}
   #reading .bar [aria-pressed=true]{background:#e8f0fc;color:var(--green)}
   #left,aside#evidence{background:#f8f9fb}
@@ -1386,7 +1392,10 @@ h1{font:normal clamp(30px,2.7vw,46px)/1.07 var(--serif);letter-spacing:-1px;marg
  #stream .continue [data-next],#stream .continue [data-mode]{display:none}
  #stream article .paperInner>.legend{display:flex}
  #stream article .paperInner>.legend:not(:has(button:not([data-list]))) {display:none}
- &.marked #stream article .paperInner>.legend{display:flex}
+ &.marked #stream article .paperInner>.legend:has(button:not([data-list])){display:flex}
+ #stream article:has(.continue .strategy) .continue{min-height:28px}
+ #stream article>.paperInner:not(#reader):not([hidden]){padding-bottom:78px}
+ #stream .linkCount:not(:disabled)::after{content:' →'}
  #stream .prose pre{white-space:pre-wrap;overflow-wrap:anywhere}
 }
 

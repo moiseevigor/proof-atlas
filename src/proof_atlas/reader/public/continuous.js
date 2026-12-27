@@ -27,6 +27,12 @@ export function continuous(terms, choose){
    el.append(staticPart)
    return el
   })
+  const coverageButton=document.getElementById('coverage')
+  const count=b.claims.filter(c=>c.ids.length).length
+  coverageButton.dataset.count=count+'/'+slots.length
+  coverageButton.setAttribute('aria-label','Coverage · '+count+' of '+slots.length+' claims linked')
+  coverageButton.title=count+' of '+slots.length+' claims have Lean links. Select highlighted text to inspect a link.'
+  coverageButton.style.setProperty('--linked',100*count/(slots.length||1)+'%')
   stream.replaceChildren(intro,...slots)
   const queue=slots.map((_,j)=>j)
   async function load(){
@@ -72,6 +78,24 @@ export function continuous(terms, choose){
    else jump()
   }
  }
+ // Preserve the actual text on screen, even when a split changes line wrapping.
+ let settled
+ function anchor(target){
+  clearTimeout(timer)
+  const slot=target?.closest('article[data-section]')
+  const marks=el=>[...el.querySelectorAll('.paperInner:not([hidden]) [data-links]')]
+  const index=slot?marks(slot).indexOf(target):-1
+  const y=target?.getBoundingClientRect().top
+  return ()=>{
+   const node=index<0?target:marks(slot)[index]
+   if(node?.isConnected){
+    const box=stream.getBoundingClientRect()
+    const goal=Math.max(box.top,Math.min(y,box.bottom-48))
+    stream.scrollTop+=node.getBoundingClientRect().top-goal
+   }
+   settled=stream.scrollTop
+  }
+ }
  function coverage(on){
   stream.classList.toggle('covered',on)
   slots.forEach((slot,j)=>{
@@ -81,7 +105,9 @@ export function continuous(terms, choose){
     badge.className='linkCount'
     const n=book.claims[j].ids.length
     badge.textContent=n?n+' Lean '+(n===1?'link':'links'):'No Lean link'
-    badge.onclick=()=>choose(j,true)
+    badge.disabled=!n
+    badge.setAttribute('aria-label',book.claims[j].title+' · '+badge.textContent)
+    if(n)badge.onclick=()=>choose(j,true,badge)
     slot.append(badge)
    }
    badge.hidden=!on
@@ -89,17 +115,19 @@ export function continuous(terms, choose){
  }
  stream.addEventListener('scroll',()=>{
   clearTimeout(timer)
+  if(stream.scrollTop===settled)return
+  settled=undefined
   timer=setTimeout(()=>{
    if(!stream.clientHeight||!active||pending||!reader.dataset.key)return
-   const j=slots.findLastIndex(slot=>top(slot)<Math.min(145,stream.clientHeight*.32))
-   if(j>=0&&slots[j]!==active)choose(j,false)
+   const j=Math.max(0,slots.findLastIndex(slot=>top(slot)<Math.min(145,stream.clientHeight*.32)))
+   if(slots[j]!==active||stream.hasAttribute('aria-busy'))choose(j,false)
   },180)
  })
  stream.addEventListener('click',ev=>{
   const slot=ev.target.closest('article[data-section]')
   if(!slot||slot===active||ev.target.closest('button,a,summary,input,select')||!getSelection().isCollapsed)return
   const link=ev.target.closest('[data-links]')
-  choose(Number(slot.dataset.section),stream.classList.contains('covered'),link?.dataset.links,link?.dataset.clause)
+  choose(Number(slot.dataset.section),!!link&&stream.classList.contains('covered'),link)
  })
- return {mount,coverage,jump,loading(){pending=true;clearTimeout(timer)},ready(){if(changed)copyDetails(active.firstElementChild,reader);pending=false}}
+ return {anchor,mount,coverage,jump,loading(){pending=true;clearTimeout(timer)},ready(){if(changed)copyDetails(active.firstElementChild,reader);pending=false}}
 }

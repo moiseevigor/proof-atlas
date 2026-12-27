@@ -50,3 +50,29 @@ root and the active term because the two can legitimately differ.
 The measurements compare browser endpoints on one proof. They do not measure
 human comprehension or establish the independent contribution of each code
 change. A request count measures browser requests, not network bytes.
+
+## Coverage and selection
+
+The toolbar fraction counts claims with at least one Lean link. One linked
+claim can still have unformalized steps. Highlighting indicates the text
+range recorded by the edition. The badge applies to the whole claim.
+
+```mermaid
+flowchart TD
+  Toggle[Toggle Coverage] --> Marks[Show or hide links in place]
+  Marks -->|Select phrase or claim badge| Inspect[Reveal Lean statement]
+  Inspect -->|Focus or expanded text| Split[Keep passage visible beside or above Lean]
+  Inspect -->|Same declaration in Map| Keep[Keep camera and Lean occurrence]
+  Scroll[Scroll into another claim] --> Settle[Wait for scrolling to settle]
+  Settle --> Check[Check edition and any required proof packet]
+  Check -->|Still current| Commit[Update selection and visible views together]
+  Check -->|Moved away| Ignore[Discard stale response]
+```
+
+The Collatz check measures the passage position before and after the split,
+checks graph and proof node identity on repeat clicks, and delays a term
+response by 550 ms while reversing direction. Run it against a local build.
+
+```sh
+CHROME=1 ATLAS_URL=http://127.0.0.1:8881/ node site/coverage-check.cjs
+```
