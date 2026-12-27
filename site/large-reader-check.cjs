@@ -71,7 +71,7 @@ async function check(browser,width,[claim,id,first,second,total,names,depth,need
  await wait('.results input')
  assert((await route()).startsWith(prefix))
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width)
- if(process.env.COMPARE)await comparison(page,needle,shot)
+ await comparison(page,needle,shot)
  assert.deepEqual(errors,[])
  await page.close()
 }
@@ -80,3 +80,30 @@ async function check(browser,width,[claim,id,first,second,total,names,depth,need
  try{for(const width of [1440,390])for(const sample of cases)await check(b,width,sample)}
  finally{await b.close()}
 })().catch(err=>{console.error(err);process.exitCode=1})
+
+async function comparison(page,needle,shot){
+ await page.locator('#compare').click()
+ const filter=page.locator('#articleReview input')
+ await page.waitForFunction(()=>document.querySelector('#articleReview [role=status]')?.textContent.includes('passages'))
+ const current=page.locator('#articleReview .pair[data-claim="'+(needle==='projection_factorization'?7:37)+'"]')
+ await page.waitForFunction(()=>document.fonts.status==='loaded')
+ assert(Math.abs((await current.boundingBox()).y-(await page.locator('.sheets').boundingBox()).y)<4)
+ if(page.viewportSize().width<850){
+  await current.locator('.comparisonPaper .pairJump').click()
+  assert((await current.locator('.statements').boundingBox()).y<175)
+  await shot('lean')
+  await current.locator('.statements .pairJump').click()
+ }
+ await filter.fill(needle)
+ const match=page.locator('#articleReview .pair:visible')
+ await match.locator('pre:visible').first().waitFor()
+ await page.waitForFunction(needle=>Array.from(document.querySelectorAll('#articleReview pre')).some(x=>x.textContent.includes(needle)),needle)
+ assert.equal(await match.count(),1)
+ assert.equal(await page.evaluate(()=>document.querySelector('.sheets').scrollWidth<=document.querySelector('.sheets').clientWidth+1),true)
+ await shot('compare')
+ const prose=await match.locator('.prose').evaluate(el=>el.textContent.trim().slice(0,22))
+ await filter.fill(prose)
+ assert(await match.count()>0)
+ await page.keyboard.press('Escape')
+ await page.locator('#articleReview').waitFor({state:'detached'})
+}

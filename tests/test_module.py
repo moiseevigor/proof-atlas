@@ -25,8 +25,8 @@ class ModuleTest(unittest.TestCase):
         self.assertFalse(atlas.uses({"contract": "ProofAtlas/1"}))
         self.assertIsNone(atlas.read("../reader/LICENSE"))
         self.assertIsNone(atlas.read("atlas.json"))
-        self.assertEqual(atlas.about()["version"], "ac86b1fc19c1")
-        # Substitute the imported digests to check the other 83 assets.
+        self.assertEqual(atlas.about()["version"], "f4892aabf8cd")
+        # Substitute the imported digests to check the remaining upstream assets.
         upstream = atlas.template()["files"] | {
             "reading-path.js": "938900f6ff46ab3a04a02650cf6828a4c139d89361d497d1ec3723e572e65788",
             "graph.js": "5d6c533e79159bd3d0b253c598bfafd714ab4927adf2b9253fd85fc2b1064152",
@@ -36,6 +36,7 @@ class ModuleTest(unittest.TestCase):
             "coverage.js": "de8b52be0fd21c6521a7285bac6bf6aa5c88a834c974feabbbb2b0b0ea02704c",
             "app.js": "e6d32d3eb761b4c721ee5227e90faa537f5641f778b6f5628482f759a7098db8",
             "inputs.js": "5707df4c6d991143027efcf60866cfe9c02279d259d67b22a1e14bea0db15a28",
+            "locate.js": "d49c7e17a2f84a815e56516473ecb32de7c90f294d0b87519375769b4ea9b6a3",
             "finder.js": "cf493c012dc964f1ea7e3183ac6a70fa0ce8b047fab2cf3994d03a3e3174cca0",
             "index.html": "df6aa34b478276534e82c29e4a199c0fcbfb235d15c5eea074f5aece9198de79",
         }

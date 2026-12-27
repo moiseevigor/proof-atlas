@@ -1,4 +1,4 @@
-import {continuous} from './continuous.js'
+import {continuous,compareArticle} from './continuous.js'
 import {argumentMap,mathematicalOutline} from './argument-map.js'
 import {coverageReport,forClaim} from './correspondence.js'
 import {judgments} from "./judgments.js"
@@ -702,9 +702,22 @@ function termRow(id,caption=''){
  let x=terms[id]
  return action('<span>'+e(x.title)+'</span><small>'+e(caption||x.name)+'</small>','data-term="'+id+'"','termRow '+(id===s.id?'chosen':''))
 }
+function compare(initial=''){
+ $('dialog').close()
+ compareArticle(b,s.book,story[s.book].title,s.claim,s.id,terms,(claim,id)=>{
+  panel('evidence')
+  change({claim,id,mode:'lean',layout:'',format:'read',view:'read',focus:'claim',route:'',explore:''})
+ },initial)
+}
+$('compare').onclick=()=>compare()
+$('paperTools').onclick=()=>{
+ const button=$('paperTools')
+ button.setAttribute('aria-expanded',String(button.getAttribute('aria-expanded')!=='true'))
+}
 function find(){
- modal('Find a proof','<input id="query" placeholder="Statement, phrase, Lean name or dependency" type="search" aria-label="Search proofs"><div id="matches"></div>')
+ modal('Find a proof','<input id="query" placeholder="Statement, phrase, Lean name or dependency" type="search" aria-label="Search proofs"><button id="searchArticle">Search article text &amp; Lean →</button><div id="matches"></div>')
  let q=$('query');q.focus()
+ $('searchArticle').onclick=()=>compare(q.value)
  guideSearch(q,$('matches'),index,reopenPosition,()=>{
    let raw=q.value.toLowerCase().trim(),match=v=>v.toLowerCase().includes(raw),hits=[]
    books.forEach((a,i)=>a.claims.concat(a.passages).forEach((x,j)=>{
@@ -1458,6 +1471,12 @@ async function render(requestedReview,tabScroll,passage){
  if(!reflow){
    $('coverage').disabled=false
    $('coverage').setAttribute('aria-pressed','false')
+ }
+ if(args.compare==='1'&&reflow&&!$('articleReview')){
+  const url=new URLSearchParams(location.hash.slice(1))
+  url.delete('compare')
+  history.replaceState(history.state,'','#'+url)
+  compare()
  }
  if(args.locate==='yes'||args.locate==='clause'){
    const url=new URLSearchParams(location.hash.slice(1));url.delete('locate')

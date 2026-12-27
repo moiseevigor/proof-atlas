@@ -1,6 +1,20 @@
+import {fetchTerm} from './term.js'
 import {readingEdition} from './editions.js'
 import {escape as e} from './term.js'
 import {annotateClaim} from './coverage.js'
+
+// Share the verified manuscript markup with Compare. Cache by book identity
+// and edition key, never by a declaration name or by displayed text.
+const fragments=new WeakMap()
+function checkedFragment(book,claim,key){
+ if(!fragments.has(book))fragments.set(book,new Map())
+ const cache=fragments.get(book)
+ if(!cache.has(key))cache.set(key,readingEdition(book,claim,key).then(result=>{
+  if(result.problem)cache.delete(key)
+  return result
+ }))
+ return cache.get(key)
+}
 
 // Only the selected claim owns the interactive guides and review handlers.
 // The rest of the manuscript uses the same edition checks, in reading order.
@@ -40,7 +54,7 @@ export function continuous(terms, choose){
   async function load(){
    while(serial===generation&&queue.length){
     const j=queue.shift(), c=b.claims[j]
-    const {fragment,problem,lines}=await readingEdition(b,c,i+'-'+j)
+    const {fragment,problem,lines}=await checkedFragment(b,c,i+'-'+j)
     if(serial!==generation)return
     const prose=slots[j].querySelector('.paperInner .prose')
     if(problem){prose.textContent=problem;continue}
@@ -138,4 +152,187 @@ export function continuous(terms, choose){
   }
   pending=false
  }}
+}
+
+// A continuous claim-level review. The right column never invents sentence links.
+export function compareArticle(book,index,title,selected,id,terms,open,initial=''){
+ const dialog=document.createElement('dialog')
+ dialog.id='articleReview'
+ dialog.setAttribute('aria-label','Compare article and Lean')
+ dialog.innerHTML='<div class="compareBar"><strong>Article &amp; Lean</strong>'+
+  '<input type="search" aria-label="Filter passages and Lean" placeholder="Find text or a Lean name">'+
+  '<span role="status"></span><button class="indexAll">Load all statements</button><button class="done">Close</button></div>'+
+  '<div class="sheets"><h1>'+e(title)+'</h1><p>Each row pairs an indexed passage with its linked declarations. A link can cover only part of the passage.</p></div>'
+ document.body.append(dialog)
+ const sheet=dialog.querySelector('.sheets'),query=dialog.querySelector('input'),status=dialog.querySelector('[role=status]')
+ const loadAll=dialog.querySelector('.indexAll')
+ const controller=new AbortController()
+ const loaded=new Map(),queue=[]
+ let running=0,all=false,remaining=book.claims.length,failed=0
+ function pump(){
+  while(running<3&&queue.length&&!controller.signal.aborted){
+   const {term,resolve}=queue.shift()
+   running++
+   fetchTerm(term,terms[term],controller.signal).then(z=>resolve(z.lean)).catch(()=>{failed++;resolve(null)}).finally(()=>{running--;pump()})
+  }
+ }
+ function source(term){
+  if(!loaded.has(term)){
+   loaded.set(term,new Promise(resolve=>queue.push({term,resolve})))
+   pump()
+  }
+  return loaded.get(term)
+ }
+ const searchable=text=>text.toLowerCase().replace(/\s+/g,' ').trim()
+ const entries=[]
+ const rows=book.claims.map((claim,j)=>{
+  const row=document.createElement('section')
+  row.dataset.claim=j
+  row.className='pair'
+  row.innerHTML='<div class="comparisonPaper"><h2>'+e(claim.title)+'</h2><div class="prose">Loading passage…</div></div><div class="statements"></div>'
+  const right=row.lastElementChild
+  if(claim.ids.length){
+   function jump(host,target,label){
+    const button=document.createElement('button')
+    button.className='pairJump'
+    button.textContent=label
+    button.onclick=()=>{
+     sheet.scrollTop+=target.getBoundingClientRect().top-sheet.getBoundingClientRect().top-10
+     target.tabIndex=-1
+     target.focus({preventScroll:true})
+    }
+    host.prepend(button)
+   }
+   jump(row.firstElementChild,right,'Lean ↓')
+   jump(right,row.firstElementChild,'Text ↑')
+  }
+  const head=document.createElement('h3')
+  head.textContent=claim.ids.length?'Lean · '+claim.ids.length+' linked':'No Lean link'
+  right.append(head)
+  const ids=claim.ids.slice()
+  if(j===selected&&ids.includes(id))ids.unshift(...ids.splice(ids.indexOf(id),1))
+  const extra=document.createElement('details')
+  extra.className='extra'
+  extra.innerHTML='<summary>Other statements · '+(ids.length-1)+'</summary>'
+  for(const term of ids){
+   const t=terms[term],entry=document.createElement('details')
+   entry.innerHTML='<summary>'+e(t.name)+'</summary><pre>Checking statement…</pre><button>Inspect proof →</button>'
+   entry.querySelector('button').onclick=()=>{dialog.close();open(j,term)}
+   if(term===ids[0])right.append(entry)
+   else extra.append(entry)
+   const record={entry,term,text:t.name.toLowerCase(),row}
+   entries.push(record)
+   record.load=async()=>{
+    if(record.started||controller.signal.aborted)return
+    record.started=true
+    const lean=await source(term)
+    if(controller.signal.aborted)return
+    const pre=entry.querySelector('pre')
+    // Show an exact prefix. Keep the whole excerpt whenever the boundary is unclear.
+    const boundary=lean?.search(/:=\s*by\b/)??-1
+    const text=lean==null?'Lean packet unavailable or unmatched.':boundary<0?lean:lean.slice(0,boundary).trimEnd()
+    pre.textContent=text
+    record.text+=' '+searchable(text)
+    record.done=true
+    schedule()
+   }
+   entry.ontoggle=()=>{if(entry.open)record.load()}
+   if(j===selected&&term===id)entry.open=true
+  }
+  if(ids.length>1)right.append(extra)
+  sheet.append(row)
+  return {row,prose:row.querySelector('.prose'),text:claim.title.toLowerCase(),entries:entries.filter(x=>x.row===row)}
+ })
+ let frame
+ function schedule(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;filter()})}
+ function filter(){
+  const q=searchable(query.value)
+  const single=q&&entries.filter(x=>x.text.includes(q)).length===1
+  let shown=0
+  for(const item of rows){
+   const prose=item.text.includes(q)
+   let found=false
+   for(const record of item.entries){
+    const match=record.text.includes(q)
+    record.entry.hidden=!prose&&!match
+    if(q&&single&&match&&!record.entry.open)record.entry.open=true
+    found||=match
+   }
+   const extra=item.row.querySelector('.extra')
+   if(extra&&q){
+    extra.hidden=!extra.querySelector('details:not([hidden])')
+    extra.open=!extra.hidden
+   }else if(extra)extra.hidden=false
+   item.row.hidden=remaining>0||(!prose&&!found)
+   if(!item.row.hidden)shown++
+  }
+  status.textContent=remaining?'Loading article…':shown+'/'+rows.length+' passages'+(failed?' · '+failed+' unavailable':'')
+  if(all){
+   const n=entries.filter(x=>x.done).length
+   loadAll.textContent=n===entries.length?'Index complete':n+'/'+entries.length+' checked'
+  }
+ }
+ query.oninput=()=>{filter();sheet.scrollTop=0}
+ loadAll.onclick=()=>{
+  all=true;loadAll.disabled=true
+  for(const entry of entries)entry.load()
+  filter()
+ }
+ dialog.querySelector('.done').onclick=()=>dialog.close()
+ dialog.onclose=()=>{
+  controller.abort()
+  observer.disconnect()
+  cancelAnimationFrame(frame)
+  dialog.remove()
+ }
+ dialog.addEventListener('keydown',ev=>{
+  ev.stopPropagation()
+  if(ev.key==='Escape'){ev.preventDefault();dialog.close()}
+ })
+ dialog.addEventListener('click',ev=>ev.stopPropagation())
+ dialog.showModal()
+ query.value=initial
+ dialog.querySelector('.done').focus({preventScroll:true})
+ const observer=new IntersectionObserver(changes=>{
+  for(const change of changes)if(change.isIntersecting){
+   const item=rows.find(x=>x.row===change.target)
+   if(item.entries.length&&!item.entries.some(x=>x.entry.open)&&!query.value)item.entries[0].entry.open=true
+   observer.unobserve(item.row)
+  }
+ },{root:sheet,rootMargin:'-8px 0px'})
+ const order=rows.map((_,j)=>j)
+ // Batch the article into one layout instead of reflowing hundreds of formulas per fetch.
+ for(const item of rows)item.row.hidden=true
+ async function read(){
+  while(order.length&&dialog.open){
+   const j=order.shift(),item=rows[j]
+   const {fragment,problem}=await checkedFragment(book,book.claims[j],index+'-'+j)
+   if(!dialog.open)return
+   if(problem)item.prose.textContent=problem
+   else {
+    item.prose.innerHTML=fragment
+    for(const node of item.prose.querySelectorAll('[id]'))node.removeAttribute('id')
+    for(const link of item.prose.querySelectorAll('a[href]')){
+     link.target='_blank'
+     link.rel='noopener'
+    }
+   }
+   item.text+=' '+searchable(item.prose.textContent)
+   remaining--
+  }
+ }
+ filter()
+ Promise.all([read(),read(),read()]).then(()=>{
+  if(!dialog.open)return
+  filter()
+  if(!query.value&&selected>0&&rows[selected]){
+   const align=()=>{sheet.scrollTop+=Math.ceil(rows[selected].row.getBoundingClientRect().top-sheet.getBoundingClientRect().top)}
+   align()
+   const initialTop=sheet.scrollTop
+   document.fonts.ready.then(()=>{
+    if(dialog.open&&!query.value&&initialTop===sheet.scrollTop)align()
+   })
+  }
+  for(const item of rows)observer.observe(item.row)
+ })
 }

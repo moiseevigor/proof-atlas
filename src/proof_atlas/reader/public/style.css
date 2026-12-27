@@ -5609,3 +5609,203 @@
   border: 0;
   padding: 6px 0;
 }
+
+.se2_atlas #atlasReader #reading:not(.flow) #compare {
+  display: none;
+}
+.se2_atlas #atlasReader #articleReview[open] {
+  position: fixed;
+  padding: 0;
+  inset: 0;
+  overflow: hidden;
+  margin: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+  color: #202124;
+}
+.se2_atlas #atlasReader #articleReview .compareBar {
+  display: flex;
+  flex: none;
+  min-height: 68px;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 3vw;
+  border-bottom: 1px solid #dce0e4;
+  font: 14px system-ui;
+}
+.se2_atlas #atlasReader #articleReview .compareBar strong {
+  margin-right: auto;
+  white-space: nowrap;
+}
+.se2_atlas #atlasReader #articleReview input {
+  width: min(35vw, 410px);
+  min-width: 0;
+  background: #f6f7fa;
+  border: 1px solid #c9d2dc;
+  border-radius: 6px;
+  padding: 9px;
+  font: 15px system-ui;
+}
+.se2_atlas #atlasReader #articleReview [role=status] {
+  color: #47576a;
+  font: 13px system-ui;
+}
+.se2_atlas #atlasReader #articleReview button {
+  font: 500 14px system-ui;
+  color: #234c91;
+  min-height: 36px;
+  border: 0;
+  background: #edf3fb;
+  padding: 8px 12px;
+}
+.se2_atlas #atlasReader #articleReview button:hover {
+  background: #dae6f8;
+}
+.se2_atlas #atlasReader #articleReview .pairJump {
+  display: none;
+}
+.se2_atlas #atlasReader #articleReview .sheets {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  flex: 1;
+  padding: 2rem max(4vw, (100vw - 1300px) / 2) 45vh;
+  overflow-wrap: anywhere;
+}
+.se2_atlas #atlasReader #articleReview h1 {
+  font: normal clamp(30px, 3vw, 48px)/1.12 var(--serif);
+  margin: 0 0 16px;
+}
+.se2_atlas #atlasReader #articleReview .sheets > p {
+  font: 15px/1.6 system-ui;
+  color: #526174;
+  max-width: 65ch;
+}
+.se2_atlas #atlasReader #articleReview .pair:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 5vw;
+  padding: 36px 0;
+  border-top: 1px solid #dce0e4;
+  align-items: start;
+}
+.se2_atlas #atlasReader #articleReview h2 {
+  font: normal 28px/1.2 var(--serif);
+  margin: 0 0 18px;
+}
+.se2_atlas #atlasReader #articleReview .prose .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.se2_atlas #atlasReader #articleReview .prose {
+  font: 19px/1.62 var(--serif);
+  min-width: 0;
+}
+.se2_atlas #atlasReader #articleReview .prose > :first-child {
+  border: 0;
+  padding: 0;
+}
+.se2_atlas #atlasReader #articleReview .statements {
+  align-self: start;
+  position: sticky;
+  top: 18px;
+  background: #f7f8fa;
+  border-radius: 6px;
+  padding: 20px;
+  min-width: 0;
+}
+.se2_atlas #atlasReader #articleReview .statements h3 {
+  margin: 0 0 12px;
+  font: 600 13px system-ui;
+  color: #47576a;
+}
+.se2_atlas #atlasReader #articleReview .statements details {
+  background: transparent;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.se2_atlas #atlasReader #articleReview .statements summary {
+  font: 500 14px/1.55 Menlo, monospace;
+  color: #234c91;
+  padding: 7px 0;
+  cursor: pointer;
+}
+.se2_atlas #atlasReader #articleReview .statements .extra > summary {
+  font: 500 14px system-ui;
+}
+.se2_atlas #atlasReader #articleReview .statements .extra {
+  margin-top: 12px;
+  border-top: 1px solid #dce0e4;
+}
+.se2_atlas #atlasReader #articleReview .statements:has(.extra[open]) {
+  position: static;
+}
+.se2_atlas #atlasReader #articleReview .statements pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: none;
+  font: 14px/1.7 Menlo, monospace;
+  color: #192838;
+  padding: 0;
+  margin: 12px 0 18px;
+  max-height: none;
+}
+@media (max-width: 850px) {
+  .se2_atlas #atlasReader #articleReview .pairJump {
+    display: block;
+    float: right;
+    margin-left: 10px;
+  }
+  .se2_atlas #atlasReader #articleReview .pair:not([hidden]) {
+    display: block;
+    padding: 24px 0;
+  }
+  .se2_atlas #atlasReader #articleReview .statements {
+    position: static;
+    margin-top: 18px;
+    padding: 14px;
+  }
+  .se2_atlas #atlasReader #articleReview .compareBar {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .se2_atlas #atlasReader #articleReview input {
+    order: 3;
+    width: 100%;
+  }
+  .se2_atlas #atlasReader #articleReview [role=status] {
+    order: 4;
+  }
+  .se2_atlas #atlasReader #articleReview .indexAll {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .se2_atlas #atlasReader #articleReview .prose {
+    font-size: 18px;
+  }
+  .se2_atlas #atlasReader #articleReview .sheets {
+    padding-top: 18px;
+  }
+}
+
+.se2_atlas #atlasReader #paperTools {
+  display: none;
+}
+@media (max-width: 960px) {
+  .se2_atlas #atlasReader #reading.flow .bar:has(#format:not([hidden])) #paperTools {
+    display: inline-flex;
+  }
+  .se2_atlas #atlasReader #reading.flow .bar:has(#paperTools[aria-expanded=false]) :is(#format, #pdf, #reviewCopy) {
+    display: none;
+  }
+  .se2_atlas #atlasReader #reading.flow .bar:has(#paperTools[aria-expanded=true]) #format {
+    margin-left: auto;
+  }
+}
