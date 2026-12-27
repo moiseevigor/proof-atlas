@@ -55,11 +55,46 @@ the role of the branch. When several uses lead to one local definition,
 the reader lists the reached uses separately. The arithmetic interpreter
 still uses the original traversal described above.
 
-The two gallery fixtures in `tests/recursors.mjs` illustrate the limits.
-For `middleOfTwins`, the traversal reaches all five disjunction splits and
-six equality transports. The transport can itself return a function. Its
-later arguments are outside the elimination. For `powersReachOne`, the
-traversal reaches the outer induction. The full term index counts eleven
-splits. The other ten remain accessible through the case navigator.
-These counts measure paths through recognized syntax. They give no estimate
-of how much of the mathematical reasoning a reader understands.
+## Coverage on the public gallery packets
+
+The traversal starts at the result. It follows named rule slots at their
+specified arity. In particular, it passes through the second argument of
+`id`, follows the proof supplied to `Decidable.byContradiction`, and traces
+the condition evidence of `if_pos` and `if_neg`. The reader keeps separate
+routes to the evidence and to the remaining goal for each rewrite. The
+summary shows up to twelve rewrites. The split list shows the first 64
+occurrences, with the full case navigator available for larger proofs.
+
+| Packet | Measure | a35b7fb | Updated traversal |
+| --- | --- | ---: | ---: |
+| powersReachOne | Routes visited | 10 | 39 |
+| powersReachOne | Reached splits / all indexed splits | 1/11 | 2/11 |
+| powersReachOne | Induction and parity decision | 1/2 | 2/2 |
+| middleOfTwins | Disjunction splits | 5/5 | 5/5 |
+| middleOfTwins | Equality transports | 6/6 | 6/6 |
+
+For `powersReachOne` the starting claim is that the walk from 2^k reaches
+one after k steps. In the successor case the proof unfolds one step with
+`walk.eq_2`, uses the local equality `half`, then applies the induction
+hypothesis `ih`. Following the equality through `id` and `congrArg` recovers
+the use of `half` and its definition. Inside the definition, `Nat.pow_succ`
+exposes multiplication by two. A second identity wrapper leads to
+`Decidable.casesOn` at `value/body/fn/arg/body/body/value/arg/arg`.
+The two branches use `if_neg` and `if_pos`, each with its own bound variable.
+
+The split index includes all terms. Nine occurrences refer to the same
+stored `ite` node (163), with one route in the motive and four in each
+branch's equality or rewrite arguments. None adds a separate case analysis
+to this proof. All nine are individually navigable. This distinction was
+checked on this packet and should not be inferred from node sharing alone.
+
+Five of the 39 visited routes stop at opaque calls. These are `walk.eq_2`,
+`Nat.pow_succ`, `instDecidableEqNat` and two generated helper declarations.
+The displayed routes establish where the helpers occur. Their internal
+arithmetic is outside this packet. No ratio here measures comprehension or
+the fraction of mathematics understood.
+
+Run `node tests/recursors.mjs` to check the stored paths, arities and binders.
+The gallery Chrome check exercises the links at 360 and 1280 pixels.
+The saved records in `site/editions/Collatz.json.gz` and `Twins.json.gz`
+matched fresh Lean 4.33.1 exports including payloads, edges and axiom lists.

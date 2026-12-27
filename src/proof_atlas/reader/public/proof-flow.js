@@ -119,7 +119,7 @@ function localName(z,node){
 // Small structural previews only. Keep the actual term one click away.
 // An operation whose instance is not in the arithmetic list still shows its
 // operands. One * at the end says that its meaning was not checked here.
-export function preview(z,path){
+export function preview(z,path,maxDepth=6){
  const {node,scope}=follow(z,path)
  let unchecked=false
  function show(i,depth){
@@ -141,17 +141,17 @@ export function preview(z,path){
    if(args.length!==arity)return name+' …'
    if(!dictionary(z,name,args))unchecked=true
    if(name==='OfNat.ofNat')return sub(args[1])
-   if(name==='Neg.neg')return depth===6?'−'+sub(args[2]):'(−'+sub(args[2])+')'
+   if(name==='Neg.neg')return depth===maxDepth?'−'+sub(args[2]):'(−'+sub(args[2])+')'
   }
   if(name==='Or'&&depth<6&&args.length===2)return '('+sub(args[0])+' ∨ …)'
   if(op&&args.length===op[0]){
    const text=sub(args.at(-2))+' '+op[1]+' '+sub(args.at(-1))
-   return depth===6?text:'('+text+')'
+   return depth===maxDepth?text:'('+text+')'
   }
   if(name==='Not'&&args.length===1)return '¬ '+sub(args[0])
   if(name&&args.length&&args.length<=2&&depth>=4){
    const text=name+' '+args.map(sub).join(' ')
-   return depth===6?text:'('+text+')'
+   return depth===maxDepth?text:'('+text+')'
   }
   if(name)return name+(args.length?' …':'')
   if(z.kind[i]===5){
@@ -163,21 +163,53 @@ export function preview(z,path){
   }
   return 'Expression'
  }
- const text=show(node,6)
+ const text=show(node,maxDepth)
  return unchecked?text+' *':text
+}
+
+// Follow only recorded proof edges. A local use and its definition remain
+// separate destinations, even when a summary skips the wrapper buttons.
+export function rewriteTrail(byRoute,step){
+ const result=[]
+ const wrappers=new Set(['id','congrArg',"congrFun'"])
+ while(step&&['Eq.mp','Eq.mpr'].includes(step.name)&&result.length<12){
+  let reason=byRoute.get(step.edges[0].target)
+  while(reason&&wrappers.has(reason.name))reason=byRoute.get(reason.edges[0].target)
+  if(!reason)break
+  const definition=reason.edges.find(e=>e.role==='Definition')
+  result.push({step,reason,definition})
+  step=byRoute.get(step.edges[1].target)
+ }
+ return result
+}
+
+// The traversal is bounded. Never expand a large shared term to explain
+// its denominator: the index supports random access by occurrence rank.
+export function splitCoverage(z,index,rows){
+ const reached=new Set(rows.filter(r=>r.elimination&&rules.get(r.name).branches.length>1).map(r=>r.route))
+ const {total,at}=index.cases
+ const samples=[]
+ for(let n=1n;n<=total&&n<=64n;n++){
+  const route=at(n)
+  const {node}=follow(z,route)
+  const name=index.ruleAt(node).name
+  samples.push({route,node,name,reached:reached.has(route)})
+ }
+ return {total,count:reached.size,samples}
 }
 
 export function proofFlow(host,z,inputs,visit){
  const index=stepIndex(z)
  // Keep arithmetic interpretation restricted to its original premise rules.
  const arithmetic=composition(z)
- const argument=index.cases.total||index.reductions.total?composition(z,1536,index):arithmetic
+ const argument=composition(z,1536,index)
  const certificates=arithmetic.rows.filter(r=>r.name===linear+'lt_irrefl').map(r=>certificate(z,r.route)).filter(Boolean)
  const strategies=new Map()
  for(const c of certificates){
   try{strategies.set(c,strategy(z,arithmetic,c))}catch{strategies.set(c,null)}
  }
  const byRoute=new Map(argument.rows.map(row=>[row.route,row]))
+ const coverage=splitCoverage(z,index,argument.rows)
  const squares=argument.rows.filter(row=>row.name==='sq_nonneg')
  const consumers=new Map()
  const sources=new Map()
@@ -567,6 +599,30 @@ export function proofFlow(host,z,inputs,visit){
     if(path!==target)link(premises,'Full premise',preview(z,path),path)
    }
   }
+  const trail=rewriteTrail(byRoute,step)
+  if(trail.length){
+   const list=add(group,'details','')
+   list.open=trail.length>1
+   add(list,'summary','Rewrite evidence · '+trail.length+(trail.length===12?' shown':''))
+   for(const [j,{step:rewrite,reason,definition}] of trail.entries()){
+    const name=reason.name||reason.title||reason.opaque
+    const {args}=applicationSpine(z,rewrite.route)
+    const next=args[rewrite.name==='Eq.mpr'?1:0]
+    link(list,'Rewrite '+(j+1)+' · evidence',name,reason.route)
+    link(list,'Remaining goal',preview(z,next,9),next)
+    if(definition)link(list,'Open local proof',preview(z,definition.path.replace(/\/value$/,'/type')),definition.path)
+   }
+  }
+  if(coverage.total){
+   const list=add(group,'details','')
+   add(list,'summary','Split occurrences · '+coverage.count+' of '+coverage.total.toLocaleString()+' reached')
+   add(list,'p','The index includes conditional expressions in types and motives. Repeated nodes retain separate routes.')
+   for(const [j,item] of coverage.samples.entries()){
+    const label=item.reached?'Reached':item.name==='ite'||item.name==='dite'?'Conditional · index only':'Index only'
+    link(list,(j+1)+' · '+label,item.name+' · node '+item.node,item.route)
+   }
+   if(coverage.total>64n)add(list,'p','First 64 shown. Use the case navigator for the rest.')
+  }
   if(step.opaque)add(group,'p','The rule for this term is unknown. Inspect the application below.')
   showCertificate(group,step)
   if(sources.size){
@@ -830,6 +886,25 @@ export function composition(z,limit=1536,index=null){
      edge('Last input',route+'/arg',false)
     }
    }
+  }else if(index&&call?.name==='id'&&call.args.length===2){
+   row.name=call.name
+   row.title='Pass the supplied term through'
+   edge('Supplied term',call.args[1])
+  }else if(index&&call?.name==='Eq.refl'&&call.args.length===2){
+   row.name=call.name
+   row.title='Reflexivity'
+   edge('Equal sides',call.args[1],false)
+  }else if(index&&call?.name==='Decidable.byContradiction'&&call.args.length===3){
+   row.name=call.name
+   row.title='Derive a contradiction'
+   edge('Assume the negation',call.args[2])
+  }else if(index&&['if_pos','if_neg'].includes(call?.name)&&call.args.length===6){
+   row.name=call.name
+   const positive=call.name==='if_pos'
+   row.title=positive?'Select the then expression':'Select the else expression'
+   edge('Condition',call.args[0],false)
+   edge(positive?'Condition holds':'Condition fails',call.args[2])
+   edge('Selected expression',call.args[positive?4:5],false)
   }else if(elimination){
    const {name,arity,major,branches}=elimination
    const arg=i=>route+'/fn'.repeat(arity-1-i)+'/arg'

@@ -130,6 +130,41 @@ async function check(){
       assert.ok(await composition.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
     }
     await page.setViewportSize({width:1280,height:840})
+    // Follow the rewrite of the local step, then the split inside its proof.
+    const splits=composition.locator('details').filter({has:page.locator('summary').filter({hasText:'Split occurrences'})})
+    for(const width of [1280,360]){
+      await page.setViewportSize({width,height:830})
+      await inspect(branch('Successor'))
+      const rewrites=composition.locator('details').filter({hasText:'Rewrite evidence · 3'})
+      assert.match(await rewrites.textContent(),/walk.eq_2[\s\S]+half[\s\S]+Use ih/)
+      await inspect(rewrites.getByRole('button',{name:/Remaining goal/}).first())
+      assert.equal(selected(),'value/body/fn/arg/body/body/body/fn/fn/arg')
+      await inspect(rewrites.getByRole('button',{name:/Open local proof/}))
+      const half='value/body/fn/arg/body/body/value'
+      assert.equal(selected(),half)
+      assert.match(await splits.locator('summary').innerText(),/2 of 11 reached/)
+      if(!await splits.evaluate(el=>el.open))await splits.locator('summary').click()
+      await inspect(splits.getByRole('button',{name:/Decidable.casesOn/}))
+      assert.equal(selected(),half+'/arg/arg')
+      assert.equal(await splits.getByRole('button',{name:/Conditional · index only/}).count(),9)
+      assert.ok(await composition.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+      for(const [which,rule] of [['False','if_neg'],['True','if_pos']]){
+        await inspect(branch(which))
+        const evidence=composition.locator('details').filter({hasText:'Rewrite evidence · 1'})
+        if(!await evidence.evaluate(el=>el.open))await evidence.locator('summary').click()
+        await inspect(evidence.getByRole('button',{name:new RegExp(rule)}))
+        assert.ok(await composition.locator(':scope > button[aria-current]').innerText().then(s=>s.includes(rule)))
+        await inspect(splits.getByRole('button',{name:/Decidable.casesOn/}))
+      }
+      const paths=new Set()
+      for(let j=0;j<9;j++){
+        await inspect(splits.getByRole('button',{name:/Conditional · index only/}).nth(j))
+        paths.add(selected())
+      }
+      assert.equal(paths.size,9)
+      await inspect(splits.getByRole('button',{name:/Nat.recAux/}))
+    }
+    await page.setViewportSize({width:1280,height:840})
     await inspect(flow.getByRole('button',{name:/Induction hypothesis/i}))
     assert.equal(selected(),'value/body/fn/arg/body')
     assert.equal(await flow.getByRole('button',{name:/Inside successor branch/i}).getAttribute('data-route'),'value/body/fn/arg')

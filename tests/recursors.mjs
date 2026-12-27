@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import {createHash} from 'node:crypto'
-import {arithmeticTree,formula,certificate,composition,stepIndex,strategy,preview} from '../src/proof_atlas/reader/public/proof-flow.js'
+import {rewriteTrail,splitCoverage,arithmeticTree,formula,certificate,composition,stepIndex,strategy,preview} from '../src/proof_atlas/reader/public/proof-flow.js'
 import {catalogue} from '../src/proof_atlas/reader/public/recursors.js'
 import {follow} from '../src/proof_atlas/reader/public/term.js'
 
@@ -190,8 +190,16 @@ assert.equal(arithmeticTree(fixture(2),'type/fn/arg'),undefined)
 assert.equal(formula(fixture(2),'type/fn/arg'),'…')
 assert.equal(formula(fixture(3),'type/fn/arg'),'(2 × 3)')
 // Compare result-directed traversal to the independent whole-term index.
-// The Collatz example also contains nested cases outside recognized premises.
-for(const [module,count,splits,transports] of [['Collatz',10,1,0],['Twins',43,5,6]]){
+// Wrappers and proof positions are exact. Never descend into an id type argument.
+for(const [name,n] of [['id',2],['if_pos',6],['if_neg',6],['Decidable.byContradiction',3],['Eq.refl',2]]){
+ for(const arity of [n-1,n,n+1]){
+  const z=call(name,arity)
+  const {rows}=composition(z,1536,stepIndex(z))
+  assert.equal(rows[0].name,arity===n?name:undefined)
+  if(name==='id'&&arity===n)assert.deepEqual(rows.map(r=>r.route),['value','value/arg'])
+ }
+}
+for(const [module,count,splits,transports] of [['Collatz',39,2,0],['Twins',52,5,6]]){
  const z=JSON.parse(gunzipSync(readFileSync(new URL('../site/editions/'+module+'.json.gz',import.meta.url)))).packet
  const index=stepIndex(z)
  const {rows,truncated}=composition(z,1536,index)
@@ -213,6 +221,41 @@ for(const [module,count,splits,transports] of [['Collatz',10,1,0],['Twins',43,5,
   assert.equal(index.cases.total,5n)
   assert.equal(index.reductions.total,6n)
  }else{
+  const byRoute=new Map(rows.map(r=>[r.route,r]))
+  const trail=rewriteTrail(byRoute,byRoute.get('value/body/fn/arg/body/body/body'))
+  assert.deepEqual(trail.map(r=>r.reason.title||r.reason.opaque),['walk.eq_2','Use local fact half','Use ih'])
+  const half='value/body/fn/arg/body/body/value'
+  assert.equal(trail[1].definition.path,half)
+  assert.equal(trail[2].reason.edges[0].path,'value/body/fn/arg/body')
+  const decision=byRoute.get(half+'/arg/arg')
+  assert.equal(decision.name,'Decidable.casesOn')
+  const coverage=splitCoverage(z,index,rows)
+  assert.equal(coverage.count,2)
+  assert.deepEqual(coverage.samples.filter(s=>s.reached).map(s=>s.name),['Nat.recAux','Decidable.casesOn'])
+  const rest=coverage.samples.filter(s=>!s.reached)
+  assert.equal(rest.length,9)
+  assert.ok(rest.every(s=>s.name==='ite'&&s.route.startsWith(decision.route+'/')))
+  assert.equal(new Set(rest.map(s=>s.route)).size,9)
+  assert.equal(new Set(rest.map(s=>s.node)).size,1)
+  // These suffixes are from the fixed compiled packet. One motive and four
+  // positions per branch, independent of the order used by the index.
+  const inside=['/fn/fn/fn/arg/body/fn/arg']
+  for(const branch of ['/fn/arg/body','/arg/body']){
+   for(const suffix of ['/fn/fn/fn/arg/fn/arg','/fn/arg/fn/arg/fn/arg/fn/arg',
+      '/fn/arg/arg/fn/fn/fn/arg/arg','/fn/arg/arg/fn/arg/fn/fn/fn/arg']){
+    inside.push(branch+suffix)
+   }
+  }
+  assert.deepEqual(rest.map(s=>s.route),inside.map(s=>decision.route+s))
+  assert.equal(rows.filter(r=>!r.title).length,5)
+  for(const [j,name] of ['if_neg','if_pos'].entries()){
+   const branch=decision.edges[j+1]
+   const evidence=rewriteTrail(byRoute,byRoute.get(branch.target))[0].reason
+   assert.equal(evidence.name,name)
+   const use=byRoute.get(evidence.edges[1].target)
+   assert.equal(use.edges[0].path,branch.path)
+  }
+  assert.equal(rows.filter(r=>r.opaque?.startsWith('powersReachOne._proof_')).length,2)
   assert.equal(index.cases.total,11n)
   assert.equal(rows[0].name,'Nat.recAux')
   assert.deepEqual(rows[0].edges.map(e=>e.target),['value/body/arg','value/body/fn/fn/arg','value/body/fn/arg/body/body/body'])
