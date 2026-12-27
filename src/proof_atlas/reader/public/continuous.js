@@ -9,7 +9,9 @@ export function continuous(terms, choose){
  let book, slots=[], active, timer, generation=0, pending=false, changed=false
  const top=el=>el.getBoundingClientRect().top-stream.getBoundingClientRect().top
  function jump(){
+  clearTimeout(timer)
   stream.scrollTop+=top(reader.parentElement)-10
+  settled=stream.scrollTop
  }
  function start(b,i,title,question){
   book=b
@@ -75,7 +77,7 @@ export function continuous(terms, choose){
    slot.firstElementChild.after(reader)
    if(keep)stream.scrollTop+=top(slot)-offset
    else if(j===0)stream.scrollTop=0
-   else jump()
+   // Align direct links after the full section and badges have their final height.
   }
  }
  // Preserve the actual text on screen, even when a split changes line wrapping.
@@ -129,5 +131,11 @@ export function continuous(terms, choose){
   const link=ev.target.closest('[data-links]')
   choose(Number(slot.dataset.section),!!link&&stream.classList.contains('covered'),link)
  })
- return {anchor,mount,coverage,jump,loading(){pending=true;clearTimeout(timer)},ready(){if(changed)copyDetails(active.firstElementChild,reader);pending=false}}
+ return {anchor,mount,coverage,jump,loading(){pending=true;clearTimeout(timer)},ready(keep){
+  if(changed){
+   copyDetails(active.firstElementChild,reader)
+   if(!keep&&active!==slots[0])jump()
+  }
+  pending=false
+ }}
 }

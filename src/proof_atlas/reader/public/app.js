@@ -1424,7 +1424,6 @@ async function render(requestedReview,tabScroll,passage){
     if(clauseMark('expansion'))attachCrossing($('reader'))
   }
   if(keep&&!newArticle)mount()
-  manuscript.ready()
   $('callerUse').innerHTML=useInCaller(back.hidden?null:caller,c)
   const clause=args.clause||undefined
   if(args.phrase&&anchors(s.id).some(el=>el.dataset.links===args.phrase&&el.dataset.clause===clause)){
@@ -1433,6 +1432,7 @@ async function render(requestedReview,tabScroll,passage){
   }
   $('coverage').disabled=false
   paint()
+  manuscript.ready(keep)
   land()
   if(history.state?.origin)panel('article')
   const restored=restoreCitation($('reader'),s.book,s.claim,b.sha)
