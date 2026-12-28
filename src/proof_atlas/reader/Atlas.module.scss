@@ -1595,3 +1595,37 @@ h1{font:normal clamp(30px,2.7vw,46px)/1.07 var(--serif);letter-spacing:-1px;marg
   #proof .inputRow:first-of-type [data-uses]{opacity:1}
  }
 }
+
+.atlas :global #atlasReader{
+ #dismissPeek{display:none}
+ main.peeking[data-mode]{
+  display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,31vw,510px);grid-template-rows:minmax(0,1fr);
+  #reading.flow{display:flex;min-height:0;height:100%}
+  #evidence{display:block;min-height:0;overflow:auto;background:#f7f9fc;border-left:1px solid #dfe5ec}
+  #dismissPeek{display:block;position:sticky;top:0;z-index:5;margin:10px 12px 0 auto;color:#234c91;background:white}
+  #step .sectionTitle,#passagePreview,.whereLine{display:none}
+  #proof:not(:has(.inputGroup[open])) #statementInputs:has(select){display:none}
+  #step{padding:0}
+  #proof .tabs{top:38px}
+  @media(max-width:960px){
+   grid-template-columns:100%;grid-template-rows:54% 46%;
+   #evidence{height:100%;border-top:1px solid #cbd4df}
+  }
+ }
+ @media(min-width:961px){main[data-mode=article].peeking #evidence{padding-top:96px}}
+ #stream{isolation:isolate;will-change:scroll-position}
+ #stream article{contain:layout style}
+ #proof .inputGroup{margin:12px 0}
+ #proof .inputGroup summary{color:#25497d;font:600 14px/2 system-ui;cursor:pointer}
+ #argumentMap>.argumentNote:empty{display:none}
+ #argumentMap>small{display:block;text-align:center}
+ #articleHits small{white-space:normal;overflow-wrap:anywhere}
+ @media(min-width:961px){
+  main[data-mode=geometry][data-expanded=""]{
+   #reading.flow #browse{display:none}
+   #reading.flow:has(#paperTools[aria-expanded=false]) #stream #reader .paperInner>.continue{display:none}
+   #passagePreview{max-height:90px;overflow:auto}
+   #argumentMap .argumentStage{height:clamp(195px,29vh,370px)}
+  }
+ }
+}

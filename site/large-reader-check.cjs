@@ -29,6 +29,7 @@ async function check(browser,width,[claim,id,first,second,total,names,depth,need
  await wait('.termTree .active[data-route="'+stepRoute+'"]')
  for(const name of [first,second]){
   await click('#proof [data-view=read]')
+  if(await page.locator('.inputGroup:not([open])').count())await click('.inputGroup summary')
   const uses=page.locator('.inputRow').filter({has:page.getByText(name,{exact:true})}).locator('[data-uses]')
   const binder=await uses.getAttribute('data-uses')
   await uses.click()
@@ -38,7 +39,7 @@ async function check(browser,width,[claim,id,first,second,total,names,depth,need
   assert.equal(await page.locator('.termTree .binder').first().getAttribute('data-route'),binder)
   console.log(name,await page.getAttribute('.results input','max'),use.split('/').length-1)
   await click('.tracePrevious')
-  await wait('.inputRow')
+  await wait('.inputGroup')
   await click('#proof [data-view=tree]')
   await wait('.termTree .active')
  }

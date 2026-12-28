@@ -105,7 +105,7 @@ export function argumentMap(host,inspect){
     stage.append(button);p.button=button
    })
    note.innerHTML='<b>'+e(nodes[center].name)+'</b><p>'+e(row?.edges.length?'Proof inputs':'Local term structure')+' · '+(truncated?'first ':'')+rows.length+' positions in the proof outline'+(edges.length>6?' · first 6 inputs shown':'')+'</p>'
-   if(overview)note.innerHTML='<b>Argument</b><p>Branches group steps inside this proof. Select a step to inspect its term.'+(edges.length>6?' First six shown.':'')+'</p>'
+   if(overview)note.innerHTML=edges.length>6?'<p>First six branches shown.</p>':''
    const root=document.createElement('button')
    root.textContent='Back to result';root.onclick=()=>inspect(useOutline?'value':rows[0].route)
    if(!overview&&current!==rows[0].route)note.append(root)
@@ -178,7 +178,7 @@ export function mathematicalOutline(z,sha){
  })
  const first=steps.findIndex(x=>x.role!=='Definition')
  const list=first>0?'<details><summary>'+first+' local definitions</summary><ol>'+rows.slice(0,first).join('')+'</ol></details>':''
- return '<details class="mathOutline" open><summary>Argument · '+steps.length+' steps</summary>'+list+'<ol>'+rows.slice(Math.max(first,0)).join('')+
+ return '<details class="mathOutline" open><summary>Argument · '+steps.length+(steps.length===1?' step':' steps')+'</summary>'+list+'<ol>'+rows.slice(Math.max(first,0)).join('')+
   '<li><button data-route="'+route+'"><b>'+(projection?'Polynomial identity · ring':labels.E?'Conclude positivity':'Remaining term')+'</b> · '+BigInt(z.expanded[follow(z,route).node]).toLocaleString('en-US')+' occurrences</button></li></ol>'+
   '<small>Term order. '+(projection||labels.E?'Descriptions are editorial. ':'')+' Select a step to inspect its evidence. * marks an unchecked operator preview.</small></details>'
 }

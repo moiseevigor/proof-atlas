@@ -20,6 +20,26 @@ export function checkedFragment(book,claim,key){
 // Keep offscreen prose searchable without retaining every KaTeX span in the DOM.
 // Measure before eviction, so revisiting a section preserves the scroll range.
 const plainText=new WeakMap()
+export function searchable(text){
+ return text.normalize('NFKC').toLowerCase().replace(/−/g,'-').replace(/\s+/g,' ').trim()
+}
+const searchIndex=new WeakMap()
+export function indexPassage(data){
+ if(!searchIndex.has(data)){
+  const template=document.createElement('template')
+  template.innerHTML=data.fragment
+  const root=template.content
+  const tex=Array.from(root.querySelectorAll('annotation'),node=>node.textContent)
+  for(const node of root.querySelectorAll('.katex-mathml,style,script'))node.remove()
+  for(const node of root.querySelectorAll('p,br,li,summary,div'))node.after(' ')
+  const glyphs=searchable(root.textContent)
+  // Never show flattened fractions or exponents as if they were formulas.
+  for(const node of root.querySelectorAll('.katex'))node.replaceWith(' … ')
+  const prose=root.textContent.replace(/\s+/g,' ').trim()
+  searchIndex.set(data,{prose,words:searchable(prose),glyphs,tex})
+ }
+ return searchIndex.get(data)
+}
 function proseWindow(root,count){
  const entries=new Map()
  const near=new Set()
@@ -43,14 +63,36 @@ function proseWindow(root,count){
   el.style.height=height+'px'
   el.textContent=item.text
  }
+ let eviction,warm
  const observer=new IntersectionObserver(changes=>{
-  // Read heights before changing any markup.
   for(const {target,isIntersecting} of changes){
    if(isIntersecting)near.add(target)
    else near.delete(target)
   }
-  const away=changes.filter(x=>!x.isIntersecting&&x.boundingClientRect.height)
-  for(const x of away)fold(x.target,x.boundingClientRect.height)
+  // Release distant markup after motion settles, batching layout reads.
+  clearTimeout(eviction)
+  eviction=setTimeout(()=>{
+   const box=root.getBoundingClientRect()
+   const away=[]
+   for(const [el,item] of entries){
+    if(!item.rendered||near.has(el))continue
+    const rect=el.getBoundingClientRect()
+    if(rect.bottom<box.top-2000||rect.top>box.bottom+2000||root.id!=='stream')away.push([el,rect.height])
+   }
+   for(const [el,height] of away)fold(el,height)
+  },240)
+  // Keep the next short flick within an already typeset band.
+  if(root.id==='stream'&&root.closest('main[data-mode=geometry][data-expanded=""]')){
+   clearTimeout(warm)
+   warm=setTimeout(()=>{
+    const box=root.getBoundingClientRect()
+    const nearby=Array.from(entries.keys()).filter(el=>{
+     const rect=el.getBoundingClientRect()
+     return rect.height&&rect.bottom>box.top-2000&&rect.top<box.bottom+2000
+    })
+    for(const el of nearby)expand(el)
+   },500)
+  }
   for(const el of near)expand(el)
  },{root,rootMargin:'850px 0px'})
  function add(el,data,decorate,initial){
@@ -77,7 +119,7 @@ function proseWindow(root,count){
   observer.unobserve(el)
   observer.observe(el)
  }
- return {add,expand,resume,close(){observer.disconnect();entries.clear();near.clear()}}
+ return {add,expand,resume,close(){clearTimeout(warm);clearTimeout(eviction);observer.disconnect();entries.clear();near.clear()}}
 }
 
 // Only the selected claim owns the interactive guides and review handlers.
@@ -89,7 +131,9 @@ export function continuous(terms, choose){
  const top=el=>el.getBoundingClientRect().top-stream.getBoundingClientRect().top
  function jump(){
   clearTimeout(timer)
-  stream.scrollTop+=top(reader.parentElement)-10
+  const bar=document.querySelector('#reading>.bar').getBoundingClientRect()
+  const inset=Math.max(0,bar.bottom-stream.getBoundingClientRect().top)
+  stream.scrollTop+=top(reader.parentElement)-10-inset
   settled=stream.scrollTop
  }
  function start(b,i,title,question){
@@ -253,7 +297,7 @@ export function compareArticle(book,index,title,selected,id,terms,open,initial='
   }
   return loaded.get(term)
  }
- const searchable=text=>text.toLowerCase().replace(/\s+/g,' ').trim()
+
  const entries=[]
  const rows=book.claims.map((claim,j)=>{
   const row=document.createElement('section')
@@ -388,7 +432,7 @@ export function compareArticle(book,index,title,selected,id,terms,open,initial='
      link.rel='noopener'
     }
    },j===selected)
-   item.text+=' '+searchable(item.prose.textContent)
+   if(!data.problem)item.text+=' '+searchable(item.prose.textContent)
    remaining--
   }
  }

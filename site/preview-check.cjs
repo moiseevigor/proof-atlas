@@ -1,0 +1,62 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+const base=process.env.ATLAS_URL||'http://127.0.0.1:8897/'
+;(async()=>{
+ const b=await chromium.launch({channel:'chrome'})
+ try{
+ for(const width of [1440,390]){
+  const page=await b.newPage({viewport:{width,height:900},hasTouch:width<500})
+  page.setDefaultTimeout(20000)
+  const errors=[]
+  page.on('pageerror',err=>{errors.push(err.message);console.error(err.message)})
+  for(const mode of ['article','geometry&layout=paper','lean&layout=paper']){
+   await page.goto('about:blank')
+   await page.goto(base+'#book=1&claim=0&mode='+mode+'&view=read&id=1647')
+   const mark=page.locator('#reader .prose [data-links]').first()
+   await mark.waitFor()
+   if(mode==='article')await page.click('#tools')
+   await page.click('#coverage')
+   await mark.evaluate(el=>el.scrollIntoView({block:'center'}))
+   const top=async()=>Math.round((await mark.boundingBox()).y)
+   const start=await top()
+   await mark.click()
+   await page.waitForSelector('main.peeking #proof[data-ready]')
+   await page.waitForTimeout(300)
+   const y=await top()
+   console.log(width,mode,start,y,page.url())
+   await page.screenshot({path:'build/peek-'+width+'-'+mode+'.png'})
+   assert.equal(await page.getAttribute('main','data-mode'),mode.split('&')[0])
+   assert.equal(await page.getAttribute('main','data-expanded'),mode==='article'?'':'paper')
+   assert(await page.isVisible('#reading'))
+   assert(y<(await page.locator('#evidence').boundingBox()).y||width>960)
+   if(width>960)assert(Math.abs(start-y)<3)
+   await page.click('#proof [data-view=lean]')
+   await page.waitForSelector('main.peeking #proof pre')
+   await page.keyboard.press('Escape')
+   assert(!await page.isVisible('#evidence'))
+   assert.equal(await page.getAttribute('#coverage','aria-pressed'),'true')
+   await mark.click()
+   await page.waitForSelector('main.peeking #proof[data-ready]')
+   await page.click('#dismissPeek')
+   assert(!await page.isVisible('#evidence'))
+   await page.keyboard.press('/')
+   if(mode==='article'){
+    await page.fill('#query','caustic for')
+    await page.waitForSelector('#articleHits [data-pick="1,7"]')
+    await page.screenshot({path:'build/find-'+width+'.png'})
+    await page.fill('#query',String.raw`\partial`)
+    await page.waitForSelector('#articleHits [data-pick="1,0"]')
+   }
+   await page.fill('#query','Hamiltonian flow')
+   await page.click('#articleHits [data-pick="1,1"]')
+   await page.waitForSelector('#reader[data-key="1-1"]')
+   await page.keyboard.press('/')
+   await page.fill('#query','xyznonexistent')
+   await page.getByText('0 article passages',{exact:true}).waitFor()
+   await page.keyboard.press('Escape')
+  }
+  assert.deepEqual(errors,[])
+  await page.close()
+ }
+ }finally{await b.close()}
+})().catch(err=>{console.error(err);process.exitCode=1})

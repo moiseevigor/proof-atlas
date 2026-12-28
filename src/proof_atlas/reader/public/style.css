@@ -5893,3 +5893,101 @@
     opacity: 1;
   }
 }
+
+.se2_atlas #atlasReader #dismissPeek {
+  display: none;
+}
+.se2_atlas #atlasReader main.peeking[data-mode] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 31vw, 510px);
+  grid-template-rows: minmax(0, 1fr);
+}
+.se2_atlas #atlasReader main.peeking[data-mode] #reading.flow {
+  display: flex;
+  min-height: 0;
+  height: 100%;
+}
+.se2_atlas #atlasReader main.peeking[data-mode] #evidence {
+  display: block;
+  min-height: 0;
+  overflow: auto;
+  background: #f7f9fc;
+  border-left: 1px solid #dfe5ec;
+}
+.se2_atlas #atlasReader main.peeking[data-mode] #dismissPeek {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: 10px 12px 0 auto;
+  color: #234c91;
+  background: white;
+}
+.se2_atlas #atlasReader main.peeking[data-mode] #step .sectionTitle, .se2_atlas #atlasReader main.peeking[data-mode] #passagePreview, .se2_atlas #atlasReader main.peeking[data-mode] .whereLine {
+  display: none;
+}
+.se2_atlas #atlasReader main.peeking[data-mode] #proof:not(:has(.inputGroup[open])) #statementInputs:has(select) {
+  display: none;
+}
+.se2_atlas #atlasReader main.peeking[data-mode] #step {
+  padding: 0;
+}
+.se2_atlas #atlasReader main.peeking[data-mode] #proof .tabs {
+  top: 38px;
+}
+@media (max-width: 960px) {
+  .se2_atlas #atlasReader main.peeking[data-mode] {
+    grid-template-columns: 100%;
+    grid-template-rows: 54% 46%;
+  }
+  .se2_atlas #atlasReader main.peeking[data-mode] #evidence {
+    height: 100%;
+    border-top: 1px solid #cbd4df;
+  }
+}
+@media (min-width: 961px) {
+  .se2_atlas #atlasReader main[data-mode=article].peeking #evidence {
+    padding-top: 96px;
+  }
+}
+.se2_atlas #atlasReader #stream {
+  isolation: isolate;
+  will-change: scroll-position;
+}
+.se2_atlas #atlasReader #stream article {
+  contain: layout style;
+}
+.se2_atlas #atlasReader #proof .inputGroup {
+  margin: 12px 0;
+}
+.se2_atlas #atlasReader #proof .inputGroup summary {
+  color: #25497d;
+  font: 600 14px/2 system-ui;
+  cursor: pointer;
+}
+.se2_atlas #atlasReader #argumentMap > .argumentNote:empty {
+  display: none;
+}
+.se2_atlas #atlasReader #argumentMap > small {
+  display: block;
+  text-align: center;
+}
+.se2_atlas #atlasReader #articleHits small {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 961px) {
+  .se2_atlas #atlasReader main[data-mode=geometry][data-expanded=""] #reading.flow #browse {
+    display: none;
+  }
+  .se2_atlas #atlasReader main[data-mode=geometry][data-expanded=""] #reading.flow:has(#paperTools[aria-expanded=false]) #stream #reader .paperInner > .continue {
+    display: none;
+  }
+  .se2_atlas #atlasReader main[data-mode=geometry][data-expanded=""] #passagePreview {
+    max-height: 90px;
+    overflow: auto;
+  }
+  .se2_atlas #atlasReader main[data-mode=geometry][data-expanded=""] #argumentMap .argumentStage {
+    height: clamp(195px, 29vh, 370px);
+  }
+}

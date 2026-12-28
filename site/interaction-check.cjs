@@ -74,7 +74,7 @@ async function measure(browser,base,width,old){
   await page.locator('#evidence').evaluate(el=>{el.scrollTop=45})
   const e=await step('back',async()=>{
    await click('#proof [data-view=read]')
-   await page.waitForSelector('.typePart')
+   await page.waitForSelector('.typeOutline > .typePart')
   })
   assert.equal(e.before.root,e.after.root)
   assert.equal(e.before.tab,e.after.tab)

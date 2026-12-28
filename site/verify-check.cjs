@@ -35,7 +35,7 @@ async function run(){
       const collatz=url.includes('collatz')&&claim===0
       if(collatz)await shot('verify')
       await click('#proof [data-view=read]')
-      await page.waitForSelector('.typePart')
+      await page.waitForSelector('.typeOutline > .typePart')
       if(collatz)await shot('statement')
       const goal=page.locator('.typePart').last()
       const route=await goal.getAttribute('data-route')

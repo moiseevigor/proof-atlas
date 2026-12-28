@@ -24,10 +24,10 @@ async function check(browser,width){
  await mark.click()
  await page.waitForSelector('#evidence #proof[data-ready]')
  await settle()
- assert.equal(await page.locator('main').getAttribute('data-mode'),'lean')
+ assert.equal(await page.locator('main').getAttribute('data-mode'),'article')
  assert.equal(await page.locator('#dialog').isVisible(),false)
  const shift=(await top())-y
- console.log(width,'Focus to Lean displacement',shift)
+ console.log(width,'Focus preview displacement',shift)
  if(width>960)assert(Math.abs(shift)<2)
  else assert(await top()<await page.locator('#evidence').evaluate(el=>el.getBoundingClientRect().top))
  await page.goto(url+'#mode=geometry&view=read&route=value%2Fbody')
@@ -50,7 +50,9 @@ async function check(browser,width){
  await page.click('#expandArticle')
  await page.click('[data-section="0"] .linkCount')
  await page.waitForSelector('#evidence #proof[data-ready]')
- assert.equal(await page.getAttribute('main','data-expanded'),'')
+ assert.equal(await page.getAttribute('main','data-expanded'),'paper')
+ await page.click('#dismissPeek')
+ await page.click('#restorePane')
  const scroll=j=>page.locator('[data-section="'+j+'"]').evaluate(el=>el.scrollIntoView({block:'start'}))
  const key=()=>page.getAttribute('#reader','data-key')
  await page.route('**/terms/*.gz',async route=>{
