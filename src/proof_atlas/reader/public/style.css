@@ -5809,3 +5809,87 @@
     margin-left: auto;
   }
 }
+
+.se2_atlas #atlasReader .prose.textPlaceholder {
+  contain: layout paint;
+  overflow: clip;
+}
+.se2_atlas #atlasReader .prose.textPlaceholder:not([style*=height]) {
+  min-height: 160px;
+  max-height: 2400px;
+}
+
+.se2_atlas #atlasReader.paperOnly:has(#reading.flow) #reading.flow > .bar {
+  min-height: 50px;
+  padding: 5px max(8px, (100vw - 740px) / 2);
+  gap: 4px;
+}
+.se2_atlas #atlasReader.paperOnly:has(#reading.flow) #reading.flow > .bar button {
+  font: 500 14px system-ui;
+  padding: 7px 10px;
+  min-height: 36px;
+  color: #34465d;
+}
+.se2_atlas #atlasReader.paperOnly:has(#reading.flow) #reading.flow > .bar #restorePane {
+  margin-left: auto;
+  background: #edf3fb;
+  color: #234c91;
+}
+.se2_atlas #atlasReader.paperOnly:has(#reading.flow) #reading.flow > .bar #paperTools {
+  display: inline-flex;
+  align-items: center;
+}
+.se2_atlas #atlasReader.paperOnly:has(#reading.flow):has(#paperTools[aria-expanded=false]) header, .se2_atlas #atlasReader.paperOnly:has(#reading.flow):has(#paperTools[aria-expanded=false]) #reading.flow .bar :is(#format, #pdf, #reviewCopy) {
+  display: none;
+}
+.se2_atlas #atlasReader.paperOnly:has(#reading.flow):has(#paperTools[aria-expanded=false]) #stream #reader .paperInner > :not(h1, h2, .prose, .atlas_study, #callerUse) {
+  display: none;
+}
+.se2_atlas #atlasReader.paperOnly:has(#reading.flow):has(#paperTools[aria-expanded=false]) #stream article > .paperInner {
+  padding-bottom: 20px;
+}
+.se2_atlas #atlasReader.paperOnly:has(#reading.flow):has(#paperTools[aria-expanded=false]) #stream .prose > div:first-child {
+  border-top: none;
+}
+@media (max-width: 600px) {
+  .se2_atlas #atlasReader.paperOnly:has(#reading.flow) #reading.flow > .bar {
+    padding: 4px;
+    gap: 0;
+    justify-content: space-between;
+  }
+  .se2_atlas #atlasReader.paperOnly:has(#reading.flow) #reading.flow > .bar button {
+    font-size: 12px;
+    padding: 5px;
+  }
+  .se2_atlas #atlasReader.paperOnly:has(#reading.flow) #reading.flow > .bar #restorePane {
+    margin-left: 0;
+  }
+  .se2_atlas #atlasReader.paperOnly:has(#reading.flow) #reading.flow #coverage::after {
+    content: none;
+  }
+}
+
+.se2_atlas #atlasReader #reading.flow .bar #paperTools {
+  display: inline-flex;
+  align-items: center;
+}
+.se2_atlas #atlasReader #reading.flow:has(#paperTools[aria-expanded=false]) .bar :is(#format, #pdf, #reviewCopy), .se2_atlas #atlasReader #reading.flow:has(#paperTools[aria-expanded=false]) #reader .paperInner > .strategy, .se2_atlas #atlasReader #reading.flow:has(#paperTools[aria-expanded=false]) #reader .paperInner > [data-hypotheses]:not([open], [role=alert]) {
+  display: none;
+}
+.se2_atlas #atlasReader #reading.flow:has(#paperTools[aria-expanded=true]) .bar {
+  flex-wrap: wrap;
+}
+.se2_atlas #atlasReader #proof .mathOutline small {
+  letter-spacing: normal;
+  font: 13px/1.5 system-ui;
+  text-transform: none;
+  color: #526174;
+}
+@media (hover: hover) and (pointer: fine) {
+  .se2_atlas #atlasReader #proof .inputRow:not(:hover, :focus-within) [data-uses] {
+    opacity: 0;
+  }
+  .se2_atlas #atlasReader #proof .inputRow:first-of-type [data-uses] {
+    opacity: 1;
+  }
+}

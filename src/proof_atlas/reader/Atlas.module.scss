@@ -1555,3 +1555,43 @@ h1{font:normal clamp(30px,2.7vw,46px)/1.07 var(--serif);letter-spacing:-1px;marg
   #reading.flow .bar:has(#paperTools[aria-expanded=true]) #format{margin-left:auto}
  }
 }
+
+.atlas :global #atlasReader .prose.textPlaceholder{
+ contain:layout paint;
+ overflow:clip;
+ &:not([style*='height']){min-height:160px;max-height:2400px}
+}
+
+.atlas :global #atlasReader.paperOnly:has(#reading.flow){
+ #reading.flow>.bar{
+  min-height:50px;padding:5px max(8px,calc((100vw - 740px)/2));gap:4px;
+  button{font:500 14px system-ui;padding:7px 10px;min-height:36px;color:#34465d}
+  #restorePane{margin-left:auto;background:#edf3fb;color:#234c91}
+  #paperTools{display:inline-flex;align-items:center}
+ }
+ &:has(#paperTools[aria-expanded=false]){
+  header,#reading.flow .bar :is(#format,#pdf,#reviewCopy){display:none}
+  #stream #reader .paperInner>:not(h1,h2,.prose,.atlas_study,#callerUse){display:none}
+  #stream article>.paperInner{padding-bottom:20px}
+  #stream .prose>div:first-child{border-top:none}
+ }
+ @media(max-width:600px){
+  #reading.flow>.bar{padding:4px;gap:0;justify-content:space-between}
+  #reading.flow>.bar button{font-size:12px;padding:5px}
+  #reading.flow>.bar #restorePane{margin-left:0}
+  #reading.flow #coverage::after{content:none}
+ }
+}
+
+.atlas :global #atlasReader{
+ #reading.flow .bar #paperTools{display:inline-flex;align-items:center}
+ #reading.flow:has(#paperTools[aria-expanded=false]){
+  .bar :is(#format,#pdf,#reviewCopy),#reader .paperInner>.strategy,#reader .paperInner>[data-hypotheses]:not([open],[role=alert]){display:none}
+ }
+ #reading.flow:has(#paperTools[aria-expanded=true]) .bar{flex-wrap:wrap}
+ #proof .mathOutline small{letter-spacing:normal;font:13px/1.5 system-ui;text-transform:none;color:#526174}
+ @media(hover:hover) and (pointer:fine){
+  #proof .inputRow:not(:hover,:focus-within) [data-uses]{opacity:0}
+  #proof .inputRow:first-of-type [data-uses]{opacity:1}
+ }
+}

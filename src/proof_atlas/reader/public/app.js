@@ -1,4 +1,4 @@
-import {continuous,compareArticle} from './continuous.js'
+import {continuous,compareArticle,checkedFragment} from './continuous.js'
 import {argumentMap,mathematicalOutline} from './argument-map.js'
 import {coverageReport,forClaim} from './correspondence.js'
 import {judgments} from "./judgments.js"
@@ -15,7 +15,7 @@ import {inputGrid,counterexamples,alternativeProof,guidedPassages,articleHypothe
 import {passageReviews} from './passage-reviews.js'
 import {inputPanel,readerInputs,pairedInputs} from './inputs.js'
 import {binderUses} from './locate.js'
-import {checkedSource,readingEdition} from './editions.js'
+import {checkedSource} from './editions.js'
 import {attachReversal} from './reversal.js'
 import {attachRates,traceButton} from './rate-trace.js'
 import {attachRecords} from './record-links.js'
@@ -549,8 +549,8 @@ async function selectSection(claim,inspect,target){
  const position=$('stream').scrollTop
  $('stream').setAttribute('aria-busy','true')
  const [article,result]=await Promise.all([
-  current?null:readingEdition(b,b.claims[claim],s.book+'-'+claim),
-  same?packet:next.mode==='article'||id==null?null:
+  current?null:checkedFragment(b,b.claims[claim],s.book+'-'+claim),
+  same?packet:next.layout==='paper'||next.mode==='article'||id==null?null:
    fetchTerm(id,forClaim(b,b.claims[claim],terms[id],id),controller.signal).catch(error=>({error}))
  ])
  if(controller.signal.aborted)return
@@ -588,6 +588,10 @@ document.addEventListener('keydown',ev=>{
  if(ev.key.toLowerCase()==='m')$('tools').click()
  if(ev.key!=='Escape'||ev.repeat||ev.defaultPrevented||!s||$('citationNotice'))return
  ev.preventDefault()
+ if(s.layout==='paper'&&$('paperTools').getAttribute('aria-expanded')==='true'){
+  $('paperTools').click()
+  return
+ }
  if(s.explore)return closeExplorer()
  if(s.layout)return resizePane('')
  if(s.mode==='article'&&!showCoverage&&$('reading').classList.contains('flow')){
@@ -596,7 +600,17 @@ document.addEventListener('keydown',ev=>{
  }
  $('modes').firstElementChild.click()
 })
+let deferredProof=false
 function displayPane(layout){
+ const paper=layout==='paper'
+ if(paper!==document.body.classList.contains('paperOnly')){
+  document.body.classList.toggle('paperOnly',paper)
+  $('paperTools').setAttribute('aria-expanded','false')
+  $('paperTools').textContent=paper?'More':'Tools'
+  $('paperTools').setAttribute('aria-label',paper?'More reading tools':'Article tools and PDF options')
+  if(paper)$('paperTools').after($('restorePane'))
+  else $('modes').before($('restorePane'))
+ }
  main.dataset.expanded=layout||''
  $('restorePane').hidden=!layout
 }
@@ -612,6 +626,7 @@ function resizePane(layout){
  }
  displayPane(layout)
  history.replaceState(history.state,'','#'+url)
+ if(deferredProof&&layout!=='paper')render()
 }
 $('restorePane').onclick=()=>resizePane('')
 function panel(name){
@@ -712,7 +727,9 @@ function compare(initial=''){
 $('compare').onclick=()=>compare()
 $('paperTools').onclick=()=>{
  const button=$('paperTools')
- button.setAttribute('aria-expanded',String(button.getAttribute('aria-expanded')!=='true'))
+ const open=button.getAttribute('aria-expanded')!=='true'
+ button.setAttribute('aria-expanded',String(open))
+ button.textContent=open?'Less':s.layout==='paper'?'More':'Tools'
 }
 function find(){
  modal('Find a proof','<input id="query" placeholder="Statement, phrase, Lean name or dependency" type="search" aria-label="Search proofs"><button id="searchArticle">Search article text &amp; Lean →</button><div id="matches"></div>')
@@ -1314,6 +1331,7 @@ async function render(requestedReview,tabScroll,passage){
   if(!args.view&&s.layout==='verify')s.view='lean'
   if(main.dataset.expanded!==s.layout)panel(s.layout==='verify'?'evidence':'article')
  }
+ deferredProof=s.layout==='paper'&&!pinned&&!args.explore&&s.focus==='claim'&&s.format==='read'
  displayPane(s.layout)
  b=books[s.book]||books[0];s.book=books.indexOf(b)
  let all=b.claims.concat(b.passages)
@@ -1341,7 +1359,8 @@ async function render(requestedReview,tabScroll,passage){
   let picked=$('outline').querySelector('.chosen')
   if(picked)$('outline').scrollTop=Math.max(0,picked.offsetTop-110)
  }
- if(!passage?.same&&tabScroll===undefined)updateGeometry(serial,all)
+ if(deferredProof)map?.pause()
+ else if(!passage?.same&&tabScroll===undefined)updateGeometry(serial,all)
  // Keep enough room for the visible tab bar while reloading a packet.
  $('content').style.minHeight=tabScroll?($('evidence').clientHeight+tabScroll)+'px':''
  $('content').replaceChildren()
@@ -1378,7 +1397,7 @@ async function render(requestedReview,tabScroll,passage){
   if(newArticle){
     $('reader').dataset.key=''
     if(!keep)$('reader').textContent='Loading argument…'
-    const {fragment,lines,problem}=pinned?.article??passage?.article??await readingEdition(b,c,key)
+    const {fragment,lines,problem}=pinned?.article??passage?.article??await checkedFragment(b,c,key)
     if(serial!==sequence)return
     if(problem){
      if(keep)mount()
@@ -1483,6 +1502,7 @@ async function render(requestedReview,tabScroll,passage){
    history.replaceState(history.state,'','#'+url)
    reveal()
  }
+ if(deferredProof)return
  if(s.mode==='article'){
   $('step').innerHTML=t?'<small id="referenceStatus">Reference not checked in article mode.</small>':'<small>No Lean theorem is linked to this statement.</small>'
   return

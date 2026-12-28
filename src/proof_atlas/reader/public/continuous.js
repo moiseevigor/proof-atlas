@@ -6,7 +6,7 @@ import {annotateClaim} from './coverage.js'
 // Share the verified manuscript markup with Compare. Cache by book identity
 // and edition key, never by a declaration name or by displayed text.
 const fragments=new WeakMap()
-function checkedFragment(book,claim,key){
+export function checkedFragment(book,claim,key){
  if(!fragments.has(book))fragments.set(book,new Map())
  const cache=fragments.get(book)
  if(!cache.has(key))cache.set(key,readingEdition(book,claim,key).then(result=>{
@@ -16,10 +16,75 @@ function checkedFragment(book,claim,key){
  return cache.get(key)
 }
 
+
+// Keep offscreen prose searchable without retaining every KaTeX span in the DOM.
+// Measure before eviction, so revisiting a section preserves the scroll range.
+const plainText=new WeakMap()
+function proseWindow(root,count){
+ const entries=new Map()
+ const near=new Set()
+ function expand(el){
+  const item=entries.get(el)
+  if(!item||item.rendered)return
+  item.rendered=true
+  el.style.removeProperty('height')
+  el.classList.remove('textPlaceholder')
+  el.innerHTML=item.data.fragment
+  item.decorate()
+  const details=el.querySelectorAll('details')
+  item.open?.forEach((open,i)=>{if(details[i])details[i].open=open})
+ }
+ function fold(el,height){
+  const item=entries.get(el)
+  if(!item||!item.rendered||!height||el.closest('details[open]')||el.contains(document.activeElement)||getSelection()?.containsNode(el,true))return
+  item.open=Array.from(el.querySelectorAll('details'),d=>d.open)
+  item.rendered=false
+  el.classList.add('textPlaceholder')
+  el.style.height=height+'px'
+  el.textContent=item.text
+ }
+ const observer=new IntersectionObserver(changes=>{
+  // Read heights before changing any markup.
+  for(const {target,isIntersecting} of changes){
+   if(isIntersecting)near.add(target)
+   else near.delete(target)
+  }
+  const away=changes.filter(x=>!x.isIntersecting&&x.boundingClientRect.height)
+  for(const x of away)fold(x.target,x.boundingClientRect.height)
+  for(const el of near)expand(el)
+ },{root,rootMargin:'850px 0px'})
+ function add(el,data,decorate,initial){
+  let text=plainText.get(data)
+  if(text===undefined){
+   const template=document.createElement('template')
+   template.innerHTML=data.fragment
+   text=template.content.textContent
+   plainText.set(data,text)
+  }
+  entries.set(el,{text,data,decorate})
+  if(count<12||initial)expand(el)
+  else{
+   el.classList.add('textPlaceholder')
+   el.textContent=text
+  }
+  if(count>=12)observer.observe(el)
+  return text
+ }
+ // The static copy of a previously active article was display:none.
+ // Observe it afresh even if both its previous and current positions are far away.
+ function resume(el){
+  if(count<12||!entries.has(el))return
+  observer.unobserve(el)
+  observer.observe(el)
+ }
+ return {add,expand,resume,close(){observer.disconnect();entries.clear();near.clear()}}
+}
+
 // Only the selected claim owns the interactive guides and review handlers.
 // The rest of the manuscript uses the same edition checks, in reading order.
 export function continuous(terms, choose){
  const stream=document.getElementById('stream'), reader=document.getElementById('reader')
+ let windowed
  let book, slots=[], active, timer, generation=0, pending=false, changed=false
  const top=el=>el.getBoundingClientRect().top-stream.getBoundingClientRect().top
  function jump(){
@@ -28,6 +93,8 @@ export function continuous(terms, choose){
   settled=stream.scrollTop
  }
  function start(b,i,title,question){
+  windowed?.close()
+  windowed=proseWindow(stream,b.claims.length)
   book=b
   const serial=++generation
   active=null
@@ -54,12 +121,11 @@ export function continuous(terms, choose){
   async function load(){
    while(serial===generation&&queue.length){
     const j=queue.shift(), c=b.claims[j]
-    const {fragment,problem,lines}=await checkedFragment(b,c,i+'-'+j)
+    const data=await checkedFragment(b,c,i+'-'+j)
     if(serial!==generation)return
     const prose=slots[j].querySelector('.paperInner .prose')
-    if(problem){prose.textContent=problem;continue}
-    prose.innerHTML=fragment
-    annotateClaim(prose,c,terms,lines)
+    if(data.problem){prose.textContent=data.problem;continue}
+    windowed.add(prose,data,()=>annotateClaim(prose,c,terms,data.lines),false)
    }
   }
   for(let n=0;n<3;n++)load()
@@ -82,9 +148,12 @@ export function continuous(terms, choose){
   changed=active!==slot
   if(changed){
    const offset=top(slot)
+   windowed.expand(slot.firstElementChild.querySelector('.prose'))
    if(active){
     active.firstElementChild.hidden=false
+    windowed.expand(active.firstElementChild.querySelector('.prose'))
     copyDetails(reader,active.firstElementChild)
+    windowed.resume(active.firstElementChild.querySelector('.prose'))
    }
    active=slot
    slot.firstElementChild.hidden=true
@@ -167,6 +236,7 @@ export function compareArticle(book,index,title,selected,id,terms,open,initial='
  const sheet=dialog.querySelector('.sheets'),query=dialog.querySelector('input'),status=dialog.querySelector('[role=status]')
  const loadAll=dialog.querySelector('.indexAll')
  const controller=new AbortController()
+ const windowed=proseWindow(sheet,book.claims.length)
  const loaded=new Map(),queue=[]
  let running=0,all=false,remaining=book.claims.length,failed=0
  function pump(){
@@ -265,6 +335,7 @@ export function compareArticle(book,index,title,selected,id,terms,open,initial='
    }else if(extra)extra.hidden=false
    item.row.hidden=remaining>0||(!prose&&!found)
    if(!item.row.hidden)shown++
+   if(q&&shown===1&&!item.row.hidden)windowed.expand(item.prose)
   }
   status.textContent=remaining?'Loading article…':shown+'/'+rows.length+' passages'+(failed?' · '+failed+' unavailable':'')
   if(all){
@@ -282,6 +353,7 @@ export function compareArticle(book,index,title,selected,id,terms,open,initial='
  dialog.onclose=()=>{
   controller.abort()
   observer.disconnect()
+  windowed.close()
   cancelAnimationFrame(frame)
   dialog.remove()
  }
@@ -306,17 +378,16 @@ export function compareArticle(book,index,title,selected,id,terms,open,initial='
  async function read(){
   while(order.length&&dialog.open){
    const j=order.shift(),item=rows[j]
-   const {fragment,problem}=await checkedFragment(book,book.claims[j],index+'-'+j)
+   const data=await checkedFragment(book,book.claims[j],index+'-'+j)
    if(!dialog.open)return
-   if(problem)item.prose.textContent=problem
-   else {
-    item.prose.innerHTML=fragment
+   if(data.problem)item.prose.textContent=data.problem
+   else windowed.add(item.prose,data,()=>{
     for(const node of item.prose.querySelectorAll('[id]'))node.removeAttribute('id')
     for(const link of item.prose.querySelectorAll('a[href]')){
      link.target='_blank'
      link.rel='noopener'
     }
-   }
+   },j===selected)
    item.text+=' '+searchable(item.prose.textContent)
    remaining--
   }
