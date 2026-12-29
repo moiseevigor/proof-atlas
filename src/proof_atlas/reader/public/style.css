@@ -6291,8 +6291,12 @@
 
 .se2_atlas #atlasReader .prose p:has(.math.inline) {
   overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 4px;
 }
 .se2_atlas #atlasReader .prose .katex-display {
+  overflow-y: hidden;
+  padding-bottom: 6px;
   scrollbar-width: thin;
   scrollbar-color: #879ab2 transparent;
 }

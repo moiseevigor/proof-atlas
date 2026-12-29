@@ -1727,8 +1727,8 @@ h1{font:normal clamp(30px,2.7vw,46px)/1.07 var(--serif);letter-spacing:-1px;marg
 }
 
 .atlas :global #atlasReader{
- .prose p:has(.math.inline){overflow-x:auto}
- .prose .katex-display{scrollbar-width:thin;scrollbar-color:#879ab2 transparent}
+ .prose p:has(.math.inline){overflow-x:auto;overflow-y:hidden;padding-bottom:4px}
+ .prose .katex-display{overflow-y:hidden;padding-bottom:6px;scrollbar-width:thin;scrollbar-color:#879ab2 transparent}
  :is(#proof>pre,.statements pre){
   tab-size:2;font-variant-ligatures:none;
   .lk{color:#73348d;font-weight:600}
