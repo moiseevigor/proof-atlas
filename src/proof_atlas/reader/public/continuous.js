@@ -94,7 +94,7 @@ function proseWindow(root,count){
    },500)
   }
   for(const el of near)expand(el)
- },{root,rootMargin:'850px 0px'})
+ },{root,rootMargin:root.id==='stream'?'850px 0px':'120px 0px'})
  function add(el,data,decorate,initial){
   let text=plainText.get(data)
   if(text===undefined){
@@ -136,7 +136,7 @@ export function continuous(terms, choose){
   stream.scrollTop+=top(reader.parentElement)-10-inset
   settled=stream.scrollTop
  }
- function start(b,i,title,question){
+ function start(b,i,title,question,selected){
   windowed?.close()
   windowed=proseWindow(stream,b.claims.length)
   book=b
@@ -172,7 +172,10 @@ export function continuous(terms, choose){
     windowed.add(prose,data,()=>annotateClaim(prose,c,terms,data.lines),false)
    }
   }
-  for(let n=0;n<3;n++)load()
+  // Do not race three offscreen requests against the first verified passage.
+  checkedFragment(b,b.claims[selected],i+'-'+selected).then(()=>{
+   if(serial===generation)for(let n=0;n<3;n++)load()
+  })
  }
  function copyDetails(from,to){
   const before=from.querySelectorAll('.prose details')
@@ -186,7 +189,7 @@ export function continuous(terms, choose){
   // Never reuse a previous claim's evidence while its replacement loads.
   clearTimeout(timer)
   const fresh=b!==book
-  if(fresh)start(b,i,story.title,story.question)
+  if(fresh)start(b,i,story.title,story.question,j)
   const slot=slots[j]
   if(!slot)return
   changed=active!==slot
@@ -268,7 +271,7 @@ export function continuous(terms, choose){
 }
 
 // A continuous claim-level review. The right column never invents sentence links.
-export function compareArticle(book,index,title,selected,id,terms,open,initial=''){
+export function compareArticle(book,index,title,selected,id,terms,open,initial='',selectedLean){
  const dialog=document.createElement('dialog')
  dialog.id='articleReview'
  dialog.setAttribute('aria-label','Compare article and Lean')
@@ -282,6 +285,7 @@ export function compareArticle(book,index,title,selected,id,terms,open,initial='
  const controller=new AbortController()
  const windowed=proseWindow(sheet,book.claims.length)
  const loaded=new Map(),queue=[]
+ if(typeof selectedLean==='string')loaded.set(id,Promise.resolve(selectedLean))
  let running=0,all=false,remaining=book.claims.length,failed=0
  function pump(){
   while(running<3&&queue.length&&!controller.signal.aborted){
@@ -301,6 +305,7 @@ export function compareArticle(book,index,title,selected,id,terms,open,initial='
  const entries=[]
  const rows=book.claims.map((claim,j)=>{
   const row=document.createElement('section')
+  row.hidden=true
   row.dataset.claim=j
   row.className='pair'
   row.innerHTML='<div class="comparisonPaper"><h2>'+e(claim.title)+'</h2><div class="prose">Loading passage…</div></div><div class="statements"></div>'
@@ -328,45 +333,60 @@ export function compareArticle(book,index,title,selected,id,terms,open,initial='
   const extra=document.createElement('details')
   extra.className='extra'
   extra.innerHTML='<summary>Other statements · '+(ids.length-1)+'</summary>'
-  for(const term of ids){
-   const t=terms[term],entry=document.createElement('details')
-   entry.innerHTML='<summary>'+e(t.name)+'</summary><pre>Checking statement…</pre><button>Inspect proof →</button>'
-   entry.querySelector('button').onclick=()=>{dialog.close();open(j,term)}
-   if(term===ids[0])right.append(entry)
-   else extra.append(entry)
-   const record={entry,term,text:t.name.toLowerCase(),row}
-   entries.push(record)
+  // Index names immediately. Most declarations are inside collapsed rows.
+  const records=ids.map(term=>{
+   const t=terms[term]
+   const record={text:t.name.toLowerCase()}
+   record.mount=()=>{
+    if(record.entry)return record.entry
+    const entry=document.createElement('details')
+    entry.innerHTML='<summary>'+e(t.name)+'</summary><pre></pre><button>Inspect proof →</button>'
+    entry.querySelector('pre').textContent=record.excerpt??'Checking statement…'
+    entry.querySelector('button').onclick=()=>{dialog.close();open(j,term)}
+    entry.ontoggle=()=>{if(entry.open)record.load()}
+    if(term===ids[0])right.append(entry)
+    else extra.append(entry)
+    record.entry=entry
+    return entry
+   }
    record.load=async()=>{
     if(record.started||controller.signal.aborted)return
     record.started=true
     const lean=await source(term)
     if(controller.signal.aborted)return
-    const pre=entry.querySelector('pre')
     // Show an exact prefix. Keep the whole excerpt whenever the boundary is unclear.
     const boundary=lean?.search(/:=\s*by\b/)??-1
     const text=lean==null?'Lean packet unavailable or unmatched.':boundary<0?lean:lean.slice(0,boundary).trimEnd()
-    pre.textContent=text
+    record.excerpt=text
+    if(record.entry)record.entry.querySelector('pre').textContent=text
     record.text+=' '+searchable(text)
     record.done=true
     schedule()
    }
-   entry.ontoggle=()=>{if(entry.open)record.load()}
-   if(j===selected&&term===id)entry.open=true
+   return record
+  })
+  entries.push(...records)
+  if(records.length)records[0].mount().open=j===selected&&ids[0]===id
+  if(ids.length>1){
+   extra.ontoggle=()=>{if(extra.open)for(const record of records)record.mount()}
+   right.append(extra)
   }
-  if(ids.length>1)right.append(extra)
   sheet.append(row)
-  return {row,prose:row.querySelector('.prose'),text:claim.title.toLowerCase(),entries:entries.filter(x=>x.row===row)}
+  return {row,prose:row.querySelector('.prose'),text:claim.title.toLowerCase(),entries:records}
  })
  let frame
  function schedule(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;filter()})}
  function filter(){
+  if(remaining){status.textContent='Loading article…';return}
   const q=searchable(query.value)
   const single=q&&entries.filter(x=>x.text.includes(q)).length===1
   let shown=0
   for(const item of rows){
    const prose=item.text.includes(q)
    let found=false
+   if(q&&(prose||item.entries.some(r=>r.text.includes(q))))for(const r of item.entries)r.mount()
    for(const record of item.entries){
+    if(!record.entry)continue
     const match=record.text.includes(q)
     record.entry.hidden=!prose&&!match
     if(q&&single&&match&&!record.entry.open)record.entry.open=true
@@ -377,11 +397,11 @@ export function compareArticle(book,index,title,selected,id,terms,open,initial='
     extra.hidden=!extra.querySelector('details:not([hidden])')
     extra.open=!extra.hidden
    }else if(extra)extra.hidden=false
-   item.row.hidden=remaining>0||(!prose&&!found)
+   item.row.hidden=!prose&&!found
    if(!item.row.hidden)shown++
    if(q&&shown===1&&!item.row.hidden)windowed.expand(item.prose)
   }
-  status.textContent=remaining?'Loading article…':shown+'/'+rows.length+' passages'+(failed?' · '+failed+' unavailable':'')
+  status.textContent=shown+'/'+rows.length+' passages'+(failed?' · '+failed+' unavailable':'')
   if(all){
    const n=entries.filter(x=>x.done).length
    loadAll.textContent=n===entries.length?'Index complete':n+'/'+entries.length+' checked'
@@ -412,13 +432,13 @@ export function compareArticle(book,index,title,selected,id,terms,open,initial='
  const observer=new IntersectionObserver(changes=>{
   for(const change of changes)if(change.isIntersecting){
    const item=rows.find(x=>x.row===change.target)
-   if(item.entries.length&&!item.entries.some(x=>x.entry.open)&&!query.value)item.entries[0].entry.open=true
+   if(item.entries.length&&!item.entries.some(x=>x.entry?.open)&&!query.value)item.entries[0].entry.open=true
    observer.unobserve(item.row)
   }
  },{root:sheet,rootMargin:'-8px 0px'})
  const order=rows.map((_,j)=>j)
  // Batch the article into one layout instead of reflowing hundreds of formulas per fetch.
- for(const item of rows)item.row.hidden=true
+
  async function read(){
   while(order.length&&dialog.open){
    const j=order.shift(),item=rows[j]

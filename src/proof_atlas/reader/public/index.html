@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" class="se2_atlas">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="data:,"><link rel="stylesheet" href="katex.min.css"><title>Proof Atlas</title><link rel="stylesheet" href="style.css"><link rel="preload" href="atlas.config.json" as="fetch" crossorigin>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="katex.min.css"><title>Proof Atlas</title><link rel="stylesheet" href="style.css"><link rel="preload" href="books.json" as="fetch" crossorigin><link rel="preload" href="atlas.json" as="fetch" crossorigin><link rel="preload" href="atlas.config.json" as="fetch" crossorigin>
 <body id="atlasReader" inert>
 <header><strong><svg width="26" height="26" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 2 2 23l13 5 13-5zM15 2v26M2 23l13-5 13 5M8 13l7 3 7-3"/></svg> Proof Atlas</strong><span class="division"></span><select id="book" aria-label="Select manuscript"></select>
 <button id="restorePane" hidden title="Restore both panes (Esc)">Restore</button><nav id="modes" aria-label="Reading mode"><button data-mode="article">Focus</button><button data-mode="lean">Lean</button><button data-mode="geometry">Map</button></nav>
@@ -10,6 +10,7 @@
 <main data-mode="article" data-panel="article">
 <nav id="panels" aria-label="Visible panel"><button data-panel="article">Text</button><button data-panel="evidence">Evidence</button><button data-panel="map">Geometry</button></nav>
 <section id="left">
+<nav id="leftChoice" aria-label="Left pane"><button id="contentsTab" aria-controls="outline" aria-pressed="false">Contents</button><button id="geometryTab" aria-controls="argumentMap space" aria-pressed="true">Geometry</button></nav>
 <div id="mapChoice"><button id="argumentTab" aria-pressed="true">Argument</button><button id="pyramidTab" aria-pressed="false">Pyramid</button></div>
 <div id="argumentMap"><div class="argumentStage" tabindex="0" role="group" aria-label="Argument map. Drag or use arrow keys to rotate."></div>
 <div class="camera"><button data-zoom="out" aria-label="Reduce argument map">−</button><output>100%</output><button data-zoom="in" aria-label="Enlarge argument map">+</button><button data-zoom="reset">Reset</button></div>

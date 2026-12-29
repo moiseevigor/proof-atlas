@@ -566,6 +566,24 @@ const diagram=argumentMap($('argumentMap'),route=>{
  panel('evidence')
  change({view:'tree',route})
 })
+// Change visibility only. Both graph cameras and the current route survive.
+function switchLeft(contents){
+ $('left').classList.toggle('contentsOnly',contents)
+ $('contentsTab').setAttribute('aria-pressed',String(contents))
+ $('geometryTab').setAttribute('aria-pressed',String(!contents))
+ if(contents){
+  const outline=$('outline')
+  const current=outline.querySelector('.chosen')
+  if(current){
+   current.closest('details').open=true
+   const y=current.getBoundingClientRect().top-outline.getBoundingClientRect().top
+   if(y<0||y+current.offsetHeight>outline.clientHeight)
+    outline.scrollTop+=y-outline.clientHeight/3
+  }
+ }
+}
+$('contentsTab').onclick=()=>switchLeft(true)
+$('geometryTab').onclick=()=>switchLeft(false)
 let pyramid=false
 function chooseMap(usePyramid){
  pyramid=usePyramid
@@ -740,7 +758,7 @@ function compare(initial=''){
  compareArticle(b,s.book,story[s.book].title,s.claim,s.id,terms,(claim,id)=>{
   panel('evidence')
   change({claim,id,mode:'lean',layout:'',format:'read',view:'read',focus:'claim',route:'',explore:''})
- },initial)
+ },initial,packet?.name===terms[s.id]?.name?packet?.lean:undefined)
 }
 $('compare').onclick=()=>compare()
 $('paperTools').onclick=()=>{
@@ -1407,7 +1425,7 @@ async function render(requestedReview,tabScroll,passage){
  if(!['geometry','article','lean'].includes(s.mode))s.mode='geometry'
  $('book').value=s.book;document.querySelector('main').dataset.mode=s.mode
  document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('active',x.dataset.mode===s.mode))
- if(s.explore)chooseMap(true)
+ if(s.explore){switchLeft(false);chooseMap(true)}
  else if(args.map==='pyramid'||args.map==='argument')chooseMap(args.map==='pyramid')
  if(!t)diagram.clear('No Lean result is linked to this passage. The pyramid shows its place in the manuscript.')
  if(phone.matches&&s.mode==='geometry')panel(main.dataset.panel)
@@ -1453,8 +1471,8 @@ async function render(requestedReview,tabScroll,passage){
  if(reflow){
   // Keep the static section visible during asynchronous guide preparation.
   const mount=()=>manuscript.mount(b,s.book,s.claim,story[s.book],keep)
-  if(!keep)mount()
   let key=s.book+'-'+s.claim
+  if(!keep)mount()
   const newArticle=!!pinned||$('reader').dataset.key!==key||$('reader').hasAttribute('data-pinned')
   if(newArticle){
     $('reader').dataset.key=''

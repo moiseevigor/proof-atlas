@@ -5991,3 +5991,80 @@
     height: clamp(195px, 29vh, 370px);
   }
 }
+
+.se2_atlas #atlasReader #leftChoice {
+  display: flex;
+  flex: none;
+  gap: 0;
+  margin: 0;
+  width: 100%;
+  border-radius: 0;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--line);
+  background: white;
+}
+.se2_atlas #atlasReader #leftChoice button {
+  flex: 1;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  min-height: 46px;
+  color: #516073;
+  font: 500 14px system-ui;
+}
+.se2_atlas #atlasReader #leftChoice button:hover {
+  background: #f1f5fb;
+}
+.se2_atlas #atlasReader #leftChoice [aria-pressed=true] {
+  color: #204991;
+  border-bottom-color: currentColor;
+}
+.se2_atlas #atlasReader main.exploring #leftChoice {
+  display: none;
+}
+.se2_atlas #atlasReader main:not(.exploring) #left:not(.contentsOnly) #outline {
+  display: none;
+}
+.se2_atlas #atlasReader main:not(.exploring) #left.contentsOnly #mapChoice, .se2_atlas #atlasReader main:not(.exploring) #left.contentsOnly #space, .se2_atlas #atlasReader main:not(.exploring) #left.contentsOnly #argumentMap, .se2_atlas #atlasReader main:not(.exploring) #left.contentsOnly #branch {
+  display: none;
+}
+.se2_atlas #atlasReader main:not(.exploring) #left.contentsOnly #outline {
+  display: block;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+@media (min-width: 961px) {
+  .se2_atlas #atlasReader main[data-mode=geometry][data-expanded=""]:not(.exploring) #argumentMap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 320px;
+  }
+  .se2_atlas #atlasReader main[data-mode=geometry][data-expanded=""]:not(.exploring).pyramid #argumentMap, .se2_atlas #atlasReader main[data-mode=geometry][data-expanded=""]:not(.exploring) #left.contentsOnly #argumentMap {
+    display: none;
+  }
+  .se2_atlas #atlasReader main[data-mode=geometry][data-expanded=""]:not(.exploring) #argumentMap .argumentStage {
+    height: clamp(245px, 50vh, 600px);
+  }
+  .se2_atlas #atlasReader main[data-mode=geometry][data-expanded=""]:not(.exploring) #space {
+    flex: 1;
+  }
+}
+@media (max-width: 960px) {
+  .se2_atlas #atlasReader #leftChoice {
+    order: -1;
+  }
+  .se2_atlas #atlasReader #leftChoice button {
+    min-height: 38px;
+  }
+  .se2_atlas #atlasReader main[data-mode=geometry][data-panel=map][data-expanded=""]:not(.exploring) #reading.flow #browse {
+    display: none;
+  }
+  .se2_atlas #atlasReader main[data-panel=map] #argumentMap .argumentStage {
+    height: 24dvh;
+    min-height: 145px;
+  }
+}
