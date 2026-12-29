@@ -1,0 +1,45 @@
+{
+  "name": "An arch with flat ends",
+  "key": "arch",
+  "file": "arch.tex",
+  "question": "What does the height of the arch change?",
+  "lead": "An invented example. Two facts about the ends are checked in Lean. The figure shows more than Lean checks.",
+  "groups": [
+    [
+      0,
+      "Ends and height",
+      "The ends never move. The height is free."
+    ]
+  ],
+  "statements": [
+    {
+      "id": "ends",
+      "kind": "proposition",
+      "number": "1",
+      "title": "The arch is flat at both ends",
+      "text": "For every height h, the arch y = 16 h x² (1 − x)² starts at (0, 0) and ends at (1, 0), and its slope 32 h x (1 − x)(1 − 2x) is zero at both ends.",
+      "proof": "Every term of both polynomials has the factor x (1 − x), which is zero at x = 0 and at x = 1.",
+      "rests_on": [],
+      "scope": "Lean checks both polynomials at x = 0 and x = 1 for every integer height. That the second polynomial is the slope of the first is not proved here.",
+      "limit": "The figure compares the slope with the curve numerically. That is a test, not a proof.",
+      "alignment": [
+        {
+          "meaning": "The left end is at height zero and flat",
+          "lean": "arch h 0 = 0 ∧ slope h 0 = 0"
+        },
+        {
+          "meaning": "The right end is at height zero and flat",
+          "lean": "arch h 1 = 0 ∧ slope h 1 = 0"
+        }
+      ],
+      "formal": {
+        "module": "Arch",
+        "name": "flatEnds",
+        "dependency": "And.intro",
+        "sha256": "60e3dd1c0a7c67c4f16b07425e10d85a0fd03dd7b667472aa6ebd1c09ce4292a"
+      },
+      "excerpt": "For every height $h$, the arch $y = 16\\,h\\,x^2(1-x)^2$ starts at $(0,0)$\nand ends at $(1,0)$, and its slope $32\\,h\\,x(1-x)(1-2x)$ is zero at both ends."
+    }
+  ],
+  "sha256": "debe7a0e289a9cf9421cb206ae116701a74b77de82133ee2545f7f40bbab5db7"
+}

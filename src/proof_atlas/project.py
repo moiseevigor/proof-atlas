@@ -113,6 +113,10 @@ def validate(directory, *, packets=False, refreshing_review=False):
             terms,
             books[0],
         )
+    if packets and "figures" in pins:
+        from .figures import routes
+
+        routes(root, json.loads((root / "figures.json").read_bytes()), terms, verify_packet)
     if "occurrenceEvidence" in config:
         from .occurrence_attachment import verify
 

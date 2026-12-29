@@ -18,7 +18,7 @@ def origin():
         folder="se2/pyramid/public",
         baseVersion="ca11668b129e",
         modified=["app.js", "graph.js", "reading-path.js", "coverage.js", "call-inputs.js", "finder.js", "index.html", "inputs.js", "manuscript-reviews.js", "style.css"],
-        added=["argument-map.js", "continuous.js", "correspondence.js", "recursors.js", "proof-flow.js", "standard-arithmetic.js", "article-evidence.js", "bindings.js", "judgments.js", "citation-links.js", "record-links.js", "rate-trace.js", "reversal.js", "premise-reviews.js", "possible-change.js", "subsets.js", "detections.js", "rounding.js"],
+        added=["argument-map.js", "continuous.js", "correspondence.js", "recursors.js", "proof-flow.js", "standard-arithmetic.js", "article-evidence.js", "bindings.js", "judgments.js", "citation-links.js", "record-links.js", "rate-trace.js", "reversal.js", "premise-reviews.js", "possible-change.js", "subsets.js", "detections.js", "rounding.js", "figure.js"],
     )
 
 

@@ -24,6 +24,7 @@
   "editions.js",
   "explorer.js",
   "facts.js",
+  "figure.js",
   "finder.js",
   "recursors.js",
   "proof-flow.js",

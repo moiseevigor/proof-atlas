@@ -21,7 +21,7 @@ Read a [Collatz family](https://proofatlas.dev/gallery/collatz/), check [42 as t
 Use Python 3.10 or later in a virtual environment. Install the PyPI distribution **lean-proof-atlas**. The command is `proof-atlas` and the Python import is `proof_atlas`.
 
 ~~~sh
-python -m pip install lean-proof-atlas==0.131.1
+python -m pip install lean-proof-atlas==0.132.0
 proof-atlas init admissions --example reversals
 proof-atlas check admissions
 proof-atlas serve admissions
@@ -32,7 +32,7 @@ Open http://127.0.0.1:8766/. In the Berkeley admissions example, compare the poo
 Alternatively, run the prebuilt admissions example with Docker.
 
 ~~~sh
-docker run --rm -p 127.0.0.1:8766:8766 ghcr.io/moiseevigor/proof-atlas:0.131.1
+docker run --rm -p 127.0.0.1:8766:8766 ghcr.io/moiseevigor/proof-atlas:0.132.0
 ~~~
 
 ## Prepare a paper
@@ -52,6 +52,7 @@ The editor also accepts plain text or TeX. Omit the Lean option and compilation 
 
 - [Host guide](docs/module.md) covers static publication, Django, version pins and verification.
 - [Edition format](docs/format.md) specifies the files that connect the text, positions and proof packets.
+- [Figures](docs/figures.md) shows how a statement carries an interactive figure made of data.
 - [Authoring](docs/manuscripts.md) describes the review process and input limits.
 - [SE(2) reader](https://github.com/moiseevigor/se2-reader) provides an example of a separate scientific project.
 - [Research program](https://moiseevigor.github.io/mathematics/2026/10/11/proof-atlas-research-program/) explains the geometric language and open evaluation questions.

@@ -1482,4 +1482,45 @@ h1{font:normal clamp(30px,2.7vw,46px)/1.07 var(--serif);letter-spacing:-1px;marg
   #reading .bar #expandArticle{font-size:12px}
   header .atlas_note{display:none}
  }
+ // Figures as data, on the Visual tab (figure.js).
+ #figureTabs{margin:12px 18px 0}
+ #figureTabs[hidden],#content[hidden],#figure[hidden],#figure [hidden]{display:none}
+ #figureTabs [aria-selected=true]{background:white;color:#1d448f;font-weight:600;box-shadow:0 1px 3px #0f264333}
+ #figure{padding:14px 18px 20px;container-type:inline-size}
+ #figure h3{margin:0 0 8px}
+ #figure button{min-height:36px}
+ #figure .controls{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}
+ #figure .controls label{display:grid;grid-template-columns:1fr auto;gap:2px}
+ #figure .controls output{font-weight:600;font-variant-numeric:tabular-nums}
+ #figure .controls input{grid-column:1/-1;width:100%;min-height:28px;padding:0;border:0;accent-color:var(--green)}
+ #figure .steps{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+ #figure .plots{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ #figure .plots .main{grid-column:1/-1}
+ #figure figure{margin:0;min-width:0}
+ #figure figcaption{display:flex;gap:8px;align-items:baseline}
+ #figure .kind{color:var(--muted);font-size:12px;border:1px solid var(--line);border-radius:99px;padding:0 8px}
+ #figure svg{display:block;width:100%;height:auto;touch-action:pan-y;cursor:ew-resize}
+ #figure svg text{font-size:var(--text,12px);fill:var(--muted)}
+ #figure svg .axis{fill:var(--ink)}
+ #figure .grid{stroke:var(--line);stroke-width:1}
+ #figure .line{fill:none;stroke:var(--green);stroke-width:2;stroke-linejoin:round}
+ #figure .dot{fill:#b45309;stroke:white;stroke-width:2}
+ #figure .tangent{stroke:#b45309;stroke-width:1.5}
+ #figure .pinned{stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+ #figure .figureFoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+ #figure .figureFoot p{flex-basis:100%;margin:4px 0 0}
+ #figure .conditions,#figure .figureFoot p{color:var(--muted);font-size:13px}
+ #figure .withheld,#evidence .notice:not(:empty){background:#fdf3e4;border-left:3px solid #b45309;padding:9px 11px}
+ #figure img{width:100%}
+ @container (max-width:420px){
+  #figure .controls{grid-template-columns:1fr}
+  #figure .plots{grid-template-columns:1fr}
+ }
+ @container (min-width:760px){
+  #figure .plots{grid-template-columns:3fr 2fr}
+  #figure .plots .main{grid-column:1;grid-row:1/3}
+ }
+ @media(max-width:960px){
+  #figure button,#figureTabs button{min-height:44px}
+ }
 }

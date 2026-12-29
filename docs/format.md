@@ -20,6 +20,7 @@ The check says the data is whole and points at itself correctly. It does not say
 | `terms/<n>.gz`, `lean/<Module>.lean` | with Lean | The compiled proof of theorem `n`, and the Lean source of its module |
 | `terms/helper-<n>.gz` | when listed by `chainEvidence` | Supplemental theorem packet for a recovered citation path |
 | `annotations.json` | when pinned by `pins.annotations` | [Editorial plan](manuscripts.md) with resolved manuscript lines and optional Lean source digests |
+| `figures.json` | when pinned by `pins.figures` | [Interactive figures](figures.md), each tied to the SHA-256 of its statement and Lean result |
 | `bounds.json` | when pinned by `pins.bounds` | Inputs and tests for a generated interval edition |
 | `axioms.json` | with Lean, optional | The axioms each theorem rests on |
 
