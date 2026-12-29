@@ -1,5 +1,6 @@
 import {leanMarkup,continuous,compareArticle,checkedFragment,searchable,indexPassage} from './continuous.js'
 import {argumentMap,mathematicalOutline} from './argument-map.js'
+import {figurePanel} from './figure.js'
 import {coverageReport,forClaim} from './correspondence.js'
 import {judgments} from "./judgments.js"
 import {citations} from './citation-links.js'
@@ -603,7 +604,7 @@ function tools(){
 $('tools').onclick=()=>{tools();$('browse').focus({preventScroll:true})}
 for(const edge of document.querySelectorAll('.marginEdge'))edge.onpointerenter=tools
 document.addEventListener('keydown',ev=>{
- if($('dialog').open||ev.target.matches('input,textarea,select,[contenteditable]')||ev.metaKey||ev.ctrlKey)return
+ if($('dialog').open||ev.target.matches('input:not([type=range]),textarea,select,[contenteditable]')||ev.metaKey||ev.ctrlKey)return
  if(ev.key.toLowerCase()==='m')$('tools').click()
  if(ev.key!=='Escape'||ev.repeat||ev.defaultPrevented||!s||$('citationNotice'))return
  ev.preventDefault()
@@ -664,6 +665,13 @@ function resizePane(layout){
  if(deferredProof&&layout!=='paper')render()
 }
 $('restorePane').onclick=()=>resizePane('')
+const showFigure=figurePanel({config,books,terms,reveal:()=>panel('evidence'),openProof:(id,route)=>change({id,route,view:'tree'}),address(state){
+ // The open figure and its inputs are part of the address. The proof is not built again.
+ const url=new URLSearchParams(location.hash.slice(1))
+ for(const k of ['figure','at','figpin'])if(state[k]){s[k]=state[k];url.set(k,state[k])}else{delete s[k];url.delete(k)}
+ if(state.figure)for(const k of ['book','claim','id','mode'])url.set(k,s[k])
+ history.replaceState(history.state,'','#'+url)
+}})
 function panel(name){
  main.dataset.panel=name
  if(phone.matches&&s?.mode==='geometry'){
@@ -676,6 +684,7 @@ function change(update,path=('claim' in update)?[]:readingPath(),tabScroll){
  if('mode'in update||'claim'in update||'layout'in update||'format'in update)delete u.peek
  if(!u.layout)delete u.layout
  if('claim'in update&&!('fact'in update))u.fact=''
+ if(['claim','id','view','route'].some(k=>k in update))for(const k of ['figure','at','figpin'])delete u[k]
  for(const k of ['refs','fact'])if(!u[k])delete u[k]      // the address stays as it was while references are off
  if('claim'in update||update.locate==='yes'||update.focus){delete u.phrase;delete u.clause}
  const hash='#'+new URLSearchParams(u)
@@ -1399,7 +1408,8 @@ async function render(requestedReview,tabScroll,passage){
   main.style.removeProperty('display')
   header.style.removeProperty('display')
  }
- s={book:+args.book||0,claim:args.claim==null?0:+args.claim,id:+args.id,mode:args.mode||(args.route?'geometry':'article'),format:args.format||'read',view:args.view||'read',route:args.route||'',focus:args.focus||'claim',explore:/^[0-3]$/.test(args.explore)?args.explore:'',refs:config.references&&args.refs==='1'&&(/^[0-3]$/.test(args.explore)||phone.matches)?'1':'',fact:args.refs==='1'&&/^[\w.-]{1,80}$/.test(args.fact)?args.fact:''}
+ s={book:+args.book||0,claim:args.claim==null?0:+args.claim,id:+args.id,mode:args.mode||(args.route||args.explore||args.refs?'geometry':'article'),format:args.format||'read',view:args.view||'read',route:args.route||'',focus:args.focus||'claim',explore:/^[0-3]$/.test(args.explore)?args.explore:'',refs:config.references&&args.refs==='1'&&(/^[0-3]$/.test(args.explore)||phone.matches)?'1':'',fact:args.refs==='1'&&/^[\w.-]{1,80}$/.test(args.fact)?args.fact:''}
+ for(const k of ['figure','at','figpin'])if(args[k])s[k]=args[k]
  if((serial===1||main.dataset.mode==='article')&&(s.mode==='lean'||(s.mode==='geometry'&&args.route))&&args.view)panel('evidence')
  if(['verify','paper'].includes(args.layout)&&['geometry','lean'].includes(s.mode)){
   s.layout=args.layout
@@ -1592,6 +1602,7 @@ async function render(requestedReview,tabScroll,passage){
   action('Next','data-next aria-label="Next claim"')+
   action('Expand Lean','data-enlarge="verify"','enlarge')+'</div>'+
   (special?'<p class="special">'+special+'</p>':'')
+ showFigure(s.book,s.claim,args)
  // The article shows the idea above the statement; the full page and a passage do not.
  const idea=!reflow&&s.claim<b.claims.length?'<details class="idea"><summary>'+e(group[1])+'</summary><p>'+e(steps[c.id]||group[2])+'</p></details>':''
  if(!t){

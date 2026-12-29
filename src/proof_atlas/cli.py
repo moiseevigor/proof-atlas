@@ -309,6 +309,9 @@ def main():
     copies.add_argument("--lean", type=Path, help="the project's own Lean folder, for definitions the edition does not carry")
     copies.add_argument("--tex", action="store_true", help="write the LaTeX instead of the PDF")
     copies.add_argument("--add", action="store_true", help="also put the PDFs into the edition, where the reader offers them")
+    drawings = commands.add_parser("figures", help="Add interactive figures to an edition, bound to their statements and Lean results")
+    drawings.add_argument("project", type=Path, help="edition folder")
+    drawings.add_argument("plan", type=Path, help="JSON list of figures (docs/figures.md)")
     for cmd in ("init", "check", "serve", "build", "pack"):
         p = commands.add_parser(cmd)
         if cmd in ("check", "serve"):
@@ -794,6 +797,11 @@ def dispatch(args):
             validate(args.project)
         for name, path, counts in made:
             print(f"{path}: " + ", ".join(f"{n} {k.replace('_', ' ')}" for k, n in counts.items()))
+    elif args.command == "figures":
+        from .figures import add
+
+        print(f"Added {add(args.project, args.plan)} figures.")
+        validate(args.project, packets=True)
     elif args.command == "init":
         init(args.project, args.paper, example=args.example)
     elif args.command == "check":

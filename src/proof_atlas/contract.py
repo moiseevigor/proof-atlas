@@ -285,6 +285,7 @@ def check(rows, body, *, reference_policy=None):
         ("guides", "guide-index.json"),
         ("bounds", "bounds.json"),
         ("annotations", "annotations.json"),
+        ("figures", "figures.json"),
     ):
         if k in conf.get("pins", {}):
             need(
@@ -326,6 +327,12 @@ def check(rows, body, *, reference_policy=None):
         validate(references, books, decls, require_reference)
         if reference_policy:
             reference_policy(references, books, decls, require_reference)
+
+    need(("figures.json" in sha) == ("figures" in conf.get("pins", {})), CONFIG, "pins.figures", "and figures.json come together: run proof-atlas figures")
+    if "figures.json" in sha:
+        from .figures import check as check_figures
+
+        check_figures(load("figures.json", dict), books, decls, eds, sha, lambda ok, field, why: need(ok, "figures.json", field, why))
 
     if "occurrenceEvidence" in conf:
         from .occurrence_attachment import verify

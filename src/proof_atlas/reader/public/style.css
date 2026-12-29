@@ -5523,6 +5523,163 @@
     display: none;
   }
 }
+.se2_atlas #atlasReader #figureTabs {
+  margin: 12px 18px 0;
+}
+.se2_atlas #atlasReader #figureTabs[hidden], .se2_atlas #atlasReader #content[hidden], .se2_atlas #atlasReader #figure[hidden], .se2_atlas #atlasReader #figure [hidden] {
+  display: none;
+}
+.se2_atlas #atlasReader #figureTabs [aria-selected=true] {
+  background: white;
+  color: #1d448f;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(15, 38, 67, 0.2);
+}
+.se2_atlas #atlasReader #figure {
+  padding: 14px 18px 20px;
+  container-type: inline-size;
+}
+.se2_atlas #atlasReader #figure h3 {
+  margin: 0 0 8px;
+}
+.se2_atlas #atlasReader #figure button {
+  min-height: 36px;
+}
+.se2_atlas #atlasReader #figure .controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 12px;
+  align-items: end;
+}
+.se2_atlas #atlasReader #figure .controls label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px;
+}
+.se2_atlas #atlasReader #figure .controls output {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.se2_atlas #atlasReader #figure .controls input {
+  grid-column: 1/-1;
+  width: 100%;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  accent-color: var(--green);
+}
+.se2_atlas #atlasReader #figure .steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 10px 0;
+}
+.se2_atlas #atlasReader #figure .plots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.se2_atlas #atlasReader #figure .plots .main {
+  grid-column: 1/-1;
+}
+.se2_atlas #atlasReader #figure figure {
+  margin: 0;
+  min-width: 0;
+}
+.se2_atlas #atlasReader #figure figcaption {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.se2_atlas #atlasReader #figure .kind {
+  color: var(--muted);
+  font-size: 12px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  padding: 0 8px;
+}
+.se2_atlas #atlasReader #figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: pan-y;
+  cursor: ew-resize;
+}
+.se2_atlas #atlasReader #figure svg text {
+  font-size: var(--text, 12px);
+  fill: var(--muted);
+}
+.se2_atlas #atlasReader #figure svg .axis {
+  fill: var(--ink);
+}
+.se2_atlas #atlasReader #figure .grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.se2_atlas #atlasReader #figure .line {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.se2_atlas #atlasReader #figure .dot {
+  fill: #b45309;
+  stroke: white;
+  stroke-width: 2;
+}
+.se2_atlas #atlasReader #figure .tangent {
+  stroke: #b45309;
+  stroke-width: 1.5;
+}
+.se2_atlas #atlasReader #figure .pinned {
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.se2_atlas #atlasReader #figure .figureFoot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.se2_atlas #atlasReader #figure .figureFoot p {
+  flex-basis: 100%;
+  margin: 4px 0 0;
+}
+.se2_atlas #atlasReader #figure .conditions, .se2_atlas #atlasReader #figure .figureFoot p {
+  color: var(--muted);
+  font-size: 13px;
+}
+.se2_atlas #atlasReader #figure .withheld, .se2_atlas #atlasReader #evidence .notice:not(:empty) {
+  background: #fdf3e4;
+  border-left: 3px solid #b45309;
+  padding: 9px 11px;
+}
+.se2_atlas #atlasReader #figure img {
+  width: 100%;
+}
+@container (max-width:420px) {
+  .se2_atlas #atlasReader #figure .controls {
+    grid-template-columns: 1fr;
+  }
+  .se2_atlas #atlasReader #figure .plots {
+    grid-template-columns: 1fr;
+  }
+}
+@container (min-width:760px) {
+  .se2_atlas #atlasReader #figure .plots {
+    grid-template-columns: 3fr 2fr;
+  }
+  .se2_atlas #atlasReader #figure .plots .main {
+    grid-column: 1;
+    grid-row: 1/3;
+  }
+}
+@media (max-width: 960px) {
+  .se2_atlas #atlasReader #figure button, .se2_atlas #atlasReader #figureTabs button {
+    min-height: 44px;
+  }
+}
 
 .se2_atlas #atlasReader #proof .inputRow {
   display: flex;

@@ -17,8 +17,8 @@ def origin():
         commit="7583cbbc062dceee0be7bf88fe6206e90d5c3e63",
         folder="se2/pyramid/public",
         baseVersion="ca11668b129e",
-        modified=["app.js", "graph.js", "reading-path.js", "coverage.js", "call-inputs.js", "finder.js", "locate.js", "index.html", "inputs.js", "manuscript-reviews.js", "style.css"],
-        added=["argument-map.js", "continuous.js", "correspondence.js", "recursors.js", "proof-flow.js", "standard-arithmetic.js", "article-evidence.js", "bindings.js", "judgments.js", "citation-links.js", "record-links.js", "rate-trace.js", "reversal.js", "premise-reviews.js", "possible-change.js", "subsets.js", "detections.js", "rounding.js"],
+        modified=["app.js", "graph.js", "reading-path.js", "coverage.js", "call-inputs.js", "finder.js", "locate.js", "editions.js", "index.html", "inputs.js", "manuscript-reviews.js", "style.css"],
+        added=["argument-map.js", "continuous.js", "correspondence.js", "recursors.js", "proof-flow.js", "standard-arithmetic.js", "article-evidence.js", "bindings.js", "judgments.js", "citation-links.js", "record-links.js", "rate-trace.js", "reversal.js", "premise-reviews.js", "possible-change.js", "subsets.js", "detections.js", "rounding.js", "figure.js"],
     )
 
 

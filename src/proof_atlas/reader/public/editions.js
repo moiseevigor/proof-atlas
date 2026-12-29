@@ -17,6 +17,10 @@ export async function checkedSource(book){
 }
 
 let editions
+export async function passagePin(key){
+ editions??=JSON.parse(await text('read/editions.json'))
+ return editions[key]?.html
+}
 export async function checkedPdf(book,file){
  await checkedSource(book)
  editions??=JSON.parse(await text('read/editions.json'))
