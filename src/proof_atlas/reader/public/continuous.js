@@ -3,6 +3,49 @@ import {readingEdition} from './editions.js'
 import {escape as e} from './term.js'
 import {annotateClaim} from './coverage.js'
 
+// Presentation only. Keep the exact character stream, including indentation.
+export function leanMarkup(source,numbered=false){
+ let commentDepth=0,quoted=false
+ const tokens=/--|\/-|-\/|"|\\.|[\p{L}_][\p{L}\p{M}\p{N}_'!?]*|\d+|:=|=>|→|↔|∀|∃|≤|≥|≠/gu
+ const keywords=new Set('theorem lemma def example instance variable where let in if then else by have show from fun match with do calc suffices obtain'.split(' '))
+ const steps=new Set('apply exact rw simp simpa rfl induction cases constructor intro refine omega ring nlinarith linarith norm_num assumption rcases'.split(' '))
+ let declaration=false
+ // Bound token markup even for a generated single-line certificate.
+ let budget=1800
+ return source.split('\n').map((line,i)=>{
+  let offset=0,html=''
+  for(const m of line.matchAll(tokens)){
+   if(!budget)break
+   const word=m[0]
+   let kind
+   if(commentDepth){
+    if(word==='/-')commentDepth++
+    if(word==='-/')commentDepth--
+    continue
+   }
+   if(quoted){if(word==='"')quoted=false;continue}
+   if(word==='--'){
+    html+=e(line.slice(offset,m.index))+'<span class="lc">'+e(line.slice(m.index))+'</span>'
+    offset=line.length
+    break
+   }
+   if(word==='/-'){commentDepth++;continue}
+   if(word==='"'){quoted=true;continue}
+   if(keywords.has(word)){kind='lk';declaration=['theorem','lemma','def'].includes(word)}
+   else if(declaration){kind='ln';declaration=false}
+   else if(steps.has(word))kind='lt'
+   else if(/^\d/.test(word))kind='lv'
+   else if(/^[→↔∀∃≤≥≠:=]/.test(word))kind='lo'
+   if(!kind)continue
+   html+=e(line.slice(offset,m.index))+'<span class="'+kind+'">'+e(word)+'</span>'
+   offset=m.index+word.length
+   budget--
+  }
+  html+=e(line.slice(offset))
+  return numbered?'<span class="sourceLine" data-row="'+(i+1)+'">'+html+'</span>':html
+ }).join('\n')
+}
+
 // Share the verified manuscript markup with Compare. Cache by book identity
 // and edition key, never by a declaration name or by displayed text.
 const fragments=new WeakMap()
@@ -341,9 +384,15 @@ export function compareArticle(book,index,title,selected,id,terms,open,initial='
     if(record.entry)return record.entry
     const entry=document.createElement('details')
     entry.innerHTML='<summary>'+e(t.name)+'</summary><pre></pre><button>Inspect proof →</button>'
-    entry.querySelector('pre').textContent=record.excerpt??'Checking statement…'
+    const pre=entry.querySelector('pre')
+    pre.textContent=record.excerpt??'Checking statement…'
+    record.paint=()=>{
+     if(!entry.open||record.painted||!record.excerpt)return
+     pre.innerHTML=leanMarkup(record.excerpt)
+     record.painted=true
+    }
     entry.querySelector('button').onclick=()=>{dialog.close();open(j,term)}
-    entry.ontoggle=()=>{if(entry.open)record.load()}
+    entry.ontoggle=()=>{if(entry.open){record.load();record.paint()}}
     if(term===ids[0])right.append(entry)
     else extra.append(entry)
     record.entry=entry
@@ -359,6 +408,7 @@ export function compareArticle(book,index,title,selected,id,terms,open,initial='
     const text=lean==null?'Lean packet unavailable or unmatched.':boundary<0?lean:lean.slice(0,boundary).trimEnd()
     record.excerpt=text
     if(record.entry)record.entry.querySelector('pre').textContent=text
+    record.paint?.()
     record.text+=' '+searchable(text)
     record.done=true
     schedule()

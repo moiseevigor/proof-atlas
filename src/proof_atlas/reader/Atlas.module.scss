@@ -187,7 +187,13 @@ h1{font:normal clamp(30px,2.7vw,46px)/1.07 var(--serif);letter-spacing:-1px;marg
 .prose .display{position:relative;display:block;overflow:auto;text-align:center;padding:0 0 8px;max-width:100%}
 .prose .display small{float:right}
 .prose .katex{font-size:1.05em}
-.prose .katex-display{margin:.65em 0;min-width:max-content}
+.prose .katex-display{margin:.65em 0;max-width:100%;overflow:auto}
+.prose .katex-display>.katex{white-space:normal}
+.prose .katex-display>.katex>.katex-html{
+ display:flex;flex-wrap:wrap;justify-content:safe center;align-items:baseline;row-gap:.48em;padding-block:.18em;
+ >.base{flex:none}
+ >.tag{position:static;margin-inline-start:auto}
+}
 .prose .katex *{box-sizing:content-box}
 .prose .katex .base{white-space:nowrap}
 .continue{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:30px}
@@ -200,11 +206,12 @@ h1{font:normal clamp(30px,2.7vw,46px)/1.07 var(--serif);letter-spacing:-1px;marg
 .atlas :global {
 #coverage[aria-pressed=true]{background:#e2f2eb;color:#005548;border-color:#95b9ac}
 .legend{display:none}
-.covered .legend{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:-10px 0 12px;font:12px/1.45 system-ui;color:#415866}
+.legend{align-items:center;gap:6px 16px;flex-wrap:wrap;margin:0 0 12px;font:13px/1.5 system-ui;color:#415866}
+.covered .legend{display:flex}
 .legend button{font:inherit;text-align:left;color:#005d53;background:none;padding:0;border:0;text-decoration:underline;text-underline-offset:3px}
 .legend span:before{display:inline-block;content:'';width:10px;height:10px;border-radius:3px;margin-right:5px;background:#d6eee4;border:1px solid #80af9f}
-.legend span:nth-child(3):before{background:#c2dff9;border-color:#3678aa}
-.legend span:nth-child(4):before{background:#fff0ce;border-color:#bc7e19}
+.legend span:nth-of-type(2):before{background:#c2dff9;border-color:#3678aa}
+.legend span:nth-of-type(3):before{background:#fff0ce;border-color:#bc7e19}
 .covered [data-links]{cursor:pointer;background:#e4f3ec;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .covered [data-level=related]{background:#f1f6f4;border-bottom:1px dashed #568c81}
 .covered [data-level=conditional]{background:#fff0ce;border-bottom:2px dotted #97620a}
@@ -223,7 +230,7 @@ h1{font:normal clamp(30px,2.7vw,46px)/1.07 var(--serif);letter-spacing:-1px;marg
 .covered [data-level=conditional].selectedLink{border-bottom:2px solid #ae6915}
 }
 .atlas :global {
-.legend span:nth-child(5):before{background:#f1f6f4;border:1px dashed #568c81}
+.legend span:nth-of-type(4):before{background:#f1f6f4;border:1px dashed #568c81}
 }
 .atlas :global {
 #pilot {
@@ -1658,5 +1665,36 @@ h1{font:normal clamp(30px,2.7vw,46px)/1.07 var(--serif);letter-spacing:-1px;marg
   #leftChoice button{min-height:38px}
   main[data-mode=geometry][data-panel=map][data-expanded=""]:not(.exploring) #reading.flow #browse{display:none}
   main[data-panel=map] #argumentMap .argumentStage{height:24dvh;min-height:145px}
+ }
+}
+
+.atlas :global #atlasReader{
+ #stream article .paperInner>.legend{
+  >button{min-height:32px;max-width:100%;overflow-wrap:anywhere;white-space:normal;line-height:1.45;text-decoration:none}
+  >button:hover,>button:focus-visible{text-decoration:underline}
+  >button[data-coverage-report]{padding:4px 10px;background:#eef3fa;color:#234982}
+  >span{display:inline-flex;align-items:center;white-space:nowrap}
+ }
+ #stream:not(.covered) article .paperInner>.legend>span{display:none}
+ .prose .math.display{padding-bottom:.25em}
+ .prose .katex-display>.katex>.katex-html{min-width:0}
+ .prose .katex-display .base{white-space:nowrap}
+ @media(max-width:600px){
+  #stream article .paperInner>.legend{gap:4px 12px}
+  #stream article .paperInner>.legend>button[data-list]{flex:1 1 190px}
+ }
+}
+
+.atlas :global #atlasReader{
+ .prose p:has(.math.inline){overflow-x:auto}
+ .prose .katex-display{scrollbar-width:thin;scrollbar-color:#879ab2 transparent}
+ :is(#proof>pre,.statements pre){
+  tab-size:2;font-variant-ligatures:none;
+  .lk{color:#73348d;font-weight:600}
+  .ln{color:#154b91;font-weight:600}
+  .lt{color:#006457}
+  .lo{color:#8f3c1b}
+  .lv{color:#904319}
+  .lc{color:#536677;font-style:italic}
  }
 }

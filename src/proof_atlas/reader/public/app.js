@@ -1,4 +1,4 @@
-import {continuous,compareArticle,checkedFragment,searchable,indexPassage} from './continuous.js'
+import {leanMarkup,continuous,compareArticle,checkedFragment,searchable,indexPassage} from './continuous.js'
 import {argumentMap,mathematicalOutline} from './argument-map.js'
 import {coverageReport,forClaim} from './correspondence.js'
 import {judgments} from "./judgments.js"
@@ -1681,10 +1681,7 @@ async function render(requestedReview,tabScroll,passage){
     explanationList(pre,positions,true)
     if(!pre.childElementCount){
      // Preserve the packet text, including whitespace, when copying source.
-     pre.innerHTML=packet.lean.split('\n').map((line,i)=>{
-      const text=e(line).replace(/\b(theorem|lemma|def|by|have|induction|with|exact|rfl|rw|apply|simp|constructor|omega)\b/g,'<b>$1</b>')
-      return '<span class="sourceLine" data-row="'+(i+1)+'">'+text+'</span>'
-     }).join('\n')
+     pre.innerHTML=leanMarkup(packet.lean,true)
      pre.setAttribute('aria-label','Lean source. Line numbers are relative to the excerpt.')
     }
     return
