@@ -65,8 +65,6 @@ PROBLEMS = [
 def page(site, path, title, description, body):
     folder = site / path
     folder.mkdir(parents=True, exist_ok=True)
-    header = (ROOT / "index.html").read_text().split("<header>")[1].split("<nav>")[0]
-    header = header.replace('href="./"', 'href="/"')
     (folder / "index.html").write_text(f"""<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -74,10 +72,9 @@ def page(site, path, title, description, body):
 <meta name="description" content="{escape(description)}">
 <link rel="canonical" href="{BASE}{path}/">
 <link rel="stylesheet" href="/page.css"></head>
-<body class="atlas_page"><header>{header}<nav><a href="/gallery/">Gallery</a><a href="/demo/">Demo</a><a href="/#install">Install</a></nav></header>
+<body class="atlas_page atlas_landing"><!-- site header -->
 <main class="collection">{body}</main>
-<footer><a href="{BISTRO}/p/proof-atlas">Proof Atlas at Bistro Research ↗</a>
-<a href="https://github.com/moiseevigor/proof-atlas">Source on GitHub ↗</a></footer>
+<!-- site footer -->
 </body></html>""")
 
 
@@ -167,18 +164,22 @@ def edition(site, work, item):
     sources = " · ".join(f'<a href="reader/lean/{r["module"]}.lean">{r["packet"]["name"]}</a>'
                          for r in formal.values())
     starter.build(paper, folder, formal=formal)
-    detail = f"""<article class="note"><a href="/gallery/">← All atlases</a>
+    detail = f"""<article class="note">
+<a class="back" href="/gallery/">← Proof gallery</a>
+<div class="problemIntro"><div>
 <small>{item['name']} · {item['label']}</small><h1>{item['title']}</h1>
-<p>{item['question']}</p><p><strong>{item['text']}</strong></p>
-<h2>Argument</h2><p>{item['proof']}</p><p>{item['example']}</p>
-<aside><strong>What Lean checks</strong><p>{item['scope']}</p>
-<a class="readArticle" href="reader/">Read the article →</a> · <a class="read" href="reader/#book=0&amp;claim=0&amp;mode=geometry&amp;view=tree&amp;id=0&amp;route={record['path']}">Explore the proof →</a></aside>
+<p>{item['question']}</p>
+<div class="actions"><a class="readArticle primary" href="reader/">Read the article →</a>
+<a class="read" href="reader/#book=0&amp;claim=0&amp;mode=geometry&amp;view=tree&amp;id=0&amp;route={record['path']}">Explore the proof →</a></div>
+</div><figure>{graphic(module)}<figcaption>Verified result</figcaption><p>{item['text']}</p></figure></div>
+<div class="problemBody"><div class="argument"><h2>Argument</h2><p>{item['proof']}</p><p>{item['example']}</p>
 <h2>{title}</h2><p>{text}</p><p>{proof}</p>
 <p><a class="comparison" href="reader/#book=0&amp;claim=1&amp;mode=geometry&amp;view=tree&amp;id=1&amp;route={follow['path']}">Inspect the second proof →</a></p>
 <details><summary>{item['challenge']}</summary><p>{item['answer']}</p></details>
-{extra}
-<p>Lean {record['version']} · {sources} · <a href="{slug}.zip" download>Download edition</a></p>
-<p><a href="{item['reference']}">{item['author']} ↗</a></p>
+{extra}</div>
+<aside><h2>What Lean checks</h2><p>{item['scope']}</p>
+<h3>Source files</h3><p>Lean {record['version']} · {sources} · <a href="{slug}.zip" download>Download edition</a></p>
+<p><a href="{item['reference']}">{item['author']} ↗</a></p></aside></div>
 <section class="bistro nextTask"><div><small>Bistro Research · Next question</small>
 <h2>{NEXT_TASK[slug]}</h2>
 <p>Start with a suggested task. Invite collaborators to run independent checks and compare results.</p>
@@ -210,6 +211,10 @@ def gallery(site, work):
          f"""<small>Public collection · Lean 4</small><h1>Proof gallery</h1>
 <p class="intro">Pick a famous problem. Read one precise claim, follow its proof in Lean and see where the argument stops.</p>
 {shelf}
+<div class="research"><small>Full research articles</small><h2>Sub-Riemannian geometry</h2>
+<p>Follow the proof of Theorem 4.1 from the article to the exact lines in Lean.</p>
+<a class="primary" href="/se2/#book=0&amp;claim=4&amp;id=524&amp;fragment=proof-step-9&amp;geometry=wide">Explore the proof →</a>
+<a href="/#articles">All SE(2) articles →</a></div>
 {COLLABORATE}
 <h2>Contribute an edition</h2>
 <p class="intro">Find a question in the <a href="{BISTRO}/gallery">Bistro Research problem gallery</a>.

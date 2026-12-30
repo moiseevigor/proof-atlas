@@ -18,12 +18,12 @@ function chart(rows, start, end, format, description) {
   add('title', {id:'graphTitle'}, description)
   for (let i=0; i<=4; i++) {
     const tick = start + i * (end-start)/4
-    add('path', {d:'M'+x(tick)+' 32v115', stroke:'#bdcdc1','stroke-dasharray':'3 4'})
+    add('path', {d:'M'+x(tick)+' 32v115', stroke:'#ccd6e9','stroke-dasharray':'3 4'})
     add('text', {x:x(tick),y:169,'text-anchor':'middle'}, format(tick))
   }
   rows.forEach(([label, lo, center, hi], i) => {
     const y = 52 + 76*i
-    const color = i ? '#97511f' : '#116450'
+    const color = i ? '#97511f' : '#284ace'
     add('text', {x:18,y:y-26,fill:color,'font-weight':600}, label)
     add('path', {d:'M'+x(lo)+' '+y+'H'+x(hi),stroke:color,'stroke-width':4})
     for (const n of [lo,hi]) add('path',{d:'M'+x(n)+' '+(y-10)+'v20',stroke:color,'stroke-width':2})

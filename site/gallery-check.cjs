@@ -34,10 +34,15 @@ async function check(){
     assert.equal(links.length,3)
     assert.equal(studies.length,4)
     assert.deepEqual(preview,[...links,...studies])
-    for (const width of [1280,360]){
+    const navigation = () => page.locator('header a, footer a').evaluateAll(nodes=>nodes.map(a=>[a.innerText,a.href]))
+    await page.goto(base)
+    const homeLinks = await navigation()
+    for (const width of [1280,768,390,320]){
       await page.setViewportSize({width,height:830})
       for(const url of [base,base+'demo/',base+'gallery/',...links]){
         await page.goto(url)
+        assert.deepEqual(await navigation(),homeLinks,url)
+        assert.ok(await page.locator('body').evaluate(el=>el.classList.contains('atlas_landing')),url)
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width,url)
         assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),url.replace(base,'https://proofatlas.dev/'))
         if(url===base && process.env.BISTRO_SHOT)
@@ -47,6 +52,14 @@ async function check(){
         if(url===base+'gallery/' && process.env.GALLERY_SHOT)
           await page.screenshot({path:process.env.GALLERY_SHOT+width+'.png',fullPage:true})
       }
+    }
+    for (const width of [1280,390]) {
+      await page.setViewportSize({width,height:840})
+      await page.goto(base+'gallery/')
+      await page.locator('.research .primary').click()
+      await page.waitForSelector('#articleReview[data-ready]')
+      assert.equal(await page.getAttribute('#geometryTab','aria-pressed'),String(width>950))
+      await page.waitForSelector('[data-fragment="proof-step-9"].chosenMark')
     }
     await page.setViewportSize({width:1280,height:840})
     for(const url of links){

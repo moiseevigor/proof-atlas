@@ -1654,7 +1654,7 @@ export async function pairedReader(books,terms,config,args,loadFacts){
  if(initial)navigate(firstKey||'title-block-header',false)
  else land(item,mark,reviewing||sourceNode(args.node)?top(item.row):undefined)
 
- if(args.geometry==='1')await sidebar('geometry')
+ if(args.geometry==='1'||(args.geometry==='wide'&&matchMedia('(min-width:951px)').matches))await sidebar('geometry')
  ready=true
  shell.dataset.ready='true'
  save()

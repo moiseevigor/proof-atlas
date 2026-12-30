@@ -7,13 +7,13 @@
 <meta name="description" content="Follow a Lean proof from its conclusion to its assumptions. Explore worked examples, interactive proof diagrams and research on AI-generated proofs.">
 <link rel="stylesheet" href="page.css"><script type="module" src="page.js"></script>
 </head><body class="atlas_page atlas_landing">
-<header><a class="brand" href="./"><svg width="30" height="32" viewBox="0 0 30 32" aria-hidden="true"><path d="M1 22l14-8 14 8-14 8zM1 16l14-8 14 8-14 8zM1 10l14-8 14 8-14 8z" stroke="currentColor" fill="#f8f8f4" stroke-width="1.7"/></svg> Proof Atlas</a>
-<nav><a href="#examples">Examples</a><a href="#features">Features</a><a href="/gallery/">Gallery</a><a href="#install">Install</a><a href="https://github.com/moiseevigor/proof-atlas">GitHub ↗</a></nav></header>
+<header><a class="brand" href="./"><svg width="30" height="32" viewBox="0 0 30 32" aria-hidden="true"><path d="M1 22l14-8 14 8-14 8zM1 16l14-8 14 8-14 8zM1 10l14-8 14 8-14 8z" stroke="currentColor" fill="#fcfdff" stroke-width="1.7"/></svg> Proof Atlas</a>
+<nav><a href="/gallery/">Gallery</a><a href="/#articles">Articles</a><a href="/demo/">Demo</a><a href="/#install">Install</a><a href="https://github.com/moiseevigor/proof-atlas">GitHub ↗</a></nav></header>
 <main>
 <section class="opening"><div><small>Proof Atlas for Lean 4</small>
 <h1>Explore proofs <br><em>visually.</em></h1>
 <p>Follow a proof from the result to the assumptions. Inspect the Lean term behind each linked step.</p>
-<div class="actions"><a class="primary" href="/gallery/collatz/reader/">Open proof reader →</a><button class="plain" id="open">Import a paper</button></div>
+<div class="actions"><a class="primary" href="/se2/#book=0&amp;claim=4&amp;id=524&amp;fragment=proof-step-9&amp;geometry=wide">Open proof reader →</a><button class="plain" id="open">Import a paper</button></div>
 </div>
 <!-- compiled proof map -->
 </section>
@@ -110,7 +110,7 @@ proof-atlas serve atlas</code></pre><button class="plain" id="copy">Copy command
 python suggest.py plan.json suggestions.json</pre></details>
 <details><summary>Run the admissions example with Docker</summary><pre>docker run --rm -p 127.0.0.1:8766:8766 ghcr.io/moiseevigor/proof-atlas:0.133.1</pre></details>
 </div></section>
-</main><footer><a href="https://moiseevigor.github.io/mathematics/2026/10/11/proof-atlas-research-program/">Research program ↗</a><a href="https://github.com/moiseevigor/proof-atlas/blob/main/docs/manuscripts.md">Author guide ↗</a></footer>
+</main><footer><a href="/#examples">Examples</a><a href="/#features">Features</a><a href="https://bistroresearch.com/p/proof-atlas">Bistro Research ↗</a><a href="https://moiseevigor.github.io/mathematics/2026/10/11/proof-atlas-research-program/">Research program ↗</a><a href="https://github.com/moiseevigor/proof-atlas/blob/main/docs/manuscripts.md">Author guide ↗</a></footer>
 <dialog aria-labelledby="title"><button id="close" class="plain">Close</button><h2 id="title">Prepare an article</h2>
 <p>Files stay in this browser. The editor records proposed links. Run Lean locally to check them.</p>
 <label>Manuscript · PDF, TeX, Markdown or text<input type="file" id="paper" accept=".pdf,.tex,.md,.txt"></label>

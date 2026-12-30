@@ -6,9 +6,9 @@ Follow a sentence in a scientific paper to its data, assumptions, and exact posi
 
 [Browse the proof gallery](https://proofatlas.dev/gallery/) · [Try the interactive demo](https://proofatlas.dev/demo/) · [Open the reader and draft editor](https://proofatlas.dev/) · [Release files](https://github.com/moiseevigor/proof-atlas/releases)
 
-[![Proof Atlas shows the proof pyramid, the exceptional case in Theorem 4.1 and the corresponding lines of the Lean proof of exact_cell_count.](https://raw.githubusercontent.com/moiseevigor/proof-atlas/main/docs/reader.png?v=se2-count)](https://proofatlas.dev/se2/#book=0&claim=4&id=524&fragment=proof-step-9&geometry=1)
+[![Proof Atlas shows the proof pyramid, the exceptional case in Theorem 4.1 and the corresponding lines of the Lean proof of exact_cell_count.](https://raw.githubusercontent.com/moiseevigor/proof-atlas/main/docs/reader.png?v=se2-count)](https://proofatlas.dev/se2/#book=0&claim=4&id=524&fragment=proof-step-9&geometry=wide)
 
-**When do two roots become one?** [Open Theorem 4.1 in the SE(2) reader](https://proofatlas.dev/se2/#book=0&claim=4&id=524&fragment=proof-step-9&geometry=1). Follow the highlighted sentence to the case split in `exact_cell_count`. Select **Dependencies** to see how the proof uses `cell_root_pair`. The passage links are editorial. Lean checks the formal proof.
+**When do two roots become one?** [Open Theorem 4.1 in the SE(2) reader](https://proofatlas.dev/se2/#book=0&claim=4&id=524&fragment=proof-step-9&geometry=wide). Follow the highlighted sentence to the case split in `exact_cell_count`. Select **Dependencies** to see how the proof uses `cell_root_pair`. The passage links are editorial. Lean checks the formal proof.
 
 **Did the sample warm?** [Change the instrument error](https://proofatlas.dev/demo/) to see where the conclusion stops following. Select the claim to compare the instrument error bound with the assumptions in Lean. Open **Proof term** to follow the exact inference, or **Confirm or dispute** to record your assessment.
 
