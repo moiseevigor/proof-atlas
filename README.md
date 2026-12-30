@@ -6,9 +6,9 @@ Follow a sentence in a scientific paper to its data, assumptions, and exact posi
 
 [Browse the proof gallery](https://proofatlas.dev/gallery/) · [Try the interactive demo](https://proofatlas.dev/demo/) · [Open the reader and draft editor](https://proofatlas.dev/) · [Release files](https://github.com/moiseevigor/proof-atlas/releases)
 
-[![The Collatz orbit from 12 reaches 16 at step five. Alongside it, Lean proves that powers of two reach one.](https://raw.githubusercontent.com/moiseevigor/proof-atlas/main/docs/reader.png?v=collatz)](https://proofatlas.dev/gallery/collatz/reader/#book=0&claim=0&id=0&node=term)
+[![Proof Atlas shows the proof pyramid, the exceptional case in Theorem 4.1 and the corresponding lines of the Lean proof of exact_cell_count.](https://raw.githubusercontent.com/moiseevigor/proof-atlas/main/docs/reader.png?v=se2-count)](https://proofatlas.dev/se2/#book=0&claim=4&id=524&fragment=proof-step-9&geometry=1)
 
-**Where does the proof take over?** [Trace the orbit of 12](https://proofatlas.dev/gallery/collatz/reader/#book=0&claim=0&id=0&node=term) and select **Show proof**. At 16, four halvings finish the walk. Whether every positive start reaches a power of two remains open.
+**When do two roots become one?** [Open Theorem 4.1 in the SE(2) reader](https://proofatlas.dev/se2/#book=0&claim=4&id=524&fragment=proof-step-9&geometry=1). Follow the highlighted sentence to the case split in `exact_cell_count`. Select **Dependencies** to see how the proof uses `cell_root_pair`. The passage links are editorial. Lean checks the formal proof.
 
 **Did the sample warm?** [Change the instrument error](https://proofatlas.dev/demo/) to see where the conclusion stops following. Select the claim to compare the instrument error bound with the assumptions in Lean. Open **Proof term** to follow the exact inference, or **Confirm or dispute** to record your assessment.
 
@@ -16,7 +16,7 @@ The **Admissions** example lets you test 259 and 260 changed decisions against t
 
 ## Famous problems
 
-Read a [Collatz family](https://proofatlas.dev/gallery/collatz/), check [42 as three cubes](https://proofatlas.dev/gallery/sums-of-three-cubes/), or inspect a [necessary condition for twin primes](https://proofatlas.dev/gallery/twin-primes/). Each page links to the Lean proof and the wider problem at Bistro Research. [Reproduce or contribute an edition](docs/gallery.md).
+Trace the [Collatz orbit of 12](https://proofatlas.dev/gallery/collatz/reader/#book=0&claim=0&id=0&node=term), check [42 as three cubes](https://proofatlas.dev/gallery/sums-of-three-cubes/), or inspect a [necessary condition for twin primes](https://proofatlas.dev/gallery/twin-primes/). Each page links to the Lean proof and the wider problem at Bistro Research. [Reproduce or contribute an edition](docs/gallery.md).
 
 ## Read an example
 
