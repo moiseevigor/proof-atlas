@@ -1387,6 +1387,7 @@ export async function pairedReader(books,terms,config,args,loadFacts){
    if(j>=0&&(j!==current||route.section)&&top(rows[j].row)+rows[j].row.offsetHeight>0){if(reviewing){++ticket;stopReview()}reveal.hidden=true;activate(j)}
   })
  }
+ get('edges').disabled=true
  async function sidebar(which){
   const item=rows[current]
   const visible=el=>top(el)>0&&top(el)<sheet.clientHeight
@@ -1444,7 +1445,7 @@ export async function pairedReader(books,terms,config,args,loadFacts){
    if(event.isTrusted&&matchMedia('(max-width:950px)').matches)sidebar('')
    if(selected&&event.isTrusted)land(selected)
   }
-  if(ready)save()
+  if(ready&&event.isTrusted)save()
  }
  get('refs').hidden=!config.references
  get('refs').onclick=async()=>{
