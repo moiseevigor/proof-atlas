@@ -6,7 +6,9 @@ Follow a sentence in a scientific paper to its data, assumptions, and exact posi
 
 [Browse the proof gallery](https://proofatlas.dev/gallery/) · [Try the interactive demo](https://proofatlas.dev/demo/) · [Open the reader and draft editor](https://proofatlas.dev/) · [Release files](https://github.com/moiseevigor/proof-atlas/releases)
 
-[![Proof Atlas shows the proof map, the selected temperature claim and the corresponding Lean source side by side.](https://raw.githubusercontent.com/moiseevigor/proof-atlas/main/docs/reader.png)](https://proofatlas.dev/example/#book=0&claim=1&mode=geometry)
+[![The Collatz orbit from 12 reaches 16 at step five. Alongside it, Lean proves that powers of two reach one.](https://raw.githubusercontent.com/moiseevigor/proof-atlas/main/docs/reader.png?v=collatz)](https://proofatlas.dev/gallery/collatz/reader/#book=0&claim=0&id=0&node=term)
+
+**Where does the proof take over?** [Trace the orbit of 12](https://proofatlas.dev/gallery/collatz/reader/#book=0&claim=0&id=0&node=term) and select **Show proof**. At 16, four halvings finish the walk. Whether every positive start reaches a power of two remains open.
 
 **Did the sample warm?** [Change the instrument error](https://proofatlas.dev/demo/) to see where the conclusion stops following. Select the claim to compare the instrument error bound with the assumptions in Lean. Open **Proof term** to follow the exact inference, or **Confirm or dispute** to record your assessment.
 
