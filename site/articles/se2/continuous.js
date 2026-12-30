@@ -85,6 +85,21 @@ export function indexPassage(data){
  }
  return searchIndex.get(data)
 }
+// Keep the right-hand labels in the numbered rows of an aligned display.
+function alignEquationNumbers(prose){
+ for(const last of prose.querySelectorAll('.math.display > small + small:last-child')){
+  const display=last.parentElement
+  const tex=display.querySelector('annotation')?.textContent
+  if(!tex?.startsWith('\\begin{aligned}'))continue
+  const rows=tex.split('\\\\')
+  const numbered=rows.map((row,i)=>/\\(?:notag|nonumber)\b/.test(row)?null:i+1).filter(Boolean)
+  const labels=display.querySelectorAll(':scope > small')
+  if(numbered.length!==labels.length)continue
+  display.style.gridTemplateRows='repeat('+rows.length+',1fr)'
+  labels.forEach((label,i)=>label.style.gridRow=numbered[i])
+ }
+}
+
 function proseWindow(root,count){
  const entries=new Map()
  const near=new Set()
@@ -96,6 +111,7 @@ function proseWindow(root,count){
   el.classList.remove('textPlaceholder')
   el.innerHTML=item.data.fragment
   item.decorate()
+  alignEquationNumbers(el)
   const details=el.querySelectorAll('details')
   item.open?.forEach((open,i)=>{if(details[i])details[i].open=open})
  }
@@ -642,6 +658,17 @@ export async function pairedReader(books,terms,config,args,loadFacts){
  document.body.replaceChildren(header,shell)
  document.body.classList.add('paired')
  const side=get('side'),toc=get('toc'),sheet=shell.querySelector('.sheets')
+ const leanTab=get('leanTab')
+ const leanHidden=()=>document.body.classList.contains('articleOnly')
+ let restoreCoverage=false
+ function setLean(visible){
+  document.body.classList.toggle('articleOnly',!visible)
+  leanTab.setAttribute('aria-pressed',String(visible))
+  get('coverage').disabled=!visible
+  get('coverage').title=visible?'Show article links':'Enable Lean to see coverage'
+ }
+ const reviewLink=['claim','node','id','fragment','mark','phrase','dep'].some(key=>args[key]!=null)
+ setLean(reviewLink)
  document.body.inert=false
  let article,html
  if(original){
@@ -657,6 +684,7 @@ export async function pairedReader(books,terms,config,args,loadFacts){
    return
   }
  }
+ if(!article)setLean(true)
  side.append(space)
  const windowed=proseWindow(sheet,article?.blocks.length??claims.length)
  const loaded=new Map(),queue=[]
@@ -1266,15 +1294,6 @@ export async function pairedReader(books,terms,config,args,loadFacts){
    else release()
   }
   settle()
- }
- const leanTab=get('leanTab')
- const leanHidden=()=>document.body.classList.contains('articleOnly')
- let restoreCoverage=false
- function setLean(visible){
-  document.body.classList.toggle('articleOnly',!visible)
-  leanTab.setAttribute('aria-pressed',String(visible))
-  get('coverage').disabled=!visible
-  get('coverage').title=visible?'Show article links':'Enable Lean to see coverage'
  }
  leanTab.onclick=()=>{
   release()

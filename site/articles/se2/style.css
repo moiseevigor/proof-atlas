@@ -7565,16 +7565,32 @@
 .se2_atlas #atlasReader.paired #articleReview .prose li[data-marker]::marker {
   content: attr(data-marker) "  ";
 }
-.se2_atlas #atlasReader.paired #articleReview .prose .display:has(small + small) small {
-  float: none;
-  display: inline-block;
-  margin-inline: 0.4em;
+.se2_atlas #atlasReader.paired #articleReview .prose .display:has(> small) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, max-content) minmax(max-content, 1fr);
+  align-items: center;
+  column-gap: 0.4em;
 }
-.se2_atlas #atlasReader.paired #articleReview .prose .display:has(small + small) {
-  text-align: right;
-}
-.se2_atlas #atlasReader.paired #articleReview .prose .display:has(small + small) .katex-display {
+.se2_atlas #atlasReader.paired #articleReview .prose .display:has(> small) > .katex-display {
+  /* Allow for KaTeX glyphs extending past the intrinsic grid width. */
+  padding-inline: 0.35em;
+  grid-column: 2;
+  min-width: 0;
   text-align: center;
+}
+.se2_atlas #atlasReader.paired #articleReview .prose .display > small {
+  grid-column: 3;
+  justify-self: end;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+.se2_atlas #atlasReader.paired #articleReview .prose .display:has(> small + small) > .katex-display {
+  grid-row: 1 / -1;
+  margin-block: 0;
+}
+.se2_atlas #atlasReader.paired #articleReview .prose .display:has(> small + small) {
+  grid-template-rows: 1fr 1fr;
+  padding-block: 0.65em;
 }
 .se2_atlas #atlasReader.paired #articleReview .prose .math.inline .katex-html > .base:has(> .mord.text) {
   display: inline;
