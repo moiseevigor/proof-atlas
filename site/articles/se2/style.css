@@ -7717,11 +7717,12 @@
 }
 @media (min-width:851px) {
   .se2_atlas #atlasReader.paired:not(.articleOnly) #articleReview .sheets {
-    padding-inline: max(1.65vw, (100% - 1580px) / 2);
-    --pair-gap: clamp(18px, 1.8vw, 32px);
+    /* Keep the reader's 3vw margins and 1300px measure. Scale the gutter
+       by the inverse golden ratio, limiting its size on wide screens. */
+    --pair-gap: min(48px, calc(max(3vw, (100vw - 1300px) / 2) * .618034));
   }
   .se2_atlas #atlasReader.paired:not(.articleOnly) #articleReview :is(.pair:not([hidden]), .articleText) {
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--pair-gap);
   }
 }
@@ -7747,7 +7748,7 @@
 }
 @media (min-width:851px) {
   #readerLoading.withLean div {
-    width: min(96vw, 1580px);
+    width: min(94vw, 1300px);
     max-width: 100%;
     background:
       linear-gradient(#e7ecf3 0 0) 0 0 / 34% 28px no-repeat,
