@@ -98,7 +98,7 @@ new ResizeObserver(()=>{
  else layout(spot[0],spot[1])
 }).observe(box)
 let pending
-export async function read(book,position,pick){
+export async function read(book,position,pick,firstPage=false){
  onPick=pick;all=book.claims.concat(book.passages)
  let next=book.file.replace('.tex','.pdf')
  spot=position
@@ -120,4 +120,5 @@ export async function read(book,position,pick){
   doc=loaded;$('total').textContent='/ '+doc.numPages;$('page').max=doc.numPages
   layout(spot[0],spot[1])
  }else if(doc){mark();jump(...spot)}
+ if(firstPage)jump(1,0)
 }

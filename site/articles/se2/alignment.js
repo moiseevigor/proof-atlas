@@ -14,13 +14,6 @@ function notationTokens(tex,sha){
    return [(tex.includes('=')?l+' = '+r:r+' ≤ '+l).match(token)]
   }
  }
- if(sha==='6d3cffee6e81bcd0b40b734e9b7f52d7e0a58fdaa72af937e7982b764e09678e'){
-  const speed=tex.replace(/\s+/g,'').match(/^\\lambda_3\(([0Tt])\)(=|>|\\ne)0$/)
-  if(speed){
-   const drive='drive (Z '+speed[1]+')'
-   return [(speed[2]==='>'?'0 < '+drive:drive+(speed[2]==='='?' = ':' ≠ ')+'0').match(token)]
-  }
- }
 }
 // Produce equivalent spellings without removing application arguments,
 // changing strictness, or merging identifiers.
@@ -46,16 +39,6 @@ export function pattern(tex,sha){
   }
  }
  const t=tex.replace(/\s+/g,'')
- if(sha==='6d3cffee6e81bcd0b40b734e9b7f52d7e0a58fdaa72af937e7982b764e09678e'){
-  const terms={
-   'W=0':['AtlasSpeedLaw.gram (Z 0) = 0','gram (Z 0) = 0'],
-   'W\\ne0':['AtlasSpeedLaw.gram (Z 0) ≠ 0','det3 (Z 0).2.2.2 (Z 0).2.1 (Z 0).2.2.1 ≠ 0'],
-   'c<1':['⟪(Z 0).2.2.2,(Z 0).2.2.2⟫ < 1'],
-   'n(T)=-n(0)':['(Z T).2.1 = -(Z 0).2.1'],
-
-  }
-  for(const s of Object.hasOwn(terms,t)?terms[t]:[])add(s.match(token))
- }
  if(sha==='69d016b9c5f96c98ac0fc534838f99af7d8c05095c53c8a3a1a5dfbd0b2f694d'||sha==='e9065a352b303960117241373817571653b7a00011860aa3004d1e1c8b164405'){
   const terms={'0<y<1':'A.X p/A.ell p∈Ioo (0:ℝ) 1','0<r<1':'A.z p/A.Dz p∈Ioo (0:ℝ) 1',
    'p>K':'J.K<p','V=0':'T.1.2=0'}

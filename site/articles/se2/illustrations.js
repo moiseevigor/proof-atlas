@@ -10,7 +10,6 @@ const examples={
  }],
  'e9065a352b303960117241373817571653b7a00011860aa3004d1e1c8b164405':['thm:fold-identity','Sign of the fold derivative','Q',-2,2,.75,.01,'−S Q','Normalized sign model. The positive factor is omitted. S is set to +1 or −1 to compare representatives.',(q,s)=>-s*q,'S'],
  'a0024f75503afecda69ac4287fd079f62bf2a2289237240174026bff6269c4e3':['prop:period-action-example','Nine rotating sources','Period',0,2,1,1,'Number of sources','Reported counts at (U, V, W) = (6, 3, ¾) for zero winding. The three groups contain nine sources in all.',n=>[3,4,2][n]],
- '6d3cffee6e81bcd0b40b734e9b7f52d7e0a58fdaa72af937e7982b764e09678e':['B:prop:K1','Corner inequality','δ',0,Math.PI,1,.01,'𝒦ⱼ','Explore the angular terms with illustrative coefficients c₁ = b = d = 1. These are independent inputs, not a reconstruction of μ and n.',(x,j)=>4*Math.sin(j*x)**2/j**2+1-2*Math.sin(2*j*x)/j,'j']
 }
 export function illustrate(root,model){
  const example=examples[model.sha]

@@ -1,3 +1,5 @@
+import {pattern,locateRegion} from './alignment.js'
+import {fetchTerm} from './term.js'
 import {clauses} from './clauses.js'
 import {config} from './config.js'
 // Align reflowed text to the pinned source. Only retain exact, unique token
@@ -119,19 +121,271 @@ function annotate(tokens){
   mark.dataset.links=r.ids;mark.dataset.level=r.level
  }
 }
-export function annotateClaim(prose,c,terms,lines,edition=false){
+const locations=new WeakMap()
+export const sourceLocation=(mark,alternate=false)=>locations.get(mark)?.[alternate?1:0]
+export const sourceLocationFor=(mark,id)=>locations.get(mark)?.find(item=>item.id===id)
+// The locator is only evaluated on demand. A saved URL names a rendered
+// formula, never trusted source rows. Recheck all its candidates on reopen.
+// The display joins two distinct Lean results. Both the manuscript fragment
+// and the declarations are edition-bound. Keep these out of lexical counts.
+function riccati(statement,c,terms,hash){
+ if(c.id!=='lem:riccati'||hash!=='35921b4e11089297ea6433b97163f5b52ce2846c857eea553bd3f6dbbe11bede')return
+ const find=sha=>c.ids.find(id=>terms[id]?.sha===sha)
+ const slope=find('73dd6c561674f21d43371885b40fbf1ba48362feab80c0d65d6a9484779fce07')
+ const deficit=find('ec9c6bddbdb7c1cb7ea13539c392bb94d1f980de6265ba1d2caa4adeb3c05f8e')
+ if(slope===undefined||deficit===undefined)return
+ const math=statement.querySelectorAll('.math')
+ const display=math[14],H=math[17]
+ if(!display||!H)return
+ function link(mark,key,targets){
+  mark.dataset.fragment=key
+  mark.dataset.links=targets.map(t=>t.id).join(',')
+  mark.dataset.level='linked'
+  locations.set(mark,targets)
+ }
+ link(display,'riccati-13',[
+  {id:deficit,rows:[3,4],label:'(13) · Squared deficit',other:'Both bounds'},
+  {id:slope,rows:[3,4],label:'(13) · Bounds for z′ and u′',other:'Squared deficit'}
+ ])
+ const zeros={id:slope,rows:[6],label:'Simple zeros · H(p) = 0 implies H′(p) ≠ 0'}
+ const start=H.previousElementSibling
+ if(start?.textContent.includes('zeros'))link(start,'riccati-zeros',[zeros])
+ link(H,'riccati-zeros',[zeros])
+ const rest=H.nextSibling
+ if(rest?.nodeType===3&&rest.data.includes('simple')){
+  const tail=document.createElement('span')
+  rest.replaceWith(tail);tail.append(rest)
+  link(tail,'riccati-zeros',[zeros])
+ }
+}
+const queries=new WeakMap()
+export function candidateLines(mark){
+ return queries.get(mark)?.choices||[]
+}
+export function pickCandidate(mark,index){
+ const choice=candidateLines(mark)[index]
+ if(!choice)return
+ mark.dataset.fragment=mark.dataset.query+'-pick-'+index
+ locations.set(mark,[choice])
+}
+function indexFormulas(prose,sourceHash,htmlHash){
+ if(!htmlHash)return
+ let index=0
+ for(const mark of prose.querySelectorAll('.math[data-links]')){
+  if(locations.has(mark)||mark.dataset.clause||mark.dataset.contextTerm)continue
+  const variants=pattern(mark.querySelector('annotation')?.textContent,sourceHash)
+  if(!variants)continue
+  const ids=mark.dataset.links.split(',').map(Number)
+  if(!ids.length||ids.length>8)continue
+  mark.dataset.query='formula-'+htmlHash.slice(0,16)+'-'+index++
+  queries.set(mark,{variants,ids})
+ }
+}
+export async function resolveFormula(mark,terms,signal,currentId,packet,read){
+ const query=queries.get(mark)
+ if(!query||locations.has(mark))return
+ const hits=[]
+ // Do not infer uniqueness from an incomplete search.
+ for(const id of query.ids){
+  if(signal.aborted)return
+  let z
+  try{
+   z=read?{lean:await read(id)}:id===currentId&&packet?packet:await fetchTerm(id,terms[id],signal)
+  }catch{return}
+  if(signal.aborted||typeof z.lean!=='string')return
+  const rows=locateRegion(query.variants,z.lean,!!mark.closest('.proof'))
+  if(!rows)return
+  for(const span of rows)hits.push({id,rows:[span.row],span,label:'Text match · check context',automatic:true,z})
+  if(hits.length>64)return
+ }
+ if(hits.length>1){
+  query.choices=hits.map(({id,rows,span})=>({id,rows,span,label:'Selected candidate · check context',automatic:true}))
+  mark.dataset.fragment=mark.dataset.query
+  return
+ }
+ if(hits.length===1){
+  const {z,...hint}=hits[0]
+  if(/^\s*[· ]*by_cases\b/u.test(z.lean.split('\n')[hint.span.row-1])){
+   hint.context=true
+   hint.label='Case split · Lean tests this condition here.'
+   mark.dataset.contextOnly='true'
+  }
+  mark.dataset.fragment=mark.dataset.query
+  locations.set(mark,[hint])
+  return z
+ }
+}
+// Theorem 4.1 editorial concordance. A source line may straddle two
+// sentences. Bind complete clauses to this rendering and these packets.
+const cellPackets={
+ "cell_bracket_interior": "8f6ea11fd368a463262141094e8ef1812c33d479479f055be6a20e3292971266",
+ "oriented_cell_lift": "d80201a9f1d04ab954563de1040d3216dc7ecbc336adde333c7272c9f79b0a04",
+ "left_exact_time": "fb60dcf64cca81c99a97a46bddd16702c4c259d9f80f4ce2312beca16deb35e4",
+ "right_exact_time": "64a34f970010907473d82d71fb2a0575d05c3d557ecd3b45b1318228e7ca2901",
+ "cell_roots": "bd7b25fdfbf0d9e5aabdb68cb68c101ea09ac11b985965be09007e960102cce8",
+ "cell_root_pair": "e1ef164c636aed19d9055b8ddac30490f696b01973b7f28db8b912d1863384ef",
+ "exact_cell_count": "6ed59478114ccbcd0f1d2c85f353cacdf1fbe8bc9a88141935f083276258df5c",
+ "determinant_crossing_order": "e92a4a7a7c689af7c47461234fa5fd4fd60e8c8f36356d12f3511c034aad776e",
+ "outer_corner": "c81ddc7845ef760f280405eb7e2c7d9cbe3e524a7f761786d029fe32ae94a277",
+ "inner_corner": "63f9276883a7882b16fb3537eb836a94cec45228e4c503509c0d4588375f3d29",
+ "cell_quartic": "5eca94b466d923801b38d2bf5c32c4af98606918def1fe013c8f09431c1bd201",
+ "stationary_time_image": "6f5ddf7aa7a0a97aa01ba8d45a53d3ac11aa3260a309a43d49c5c50a0ea27bbf",
+ "physical_cell_counts": "6bd91047728dcdac7021fce556ed067fe1a938ab24b92830d990cb5a9c0c743b"
+}
+function cellClauses(statement,c,terms,htmlHash,sourceHash){
+ if(c.id!=='thm:cells'||sourceHash!=='69d016b9c5f96c98ac0fc534838f99af7d8c05095c53c8a3a1a5dfbd0b2f694d'||
+    htmlHash!=='8e936ac5a9c1b3349a9ab6516f2571ecb2427bcc7d9cf1b5212885fb7b1177a4')return false
+ const ids={}
+ for(const [name,sha] of Object.entries(cellPackets)){
+  ids[name]=c.ids.find(id=>terms[id]?.sha===sha)
+  if(ids[name]==null)return true // stale evidence: do not fall back to line guesses
+ }
+ const groups=[
+  ['Fix','cell_bracket_interior'],
+  ['$','cell_bracket_interior exact_cell_count'],
+  ['and $ Within the cell $ i e $ exactly on the two open brackets','cell_bracket_interior'],
+  ['and on each the phase lift $ is strictly monotone from $ to $ on $ and from $ to $ on $ with $','oriented_cell_lift'],
+  ['Consequently for every initial phase the geodesic has exactly one conjugate time on each closed bracket','left_exact_time right_exact_time stationary_time_image'],
+  ['and none elsewhere in $','cell_roots'],
+  ['The two bracket roots are distinct except when $ and $ in that case the cell contains the single conjugate time','cell_root_pair exact_cell_count physical_cell_counts'],
+  ['$','cell_root_pair exact_cell_count'],
+  ['Away from this coalescence the roots are simple','determinant_crossing_order outer_corner inner_corner'],
+  ['except at the interior tangency phases of Lemma where their order is exactly three','determinant_crossing_order'],
+  ['the coincident root has order four','cell_quartic']
+ ]
+ const tokens=printed(statement.querySelector('em'))
+ let offset=0
+ for(const [text,names] of groups){
+  const linked=names.split(' ').map(name=>ids[name])
+  for(const word of text.split(' ')){
+   const t=tokens[offset++]
+   if(t?.word!==word)return true
+   Object.assign(t,{ids:linked,level:'linked'})
+  }
+ }
+ annotate(tokens)
+ // Each formula is one printed token. Quoted spans refer to the displayed
+ // statement only. Shared assumptions need not be printed in every lemma.
+ const math=statement.querySelectorAll('.math[data-links]')
+ // Keep inherited assumptions with the clause being reviewed. The
+ // concrete theorem remains available as a separate explicit witness.
+ math[0].dataset.contextTerm=ids.cell_bracket_interior
+ math[0].dataset.contextNote='Assumed in J · J.k_pos gives 0 < k and J.k_lt_one gives k < 1.'
+ const bindings=[
+  [1, "cell_bracket_interior", 1, 30, 37, "Cell index · n = m + 1, so m starts at 0"],
+  [0, "exact_cell_count", 1, 33, 56, "Explicit hypotheses in the concrete count"],
+  [2, "cell_bracket_interior", 4, 5, 30, "y = X/ℓ"],
+  [3, "cell_bracket_interior", 4, 41, 65, "r = z/D"],
+  [11, "oriented_cell_lift", 3, 23, 37, "Derivative of the oriented lift"],
+  [12, "cell_roots", 3, 15, 46, "Half-open cell"],
+  [13, "cell_root_pair", 4, 13, 22, "Critical modulus via K = 2E"],
+  [14, "cell_root_pair", 4, 25, 47, "Phase modulo 2K"],
+  [13, "physical_cell_counts", 3, 16, 25, "Critical modulus via K = 2E"],
+  [14, "physical_cell_counts", 3, 28, 50, "Phase modulo 2K"],
+  [13, "exact_cell_count", 4, 23, 57, "Critical modulus via K = 2E"],
+  [14, "exact_cell_count", 4, 60, 82, "Phase modulo 2K"],
+  [15, "exact_cell_count", 5, 28, 39, "Common root with n = m + 1"],
+  [15, "cell_root_pair", 5, 13, 26, "Common root with n = m + 1"]
+ ]
+ for(const [index,name,row,start,end,label] of bindings){
+  const mark=math[index],id=ids[name]
+  if(!mark?.dataset.links.split(',').includes(String(id)))continue
+  locations.set(mark,[...(locations.get(mark)??[]),{id,rows:[row],span:{row,start,end},label,editorial:true}])
+ }
+ return true
+}
+// A proof step may use several lines, or delegate an argument to a lemma.
+// Only bind a unique token sequence in a pinned fragment and declaration.
+const reviewedProofs=new Map([
+ ['8e936ac5a9c1b3349a9ab6516f2571ecb2427bcc7d9cf1b5212885fb7b1177a4',[
+  ['$ no zero there $ On $ $ and $ have opposite signs','cell_roots',[21],'Positive after the right bracket · uses J2_pos_after_bR',3],
+  ['give $ no zero there $','cell_roots',[18],'Negative in the gap · uses J2_neg_gap',4],
+  ['On the two open brackets $ so $','cell_bracket_interior',[34,35,36,37,38],'Both brackets · convert the ratio bounds'],
+  ['exactly one root on each closed bracket','cell_roots',[5,6],'Use uniqueness on the left and right brackets'],
+  ['these bracket roots exhaust the half open cell','cell_roots',[11,12,13,14,15,16,17,18,19,20,21,22,23,24,25],'Exhaust the cell by cases'],
+  ['A common root must be the shared endpoint $ which exists exactly when $','cell_root_pair',[6,13,14],'The shared endpoint implication is supplied by coincide_imp'],
+  ['the center is a root exactly when $','cell_root_pair',[15,16],'Apply center_root_iff'],
+  ['Conversely under both conditions $ belongs to both brackets and solves the equation','cell_root_pair',[17,18,19,20,21],'Recover the center root'],
+  ['Uniqueness on each bracket identifies both roots with $','cell_root_pair',[22,23,24,25,26],'Use uniqueness twice'],
+  ['Thus the cell root set is $ in this case','exact_cell_count',[10,11,12,13,14,15,16,17],'One root · cell_root_pair gives the two candidates and a criterion for equality. In the exceptional case they coincide at the center.'],
+  ['and has two distinct elements in every other case','exact_cell_count',[18],'Two roots · equality would force the exceptional case. The two candidates are distinct, so the pair has size two.']
+ ].map(([phrase,name,rows,label,length])=>({phrase,sha:cellPackets[name],rows,label,length}))],
+ ['eb6be1eb79cfe47c0dee983a9b2b8f2ee305acd729345a2e47ea2052d40e9872',[
+  {formula:11,rows:[44,45],label:'First case · n < 1/4'},
+  {formula:38,rows:[54,55],context:true,label:'Different boundary · Lean includes n = 3/4 in the middle case. The article does not.'},
+  {formula:58,rows:[54,110],context:true,label:'Different boundary · Lean uses the last case for n > 3/4. Equality was handled in the preceding case.'}
+ ].map(step=>({...step,sha:'678954d89ba6798695b315bdb4b0fcc8b0eed3f52f4f0511d6f3c1321e88782e'}))]
+])
+function proofSteps(prose,c,terms,htmlHash){
+ const steps=c.proofReview?.htmlHash===htmlHash&&htmlHash?c.proofReview.steps:reviewedProofs.get(htmlHash)
+ if(!Array.isArray(steps))return
+ const blocks=prose.querySelectorAll('.proof')
+ const grouped=new Map()
+ for(const [index,step] of steps.entries()){
+  const {phrase,sha,rows,label,context,formula,length,block=0}=step
+  const proof=blocks[block],id=c.ids.find(n=>terms[n].sha===sha)
+  if(!proof||!sha||id==null||!Array.isArray(rows)||!rows.length||!rows.every(n=>Number.isSafeInteger(n)&&n>0))continue
+  const hint={id,rows,label,context,editorial:true,proof:true}
+  if(Number.isInteger(formula)){
+   const mark=proof.querySelectorAll('.math')[formula]
+   if(!mark||locations.has(mark))continue
+   mark.dataset.links=String(id)
+   mark.dataset.clause='step-'+index
+   mark.dataset.fragment='proof-step-'+index
+   if(context)mark.dataset.contextOnly='true'
+   locations.set(mark,[hint])
+   continue
+  }
+  // Existing article annotations must never be split or silently displaced.
+  if(!phrase||proof.querySelector('[data-links]'))continue
+  if(!grouped.has(proof))grouped.set(proof,{tokens:printed(proof),hints:new Map()})
+  const {tokens,hints}=grouped.get(proof),words=phrase.split(' ')
+  const indices=tokens.flatMap((t,i)=>words.every((w,k)=>tokens[i+k]?.word===w)?[i]:[])
+  if(indices.length!==1)continue
+  const part=tokens.slice(indices[0],indices[0]+(length??words.length))
+  if(part.some(t=>t.ids))continue
+  const clause='step-'+index
+  hints.set(clause,hint)
+  for(const t of part)Object.assign(t,{ids:[id],clause,level:'linked'})
+ }
+ for(const [proof,{tokens,hints}] of grouped){
+  annotate(tokens)
+  for(const m of proof.querySelectorAll('[data-clause]')){
+   const hint=hints.get(m.dataset.clause)
+   if(hint){m.dataset.fragment='proof-'+m.dataset.clause;locations.set(m,[hint])}
+  }
+ }
+}
+
+// A citation and a compiled dependency are independent evidence. Their
+// intersection is useful context, never a proof-line correspondence.
+export function proofContext(prose,claim,books,terms){
+ const result=[]
+ for(const link of prose.querySelectorAll('.proof a[href^="#book="]')){
+  const args=new URLSearchParams(link.hash.slice(1))
+  const other=books[args.get('book')]?.claims[args.get('claim')]
+  if(!other||other===claim)continue
+  const pairs=claim.ids.flatMap(id=>other.ids.filter(dep=>Object.hasOwn(terms[id].links?.value??{},dep)).map(dep=>({id,dep})))
+  if(pairs.length===1)result.push({...pairs[0],link})
+ }
+ return result
+}
+export function annotateClaim(prose,c,terms,lines,edition=false,htmlHash,sourceHash){
  const links=c.correspondences?c.correspondences.filter(r=>r.first).map(r=>({...r,id:r.term})):c.ids.map(id=>{
   const t=terms[id]
   return {id,name:t.name,first:t.at,last:t.at+t.quote.split('\n').length-1}
  })
  const statement=prose.firstElementChild
  const special=c.id==='thm:first'&&edition&&firstTime(statement,links)
- annotate(special||align(statement,sourceTokens(lines,c.line,c.end),links))
+ if(!cellClauses(statement,c,terms,htmlHash,sourceHash))annotate(special||align(statement,sourceTokens(lines,c.line,c.end),links))
+ riccati(statement,c,terms,htmlHash)
  if(c.correspondences&&c.proofs){
   prose.querySelectorAll('.proof').forEach((block,i)=>{
    const span=c.proofs[i]
    if(span)annotate(align(block,sourceTokens(lines,...span),links))
   })
+  proofSteps(prose,c,terms,htmlHash)
+  indexFormulas(prose,sourceHash,htmlHash)
   return
  }
  const proof=prose.querySelector('.proof')
@@ -143,6 +397,8 @@ export function annotateClaim(prose,c,terms,lines,edition=false){
    annotate(tokens)
   }
  }
+ proofSteps(prose,c,terms,htmlHash)
+ indexFormulas(prose,sourceHash,htmlHash)
 }
 export function level(c){
  if(!c.ids.length)return 'No Lean theorem linked'

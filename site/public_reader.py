@@ -15,14 +15,15 @@ def add_navigation(site, path, study=None, claim=None):
     links = '<a class="atlas_return" href="/gallery/">← Gallery</a>'
     if not study:
         links += '<a class="atlas_note" href="../">Problem</a>'
-    assets = '<link rel="stylesheet" href="/page.css">'
+    assets = ""
     if study:
         book = json.loads((reader.parent / "books.json").read_text())[0]
         term, = book["claims"][claim]["ids"]
         route = json.loads((reader.parent / "atlas.json").read_text())[term]["path"]
         link = f"#book=0&amp;claim={claim}&amp;mode=geometry&amp;view=tree&amp;id={term}&amp;route={route}"
         assets += f'<script type="module" src="/study.js" data-study="{study}" data-proof="{link}"></script>'
-    reader.write_text(html[:start] + links + html[end:].replace("</header>", "</header>" + assets, 1))
+    hosted = html[:start] + links + html[end:].replace("</header>", "</header>" + assets, 1)
+    reader.write_text(hosted.replace("<body ", '<link rel="stylesheet" href="/page.css"><body ', 1))
 
 
 def publish_studies(site, work, studies):

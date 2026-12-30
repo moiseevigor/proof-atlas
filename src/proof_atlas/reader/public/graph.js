@@ -1,7 +1,7 @@
 const FACT='#f49ac2'
 export function pyramid(canvas,choose,keys=()=>{}){
  const g=canvas.getContext('2d'),tip=document.querySelector('#tip')
- let layerNames,w,h,nodes=[],lines=[],direct=[],yaw=-.46,pitch=.27,z=1,ox=0,oy=0,drag,spin=false,edges=false,hover,frame,lit=null,focus=2,counts,boxes=[],turning,flat=false,held=false
+ let layerNames,w,h,nodes=[],lines=[],direct=[],yaw=-.46,pitch=.55,z=1,ox=0,oy=0,drag,spin=false,edges=false,hover,frame,lit=null,focus=2,counts,boxes=[],turning,flat=false,held=false
  const q=id=>document.getElementById(id)
  function size(){let r=devicePixelRatio;w=canvas.clientWidth;h=canvas.clientHeight;canvas.width=w*r;canvas.height=h*r;g.setTransform(r,0,0,r,0,0);draw()}
  function load(book,groups,terms,ci,ti){
@@ -147,20 +147,26 @@ export function pyramid(canvas,choose,keys=()=>{}){
    ;[[0,-.94],[.34,-.39],[.64,.19],[.96,.8],[1.2,1.16]].forEach(([r,y],i)=>i&&counts[i].length&&g.fillText(names[i].toUpperCase()+' · '+counts[i].length,10,project(0,y,0)[1]))
   }
   // The branch says its real names. Neighbours are named while they fit.
-  // From above the branch can fold over itself: the statement is named first, the others where there is room; the small map names only the statement.
-  const branch=nodes.filter(n=>n.active),first=[2,3,4,1,0],own=flat?branch.sort((a,b)=>first.indexOf(a.level)-first.indexOf(b.level)).slice(0,lit?9:1):branch
+  const branch=nodes.filter(n=>n.active),own=branch.slice().reverse()
   const covers=(x,y,a,b,n)=>branch.some(o=>o!==n&&o.u>x-9&&o.u<x+a+9&&o.v>y-9&&o.v<y+b+9)
   const named=own.concat(nodes.filter(n=>n.lit&&!n.active).sort((a,b)=>b.depth-a.depth).slice(0,14),lit&&w>420?nodes.filter(n=>n.level===1&&!n.active&&!n.lit):[])
   for(let n of named){
    const mono=n.level===3,text=mono?n.name:n.active||n.level===4?n.label:n.label.split('  ')[0]
    g.font=(n.active?'600 11.5px ':'11px ')+(mono?'ui-monospace,Menlo,monospace':'system-ui')
-   const right=w-n.u-20,left=n.u-20,flip=right<110&&left>right,room=Math.min(flip?left:right,n.active?230:130)
+   const right=w-n.u-20,left=n.u-20,flip=left>right,room=Math.min(flip?left:right,n.active?Math.min(380,w*.48):130)
    const rows=wrap(text,room,n.active&&!mono?2:1),a=Math.max(...rows.map(t=>g.measureText(t).width)),b=rows.length*14
    let x=flip?n.u-13-a:n.u+13,y=n.v-b/2
-   if(flat&&n.active){
-    const mid=Math.max(8,Math.min(w-a-8,n.u-a/2)),spot=[[x,y],[flip?n.u+13:n.u-13-a,y],[mid,n.v+12],[mid,n.v-12-b]].find(([x,y])=>x>4&&x+a<w-4&&!clash(x,y,a,b)&&!covers(x,y,a,b,n))
-    if(spot)[x,y]=spot
-    else if(boxes.length)continue
+   if(n.active){
+    const mid=Math.max(8,Math.min(w-a-8,n.u-a/2))
+    const spots=[[x,y],[flip?n.u+13:n.u-13-a,y],[mid,n.v+12],[mid,n.v-12-b]]
+    for(let d=16;d<h;d+=16)spots.push([mid,y-d],[mid,y+d])
+    const fits=([x,y])=>x>4&&x+a<w-4&&y>35&&y+b<h-50&&!clash(x,y,a,b)&&!covers(x,y,a,b,null)
+    const spot=spots.find(pos=>fits(pos)&&!nodes.some(o=>o.level<3&&o.u>pos[0]-5&&o.u<pos[0]+a+5&&o.v>pos[1]-5&&o.v<pos[1]+b+5))??spots.find(fits)
+    if(!spot)continue
+    ;[x,y]=spot
+    if(Math.abs(y+b/2-n.v)>b/2+13){
+     g.strokeStyle='#ffcd82aa';g.beginPath();g.moveTo(n.u,n.v);g.lineTo(x+a/2,y+b/2);g.stroke()
+    }
    }else if(!n.active&&clash(x,y,a,b))continue
    boxes.push({x,y,w:a,h:b,n})
    g.fillStyle='#102330e0';g.fillRect(x-3,y-1,a+6,b+3);g.fillStyle=n.active?'#ffdcaa':n.lit??'#c5dadc'
@@ -183,19 +189,39 @@ export function pyramid(canvas,choose,keys=()=>{}){
   return rows.map(t=>{if(g.measureText(t).width<=room)return t;while(t.length>3&&g.measureText(t+'…').width>room)t=t.slice(0,-1);return t.trimEnd()+'…'})
  }
  const at=key=>{const n=+key.slice(1);return key[0]==='s'?nodes.find(x=>x.level===2&&x.claim===n):nodes.find(x=>x.level===3&&x.term===n&&x.active)??nodes.find(x=>x.level===3&&x.term===n)}
- function hit(e){const on=boxes.find(b=>e.offsetX>=b.x&&e.offsetX<=b.x+b.w&&e.offsetY>=b.y&&e.offsetY<=b.y+b.h);if(on)return on.n;let dist=e.pointerType==='touch'?22:8,best;for(let n of nodes){let d=Math.hypot(n.u-e.offsetX,n.v-e.offsetY);if(d<dist){dist=d;best=n}}return best}
- canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.offsetX,e.offsetY,yaw,pitch,ox,oy];tip.hidden=true}
+ load.camera=()=>({yaw,pitch,z,ox,oy,flat,edges})
+ load.restore=c=>{
+  cancelAnimationFrame(turning)
+  ;({yaw,pitch,z,ox,oy}=c)
+  setFlat(c.flat);setEdges(c.edges);draw()
+ }
+ function describe(n,touch){
+  tip.hidden=!n
+  if(!n)return
+  tip.textContent=['Question','Idea','Statement','Lean','Outside fact'][n.level]+' · '+(n.name?n.name+' · ':'')+n.label+(n.to?' · used in '+n.to.length+(n.to.length===1?' place':' places')+(n.hollow?' · said by its source, not checked here':' · its use checked by Lean'):'')
+  Object.assign(tip.style,{right:'auto',left:'8px',top:'40px',width:'max-content',maxWidth:Math.min(w-16,340)+'px',overflowWrap:'anywhere'})
+  if(touch)return
+  const x=n.u+14+tip.offsetWidth<w?n.u+14:n.u-14-tip.offsetWidth
+  tip.style.left=Math.max(8,Math.min(w-tip.offsetWidth-8,x))+'px'
+  tip.style.top=Math.max(36,Math.min(h-tip.offsetHeight-8,n.v-tip.offsetHeight-10))+'px'
+ }
+ function hit(e){const on=boxes.find(b=>e.offsetX>=b.x&&e.offsetX<=b.x+b.w&&e.offsetY>=b.y&&e.offsetY<=b.y+b.h);let dist=e.pointerType==='touch'?22:8,best;for(let n of nodes){let d=Math.hypot(n.u-e.offsetX,n.v-e.offsetY);if(d<dist){dist=d;best=n}}return dist<=4?best:on?.n??best}
+ // A tap may close the sidebar on pointerup. Suppress the synthetic click
+ // that would otherwise land on the newly exposed manuscript underneath.
+ canvas.addEventListener('touchstart',e=>e.preventDefault(),{passive:false})
+ canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.offsetX,e.offsetY,yaw,pitch,ox,oy];describe(e.pointerType==='touch'?hit(e):null,true)}
  canvas.onpointermove=e=>{
    if(drag){let x=e.offsetX-drag[0],y=e.offsetY-drag[1]
     if(e.shiftKey||flat){ox=drag[4]+x;oy=drag[5]+y}else{yaw=drag[2]+x*.012;pitch=drag[3]-y*.012}
-   }else{hover=hit(e);tip.hidden=!hover;if(hover){tip.textContent=['Question','Idea','Statement','Lean','Outside fact'][hover.level]+' · '+hover.label+(hover.to?' · used in '+hover.to.length+(hover.to.length===1?' place':' places')+(hover.hollow?' · said by its source, not checked here':' · its use checked by Lean'):'')}}
+   }else{hover=hit(e);describe(hover,false)}
    draw()
  }
  // A click chooses a node and leaves the tree where it is. It never opens or closes the large view: only the button does.
  canvas.onpointerup=e=>{
   if(drag&&Math.hypot(e.offsetX-drag[0],e.offsetY-drag[1])<4){
    const a=hit(e)
-   if(a&&choose(a))held=true
+   tip.hidden=true
+   if(a){held=true;choose(a);held=false}
   }
   drag=null
  }
@@ -207,14 +233,23 @@ export function pyramid(canvas,choose,keys=()=>{}){
   ox=(x-w/2)*(1-k)+ox*k;oy=(y-cy)*(1-k)+oy*k;z=to;draw()
  }
  // The compact and expanded canvases share the same camera.
- canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.002),e.offsetX,e.offsetY)}
+ canvas.onwheel=e=>{
+  // Leave horizontal trackpad gestures to browser history.
+  if(Math.abs(e.deltaX)>=Math.abs(e.deltaY))return
+  e.preventDefault()
+  scale(Math.exp(-e.deltaY*.002),e.offsetX,e.offsetY)
+ }
  canvas.onkeydown=e=>{if(keys(e)||e.defaultPrevented)return;if(!e.key.startsWith('Arrow'))return;e.preventDefault();yaw+=e.key==='ArrowRight'?.2:e.key==='ArrowLeft'?-.2:0;pitch+=e.key==='ArrowUp'?.2:e.key==='ArrowDown'?-.2:0;draw()}
  q('plus').onclick=()=>scale(1.25);q('minus').onclick=()=>scale(.8)
- q('reset').onclick=()=>{yaw=-.46;pitch=lit&&w>420?.48:.27;ox=oy=0;z=1;setSpin(false);setFlat(false);setEdges(false);draw()}
+ q('reset').onclick=()=>{
+  cancelAnimationFrame(turning)
+  const here=nodes.find(n=>n.level===2&&n.active)
+  yaw=here?Math.atan2(here.x,here.z)-.6:-.46
+  pitch=.55;ox=oy=0;z=1;setSpin(false);setFlat(false);setEdges(false);draw()}
  function setFlat(next){flat=next;q('flat').classList.toggle('on',flat);q('flat').setAttribute('aria-pressed',String(flat))}
  function setEdges(next){edges=next;q('edges').classList.toggle('on',edges);q('edges').setAttribute('aria-pressed',String(edges))}
  q('flat').onclick=()=>{setFlat(!flat);ox=oy=0;z=1;draw()}
- load.light=(next,level)=>{if(!lit!==!next)pitch=next&&canvas.clientWidth>420?.48:.27;lit=next;focus=level;draw()}
+ load.light=(next,level)=>{lit=next;focus=level;draw()}
  q('edges').onclick=()=>{setEdges(!edges);draw()}
  function run(){if(!drag)yaw+=.006;draw();frame=requestAnimationFrame(run)}
  function setSpin(next){
@@ -235,4 +270,99 @@ export function pyramid(canvas,choose,keys=()=>{}){
   size()
  }).observe(canvas)
  return load
+}
+
+// A proof points to each indexed declaration referenced in its compiled value.
+// Keep the reader's article selection separate from this local traversal.
+export function dependencies(space,terms,claims,visit,openPassage){
+ const panel=document.createElement('section')
+ panel.id='dependencies'
+ panel.setAttribute('aria-label','Direct proof dependencies')
+ panel.hidden=true
+ space.append(panel)
+ const places=new Map(),users=new Map()
+ claims.forEach((claim,j)=>{
+  for(const id of claim.ids)if(!places.has(id))places.set(id,j)
+ })
+ const uses=id=>Object.keys(terms[id]?.links?.value??{}).map(Number).filter(n=>terms[n])
+ for(const key of Object.keys(terms)){
+  for(const id of uses(key)){
+   if(!users.has(id))users.set(id,[])
+   users.get(id).push(Number(key))
+  }
+ }
+ function add(parent,tag,cls,text){
+  const el=document.createElement(tag)
+  el.className=cls
+  if(text!=null)el.textContent=text
+  parent.append(el)
+  return el
+ }
+ function card(parent,id,selected=false){
+  const t=terms[id],j=places.get(id)
+  const el=add(parent,selected?'div':'button','depCard')
+  el.dataset.declaration=id
+  const heading=t.title||t.name.split('.').at(-1).replaceAll('_',' ')
+  add(el,'strong','',heading)
+  const code=add(el,'code','',selected?t.name:t.name.split('.').at(-1))
+  if(selected){
+   code.replaceChildren()
+   for(const part of t.name.split('.')){
+    if(code.childNodes.length)code.append('.',document.createElement('wbr'))
+    code.append(part)
+   }
+  }
+  code.title=t.name
+  if(t.scope&&t.scope!==heading)add(el,'span','depMeaning',t.scope)
+  if(j==null)add(el,'span','external','Outside article')
+  else if(selected){
+   const jump=add(el,'button','depJump','Open '+[claims[j].kind,claims[j].number].filter(Boolean).join(' ')+' ↗')
+   jump.onclick=()=>openPassage(j,id)
+  }
+  if(!selected)el.onclick=()=>visit(id)
+  return el
+ }
+ function group(parent,label,kind,ids){
+  const section=add(parent,'section',kind)
+  add(section,'h3','',label+' · '+ids.length)
+  if(!ids.length)add(section,'p','empty','None in this index')
+  for(const id of ids)card(section,id)
+ }
+ function show(id,root){
+  const visible=id!=null
+  space.classList.toggle('dependenciesOpen',visible)
+  panel.hidden=!visible
+  const heading=space.querySelector('.eyebrow')
+  heading.textContent='Proof pyramid'
+  if(visible){
+   heading.replaceChildren()
+   add(heading,'span','singleLabel','Dependencies')
+   add(heading,'span','splitLabel','Proof pyramid')
+  }
+  const toggle=space.querySelector('#edges')
+  toggle.setAttribute('aria-pressed',String(visible))
+  toggle.textContent='Dependencies'
+  if(visible){
+   toggle.replaceChildren()
+   add(toggle,'span','singleLabel','← Pyramid')
+   add(toggle,'span','splitLabel','Hide dependencies')
+  }
+  panel.replaceChildren()
+  if(!visible)return
+  const flow=add(panel,'div','depFlow')
+  const center=add(flow,'div','depCenter')
+  add(center,'h3','','Selected result')
+  const focus=card(center,id,true)
+  focus.tabIndex=-1
+  group(flow,'Uses','depUses',uses(id))
+  group(flow,'Used by','depUsers',users.get(id)??[])
+  const note=add(panel,'div','depNote','Arrows point to results used in the proof. Only direct references in this index are shown.')
+  if(root!=null&&root!==id){
+   const back=add(note,'button','depHome','Return to '+terms[root].name.split('.').at(-1))
+   back.onclick=()=>visit(root)
+  }
+  panel.scrollTop=0
+  focus.focus({preventScroll:true})
+ }
+ return show
 }

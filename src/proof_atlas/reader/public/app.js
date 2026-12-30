@@ -1,4 +1,4 @@
-import {leanMarkup,continuous,compareArticle,checkedFragment,searchable,indexPassage} from './continuous.js'
+import {pairedReader,leanMarkup,continuous,compareArticle,checkedFragment,searchable,indexPassage} from './continuous.js'
 import {argumentMap,mathematicalOutline} from './argument-map.js'
 import {figurePanel} from './figure.js'
 import {coverageReport,forClaim} from './correspondence.js'
@@ -24,14 +24,25 @@ import {storage,reviewsAvailable,reviewPlan,reviewSupport,readReviews,linkNotes,
 import {reviewIndex} from './position-reviews.js'
 import {readingPath,rememberCitation,restoreCitation,strategy,useInCaller} from './reading-path.js'
 import {digest,clauses,clauseText,cutStep,matchesEdition} from './clauses.js'
-import {annotateClaim,level,labels} from './coverage.js'
+import {candidateLines,pickCandidate,resolveFormula,sourceLocation,sourceLocationFor,annotateClaim,level,labels} from './coverage.js'
 import {explorer,relations} from './explorer.js'
 import {factsOf} from './facts.js'
 import {finder,kernelStep,explanationList} from './finder.js'
 import {preview} from './proof-flow.js'
 import {escape as e,fetchTerm,follow,ports} from './term.js'
 // A project may bring guides written for its own manuscripts. They load beside its data, so nothing waits in line.
-const [guides,rawBooks,rawIndex]=await Promise.all([import(config.guides?'./guides.js':'./no-guides.js'),fetch('books.json').then(r=>r.text()),fetch('atlas.json').then(r=>r.text())])
+let indexPromise
+async function loadIndex(file){
+ const hash=document.querySelector('script[data-index-hash]')?.dataset.indexHash
+ if(!hash)return fetch(file).then(r=>r.text())
+ indexPromise??=fetch('read/index.json.gz').then(async data=>{
+  const raw=await new Response(data.body.pipeThrough(new DecompressionStream('gzip'))).text()
+  if(await digest(raw)!==hash)throw Error('Reader index mismatch')
+  return JSON.parse(raw)
+ })
+ return (await indexPromise)[file]
+}
+const [guides,rawBooks,rawIndex]=await Promise.all([import(config.guides?'./guides.js':'./no-guides.js'),loadIndex('books.json'),loadIndex('atlas.json')])
 const {clauseScope,rankGuide,rankStep,rankNote,kernelGuide,rotationGuide,rotationNote,stepTargets,stepGuides,stepLocation,proofSteps,stepGuide,
  stepContext,restoreStep,marginGuide,marginContext,guideSearch,attachInversionReviews,inversionPositions,inversionLocation,reviewInversionUse,
  clockGuide,clockNote,clockPosition,windingGuide,windingPosition,windingNote,incidenceGuide,premise,premisePositions,explainPremise,incidenceLocation,
@@ -40,6 +51,13 @@ const {clauseScope,rankGuide,rankStep,rankNote,kernelGuide,rotationGuide,rotatio
 const $=id=>document.getElementById(id)
 const books=JSON.parse(rawBooks)
 const terms=JSON.parse(rawIndex)
+const initialRoute=Object.fromEntries(new URLSearchParams(location.hash.slice(1)))
+// Preserve specialized kernel and review deep links.
+if(!document.querySelector('script[data-study]')&&!initialRoute.route&&!initialRoute.explore&&!initialRoute.fact&&!initialRoute.classic&&!initialRoute.review&&
+   !initialRoute.figure&&books[+initialRoute.book||0]?.claims.length&&
+   !(+initialRoute.claim>=books[+initialRoute.book||0].claims.length)){
+ await pairedReader(books,terms,config,initialRoute,()=>factsOf(books,terms,relations(books,terms)))
+}else{
 const indexDigest=digest(rawIndex)
 const citation=citations(books,terms,digest(rawBooks),indexDigest)
 let currentFragment
@@ -446,7 +464,7 @@ const openFact=id=>graphLink()('open',{kind:'node',id:'F:'+id})
 const phone=matchMedia('(max-width:960px)')
 function explore(level,book,claim,id,open=true){
  const x=books[book].claims.concat(books[book].passages)[claim]
- change({book,claim,id:id??x.ids.find(k=>terms[k].name.endsWith('.'+preferred[book]))??x.ids[0],explore:open?String(level):'',format:'read',view:'read',route:'',focus:'claim'})
+ change({book,claim,id:id??x.ids.find(k=>terms[k].name.endsWith('.'+preferred[book]))??x.ids[0],explore:open?String(level):'',format:'read',view:s.view==='lean'?'lean':'read',route:'',focus:'claim'})
 }
 // Closing keeps the choice: the article opens on it and the evidence beside it.
 function closeExplorer(){left=s.explore;change({explore:'',refs:'',fact:''})}
@@ -523,44 +541,72 @@ function cancelSelection(){
  selection=null
  $('stream').removeAttribute('aria-busy')
 }
-async function selectSection(claim,inspect,target){
+async function selectSection(claim,inspect,target,alternate=false){
  if(!main.querySelector('#reading.flow')||$('dialog').open||$('citationNotice'))return
+ // Passive section tracking must never supersede an explicit source click.
+ if(!inspect&&(s.peek||selection?.inspecting))return
  cancelSelection()
  const current=claim===s.claim
  const links=inspect&&target?.dataset.links
  const ids=links?links.split(',').map(Number):b.claims[claim].ids
- const id=current&&ids.includes(s.id)?s.id:ids[0]
+ if(!inspect&&current)return
+ const controller=selection=new AbortController()
+ controller.inspecting=inspect
+ const position=$('stream').scrollTop
+ let matched
+ if(links&&target.dataset.query){
+  $('stream').setAttribute('aria-busy','true')
+  matched=await resolveFormula(target,terms,controller.signal,s.id,packet)
+  if(controller.signal.aborted)return
+ }
+ const locationHint=links&&sourceLocation(target,alternate)
+ const id=locationHint?locationHint.id:current&&ids.includes(s.id)?s.id:ids[0]
  const clause=links?target.dataset.clause:undefined
  const same=current&&id===s.id&&!!packet
- if(current&&!inspect)return
  const preview=s.mode==='article'||s.layout==='paper'
- if(inspect&&(!preview||s.peek)&&same&&s.view==='read'&&(!links||isSelected(target))){
+ if(!locationHint&&inspect&&(!preview||s.peek)&&same&&s.view==='read'&&(!links||isSelected(target))){
+  cancelSelection()
   const restore=manuscript.anchor(target)
   if(!preview)panel('evidence')
   restore()
   return
  }
- const next={book:s.book,claim,mode:s.mode,view:inspect||s.view==='tree'?'read':s.view}
+ const source=!!locationHint||!!links&&!clause&&(preview||s.view==='lean'||!!target.dataset.query)
+ const view=source||inspect&&!clause&&preview?'lean':(inspect||s.view==='tree'?'read':s.view)
+ const next={book:s.book,claim,mode:s.mode,view}
+ if(locationHint||candidateLines(target).length)next.fragment=target.dataset.fragment
  if(same&&s.route)next.route=s.route
  if(s.layout)next.layout=s.layout
  if(inspect&&preview)next.peek='1'
  if(id!=null)next.id=id
  if(links){next.phrase=links;if(clause)next.clause=clause}
  // Leave the previous coherent selection visible until the new files are checked.
- const controller=selection=new AbortController()
- const position=$('stream').scrollTop
  $('stream').setAttribute('aria-busy','true')
  const [article,result]=await Promise.all([
   current?null:checkedFragment(b,b.claims[claim],s.book+'-'+claim),
-  same?packet:(!inspect&&preview)||id==null?null:
-   fetchTerm(id,forClaim(b,b.claims[claim],terms[id],id),controller.signal).catch(error=>({error}))
+  same?packet:matched??((!inspect&&preview)||id==null?null:
+   fetchTerm(id,forClaim(b,b.claims[claim],terms[id],id),controller.signal).catch(error=>({error})))
  ])
  if(controller.signal.aborted)return
- if(position!==$('stream').scrollTop)return cancelSelection()
+ if(!inspect&&position!==$('stream').scrollTop)return cancelSelection()
  const restore=manuscript.anchor(inspect?target:null)
  if(inspect&&!preview)panel('evidence')
  if(links)clickedMark=target
  history.replaceState({readingPath:readingPath()},'','#'+new URLSearchParams(next))
+ if(source&&same&&s.view==='lean'&&!s.clause&&!s.figure&&(!preview||s.peek)&&$('proof').querySelector('.sourceLine')){
+  cancelSelection()
+  s.phrase=links
+  if(next.fragment)s.fragment=next.fragment
+  else delete s.fragment
+  paint()
+  $('passagePreview')?.remove()
+  passagePreview(anchors(id).filter(isSelected))
+  $('witness').replaceWith(witness(ids))
+  // Nothing in the paper changed size. Clamping a visible equation to
+  // the old split-pane margin here used to move the last line on phones.
+  revealSource(target)
+  return
+ }
  render(undefined,undefined,{article,result,restore,same})
 }
 const diagram=argumentMap($('argumentMap'),route=>{
@@ -608,6 +654,7 @@ document.addEventListener('keydown',ev=>{
  if(ev.key.toLowerCase()==='m')$('tools').click()
  if(ev.key!=='Escape'||ev.repeat||ev.defaultPrevented||!s||$('citationNotice'))return
  ev.preventDefault()
+ if(main.classList.contains('browsing'))return browse(false)
  if(s.peek)return closePeek()
  if(s.layout==='paper'&&$('paperTools').getAttribute('aria-expanded')==='true'){
   $('paperTools').click()
@@ -622,9 +669,13 @@ document.addEventListener('keydown',ev=>{
  $('modes').firstElementChild.click()
 })
 function closePeek(){
+ CSS.highlights?.delete('atlas-expression')
  cancelSelection()
  const mark=anchors(s.id).find(isSelected)
- const restore=manuscript.anchor(mark)
+ const box=$('stream').getBoundingClientRect()
+ const rect=mark?.getBoundingClientRect()
+ const visible=rect&&rect.bottom>box.top&&rect.top<box.bottom
+ const restore=manuscript.anchor(visible?mark:null)
  delete s.peek
  if(s.layout==='paper')deferredProof=true
  main.classList.remove('peeking')
@@ -632,7 +683,7 @@ function closePeek(){
  url.delete('peek')
  history.replaceState(history.state,'','#'+url)
  restore()
- ;(mark||$('coverage')).focus({preventScroll:true})
+ ;(visible?mark:$('coverage')).focus({preventScroll:true})
 }
 $('dismissPeek').onclick=closePeek
 let deferredProof=false
@@ -687,6 +738,7 @@ function change(update,path=('claim' in update)?[]:readingPath(),tabScroll){
  if(['claim','id','view','route'].some(k=>k in update))for(const k of ['figure','at','figpin'])delete u[k]
  for(const k of ['refs','fact'])if(!u[k])delete u[k]      // the address stays as it was while references are off
  if('claim'in update||update.locate==='yes'||update.focus){delete u.phrase;delete u.clause}
+ if('phrase'in update||'claim'in update||!u.phrase||u.id!==s.id)delete u.fragment
  const hash='#'+new URLSearchParams(u)
  if(path.length||tabScroll!==undefined){
   history.pushState({readingPath:path},'',hash)
@@ -701,7 +753,7 @@ function select(book,claim,id=null,path=[]){
  }
  let bookData=books[book],x=bookData.claims.concat(bookData.passages)[claim]
  id??=x.ids.find(k=>terms[k].name.endsWith('.'+preferred[book]))??x.ids[0]
- change({book,claim,id,format:'read',view:'read',route:'',focus:'claim',explore:s.explore&&'2'},path)
+ change({book,claim,id,format:'read',view:s.view==='lean'?'lean':'read',route:'',focus:'claim',explore:s.explore&&'2'},path)
 }
 function detour(book,claim,link){
  if(!link)link=$('reader').querySelector('[data-strategy]')
@@ -733,6 +785,7 @@ function statement(i,j){
 function reportButton(){return b.coverage?action('Coverage report','data-coverage-report'):''}
 function outline(expanded=false){
  let html='<div class="sectionTitle"><b>Reading order</b>'+action('Overview','data-intro')+'</div>'
+ if(config.pdf!==false)html+=action('Full article · from page 1','data-full-paper','fullPaper')
  html+=reportButton()
  story[s.book].groups.forEach(([start,title],n)=>{
    let end=story[s.book].groups[n+1]?.[0]??b.claims.length
@@ -762,11 +815,17 @@ function termRow(id,caption=''){
  let x=terms[id]
  return action('<span>'+e(x.title)+'</span><small>'+e(caption||x.name)+'</small>','data-term="'+id+'"','termRow '+(id===s.id?'chosen':''))
 }
+function nearbyClaim(){
+ if(s.format!=='full')return s.claim
+ const page=Number($('page').value)||1
+ const next=b.claims.findIndex(x=>x.spot[0]>=page)
+ return next<0?Math.max(0,b.claims.length-1):next
+}
 function compare(initial=''){
  $('dialog').close()
- compareArticle(b,s.book,story[s.book].title,s.claim,s.id,terms,(claim,id)=>{
+ compareArticle(b,s.book,story[s.book].title,nearbyClaim(),s.id,terms,(claim,id)=>{
   panel('evidence')
-  change({claim,id,mode:'lean',layout:'',format:'read',view:'read',focus:'claim',route:'',explore:''})
+  change({claim,id,mode:'lean',layout:'',format:'read',view:'lean',focus:'claim',route:'',explore:''})
  },initial,packet?.name===terms[s.id]?.name?packet?.lean:undefined)
 }
 $('compare').onclick=()=>compare()
@@ -777,7 +836,7 @@ $('paperTools').onclick=()=>{
  button.textContent=open?'Less':s.layout==='paper'?'More':'Tools'
 }
 function find(){
- modal('Find in article and proofs','<input id="query" placeholder="Statement, phrase, Lean name or dependency" type="search" aria-label="Search proofs"><button id="searchArticle">Compare with Lean →</button><div id="matches"></div>')
+ modal('Find in indexed passages and proofs','<input id="query" placeholder="Statement, phrase, Lean name or dependency" type="search" aria-label="Search proofs"><button id="searchArticle">Compare with Lean →</button><div id="matches"></div>')
  let q=$('query');q.focus()
  const edition=b,book=s.book
  let pages,revision=0
@@ -879,6 +938,7 @@ function anchors(id){
  return [...$('reader').querySelectorAll('[data-links]')].filter(el=>el.dataset.links.split(',').includes(String(id)))
 }
 function isSelected(el){
+ if(s.fragment)return el.dataset.fragment===s.fragment&&el.dataset.links===s.phrase&&(!!sourceLocationFor(el,s.id)||candidateLines(el).length>0)
  return el.dataset.links===s.phrase&&el.dataset.clause===s.clause
 }
 function clauseMark(key){
@@ -1007,7 +1067,7 @@ function paint(){
   let ids=el.dataset.links.split(',').map(Number)
   el.classList.toggle('selectedLink',s.phrase?isSelected(el):ids.includes(s.id))
   el.title=showCoverage?ids.map(id=>linkRole(el,id)+' · '+forClaim(b,c,terms[id],id).title+' — '+verdict(id,el.dataset.clause)).join(' / '):''
-  const group=(el.dataset.clause||'')+'/'+el.dataset.links
+  const group=(el.dataset.fragment||el.dataset.query||el.dataset.clause||'')+'/'+el.dataset.links
   if(showCoverage&&!seen.has(group)){
     el.tabIndex=0;el.setAttribute('role','button');seen.add(group)
   }else{el.removeAttribute('tabindex');el.removeAttribute('role')}
@@ -1093,6 +1153,121 @@ function passagePreview(marks){
 function chooseLink(el){
  selectSection(s.claim,true,el)
 }
+// The DOM contains syntax-highlight spans. Locate the exact UTF-16 offsets
+// in the original line without changing the source text or copy behavior.
+function highlightSpan(line,span){
+ if(!CSS.highlights)return
+ const range=new Range(),walker=document.createTreeWalker(line,NodeFilter.SHOW_TEXT)
+ let at=0
+ while(walker.nextNode()){
+  const node=walker.currentNode,next=at+node.length
+  if(at<=span.start&&span.start<next)range.setStart(node,span.start-at)
+  if(at<span.end&&span.end<=next){
+   range.setEnd(node,span.end-at)
+   CSS.highlights.set('atlas-expression',new Highlight(range))
+   return
+  }
+  at=next
+ }
+}
+function revealSource(mark){
+ CSS.highlights?.delete('atlas-expression')
+ const proof=$('proof'),pane=$('evidence')
+ proof.querySelectorAll('.sourceMatch').forEach(line=>line.classList.remove('sourceMatch'))
+ $('sourceLocation')?.remove()
+ if(!mark)return
+ const hint=sourceLocationFor(mark,s.id)
+ const note=document.createElement('div')
+ note.id='sourceLocation'
+ note.setAttribute('role','status')
+ proof.querySelector('.tabs').after(note)
+ const title=document.createElement('strong')
+ const name=terms[s.id].name.split('.').at(-1)
+ title.textContent=[c.number?c.kind[0].toUpperCase()+c.kind.slice(1)+' '+c.number:'',c.title,name].filter(Boolean).join(' · ')
+ note.append(title)
+ const options=candidateLines(mark)
+ if(options.length){
+  const menu=document.createElement('select')
+  menu.setAttribute('aria-label','Possible Lean locations')
+  menu.add(new Option(options.length+' possible matches · choose a line',''))
+  options.forEach((item,index)=>{
+   const name=terms[item.id].name.split('.').at(-1)
+   menu.add(new Option(name+' · L'+item.span.row+' · column '+(item.span.start+1),String(index)))
+  })
+  menu.onchange=()=>{
+   if(!menu.value)return
+   pickCandidate(mark,Number(menu.value))
+   selectSection(s.claim,true,mark)
+  }
+  note.append(menu)
+ }
+ if(!hint||!s.fragment){
+  note.append('Declaration link only · no unique line assigned')
+  return
+ }
+ const lines=hint.rows.map(row=>proof.querySelector('.sourceLine[data-row="'+row+'"]'))
+ if(lines.some(line=>!line)){note.remove();return}
+ const span=hint.span
+ const prefix=span?packet.lean.split('\n')[span.row-1].slice(0,span.start):''
+ const hypothesis=/\(\w+\s*:\s*$/.test(prefix)
+ note.append((hypothesis?'Lean input · ':'')+hint.label+' · ')
+ note.title=hint.automatic?'Unique notation match within linked excerpts. Variable scope may differ.':'Editorial link to lines in this Lean excerpt. The link is not a proof of equivalence.'
+ function show(line){
+  const y=line.getBoundingClientRect().top-pane.getBoundingClientRect().top
+  pane.scrollTop+=y-Math.max(note.offsetHeight+proof.querySelector('.tabs').offsetHeight+(s.peek?54:15),pane.clientHeight*.3)
+ }
+ lines.forEach((line,i)=>{
+  line.classList.add('sourceMatch')
+  const button=document.createElement('button')
+  button.textContent='L'+hint.rows[i]
+  button.setAttribute('aria-label','Go to excerpt line '+hint.rows[i])
+  button.onclick=()=>show(line)
+  note.append(button)
+ })
+ const alternate=sourceLocation(mark,true)
+ if(alternate){
+  const button=document.createElement('button')
+  const other=alternate.id!==s.id
+  button.textContent=hint.other||(other?'Unfactored form':'Factored form')
+  button.onclick=()=>selectSection(s.claim,true,mark,other)
+  note.append(button)
+ }
+ if(terms[s.id].name.startsWith('JacobiCore.RiccatiDeficit.')){
+  const legend=document.createElement('small')
+  legend.textContent=s.fragment==='riccati-zeros'?'H(p) ↔ (A).H p · simplicity only, not the definition of H':
+   'u′(p) ↔ deriv (lift J) p · p is the input'+(name==='squared_deficit'?' · weight J p is the prefactor':'')
+  note.append(legend)
+ }else if(span){
+  const expression=packet.lean.split('\n')[span.row-1].slice(span.start,span.end)
+  const text=expression.includes('drive (Z')?'λ₃(t) ↔ drive (Z t)':
+   expression.includes('gram (Z')?'gram represents W² here':
+   expression.includes('⟪(Z 0).2.2.2')?'c² is the squared norm of the momentum':
+   expression==='n : ℕ'?'Nonnegativity is encoded by the natural-number type.':
+   expression.includes('A.X p/A.ell')?'y ↔ A.X p / A.ell p':
+   expression.includes('A.z p/A.Dz')?'r ↔ A.z p / A.Dz p':''
+  if(text){
+   const legend=document.createElement('small')
+   legend.textContent=text
+   note.append(legend)
+  }
+ }
+ if(hint.span)highlightSpan(lines[0],hint.span)
+ show(lines[0])
+}
+function witness(linked){
+ const rest=c.ids.filter(id=>!linked.includes(id))
+ const others=linked.filter(id=>id!==s.id)
+ const n=others.length+rest.length
+ const el=document.createElement('details')
+ el.id='witness'
+ el.dataset.id=s.id
+ el.hidden=!n
+ el.open=s.view==='read'&&n<7
+ const row=id=>action(e(forClaim(b,c,terms[id],id).title),'data-witness="'+id+'"')
+ el.innerHTML='<summary>'+(s.phrase&&others.length?'Also linked to the selected text · '+others.length:'Other Lean results here · '+n)+'</summary>'+others.map(row).join('')+
+  (rest.length?(others.length?'<h4>Elsewhere in this argument</h4>':'')+rest.map(row).join(''):'')
+ return el
+}
 function showEvidence(){
  $('evidence').scrollTop=0
 }
@@ -1108,7 +1283,6 @@ $('coverage').onclick=()=>{
  if(!$('reading').classList.contains('flow'))return coverageList()
  const restore=manuscript.anchor()
  cancelSelection()
- if(s.peek)closePeek()
  showCoverage=!showCoverage;paint()
  restore()
 }
@@ -1278,9 +1452,10 @@ function reviews(){
 }
 function written(){
  if(!c.cites)return ''
- let refs=Object.entries(c.cites),uses=c.used
+ let refs=Object.entries(c.cites),uses=c.used||[]
+ if(!refs.length&&!uses.length&&!c.proof&&c.status!=='open')return ''
  let q=c.proof&&config.pdf!==false?action((c.assembled?'See synthesis':'Read proof')+' · L'+c.proof[0],'data-written'):c.status==='open'?'<p>Open conjecture. The linked proofs use additional assumptions.</p>':''
- return '<details class="written"><summary>Written argument · '+refs.length+' links</summary>'+q+
+ return '<details class="written"><summary>Article references</summary>'+q+
  refs.map(([j,line])=>statement(s.book,+j)+'<small>Source L'+line+'</small>').join('')+
  (uses.length?'<h4>Used in</h4>'+uses.map(j=>statement(s.book,j)).join(''):'')+
  '<p>References in the written argument. '+(remarks.references?e(remarks.references)+' ':'')+'A citation may provide context. Use the proof term for compiled uses.</p></details>'
@@ -1318,7 +1493,7 @@ function proof(scope){
  const history=notes(s.id,s.clause)
  let html=(s.view==='read'&&scope?scope.html:'')+'<h3 '+(c.title===t.title?'hidden':'')+' aria-live="polite">'+e(t.title)+'</h3>'+
   (s.view==='read'?'<p class="scope">'+e(t.scope)+'</p>':'')+(s.view==='tree'?'':whereLine())+
-  '<div class="tabs">'+[['read','Statement'],['lean','Source'],['tree','Trace']].map(([id,title])=>action(title,'data-view="'+id+'"',s.view===id?'active':'')).join('')+'</div>'
+  '<div class="tabs">'+[['read','Overview'],['lean','Source'],['tree','Trace']].map(([id,title])=>action(title,'data-view="'+id+'"',s.view===id?'active':'')).join('')+'</div>'
  if(t.name==='JacobiConcrete.open_and_edge_Q_positive'&&$('reader').querySelector('[data-sign]')){
    html+='<div class="why"><small>One lemma, two calls</small>'+
     '<p>The interior uses p₀ &lt; p &lt; p₁. The edge needs 2E &lt; K at p₁.</p>'+
@@ -1408,7 +1583,7 @@ async function render(requestedReview,tabScroll,passage){
   main.style.removeProperty('display')
   header.style.removeProperty('display')
  }
- s={book:+args.book||0,claim:args.claim==null?0:+args.claim,id:+args.id,mode:args.mode||(args.route||args.explore||args.refs?'geometry':'article'),format:args.format||'read',view:args.view||'read',route:args.route||'',focus:args.focus||'claim',explore:/^[0-3]$/.test(args.explore)?args.explore:'',refs:config.references&&args.refs==='1'&&(/^[0-3]$/.test(args.explore)||phone.matches)?'1':'',fact:args.refs==='1'&&/^[\w.-]{1,80}$/.test(args.fact)?args.fact:''}
+ s={book:+args.book||0,claim:args.claim==null?0:+args.claim,id:+args.id,mode:args.mode||(args.route||args.explore||args.refs?'geometry':'article'),format:args.format||(!params.size&&config.pdf!==false?'full':'read'),view:args.view||'read',route:args.route||'',focus:args.focus||'claim',explore:/^[0-3]$/.test(args.explore)?args.explore:'',refs:config.references&&args.refs==='1'&&(/^[0-3]$/.test(args.explore)||phone.matches)?'1':'',fact:args.refs==='1'&&/^[\w.-]{1,80}$/.test(args.fact)?args.fact:''}
  for(const k of ['figure','at','figpin'])if(args[k])s[k]=args[k]
  if((serial===1||main.dataset.mode==='article')&&(s.mode==='lean'||(s.mode==='geometry'&&args.route))&&args.view)panel('evidence')
  if(['verify','paper'].includes(args.layout)&&['geometry','lean'].includes(s.mode)){
@@ -1457,10 +1632,13 @@ async function render(requestedReview,tabScroll,passage){
  $('step').replaceChildren()
  let primary=!!t&&s.focus==='proof',source=primary?books.find(x=>x.file===t.source):b
  let position=s.focus==='written'&&c.proof?c.proof[1]:primary?t.spot:c.spot
- let pageKey=source.file+position.join('-')
+ const firstPage=s.format==='full'&&s.focus==='claim'
+ let pageKey=source.file+position.join('-')+(firstPage?'-start':'')
  if(config.pdf===false){s.format='read';s.focus='claim'}
  let reflow=s.format==='read'&&c.kind!=='passage'&&s.focus==='claim'
  $('reading').classList.toggle('flow',reflow)
+ main.classList.toggle('completePaper',firstPage&&config.pdf!==false)
+ $('compare').disabled=!b.claims.length
  const caller=readingPath().at(-1)
  const back=$('returnPath')
  back.hidden=!caller||books[caller.book]?.sha!==caller.edition
@@ -1468,7 +1646,7 @@ async function render(requestedReview,tabScroll,passage){
   const sourceClaim=books[caller.book].claims[caller.claim]
   back.innerHTML=action('← Return to '+e(sourceClaim.number+' · '+sourceClaim.title),'data-caller')
  }
- $('format').textContent=reflow?'Full page':'Reading view'
+ $('format').textContent=reflow?'Full page':firstPage?'Indexed passages':'Reading view'
  $('format').disabled=c.kind==='passage'
  // An atlas may come without the article's PDF.
  $('format').hidden=$('pdf').hidden=config.pdf===false
@@ -1487,7 +1665,7 @@ async function render(requestedReview,tabScroll,passage){
   if(newArticle){
     $('reader').dataset.key=''
     if(!keep)$('reader').textContent='Loading argument…'
-    const {fragment,lines,problem}=pinned?.article??passage?.article??await checkedFragment(b,c,key)
+    const {fragment,lines,problem,htmlHash}=pinned?.article??passage?.article??await checkedFragment(b,c,key)
     if(serial!==sequence)return
     if(problem){
      if(keep)mount()
@@ -1514,7 +1692,7 @@ async function render(requestedReview,tabScroll,passage){
     currentFragment=fragment
     citation.button($('reader').querySelector('.continue'),modal,s.book,s.claim,fragment)
     if(pinned&&s.mode==='article')$('reader').querySelector('.kicker').append(' · Citation matched')
-    annotateClaim($('reader').querySelector('.prose'),c,terms,lines,edition)
+    annotateClaim($('reader').querySelector('.prose'),c,terms,lines,edition,htmlHash,b.sha)
     attachReversal($('reader').querySelector('.prose'),reviewSupport,c,terms)
     attachRates($('reader').querySelector('.prose'),reviewSupport,b,c,s.book,terms,modal,citation)
     attachRecords($('reader').querySelector('.prose'),reviewSupport,b,c,s.book,terms,modal,citation)
@@ -1553,6 +1731,20 @@ async function render(requestedReview,tabScroll,passage){
   const clause=args.clause||undefined
   if(args.phrase&&anchors(s.id).some(el=>el.dataset.links===args.phrase&&el.dataset.clause===clause)){
    s.phrase=args.phrase
+   if(args.fragment?.startsWith('formula-')){
+    const [key,pick]=args.fragment.split('-pick-')
+    const formula=anchors(s.id).find(el=>el.dataset.query===key&&el.dataset.links===args.phrase)
+    if(formula&&!sourceLocation(formula)){
+     const check=selection=new AbortController()
+     await resolveFormula(formula,terms,check.signal,s.id,samePacket)
+     if(serial!==sequence||check.signal.aborted)return
+    }
+    if(formula&&pick!==undefined&&/^\d+$/.test(pick))pickCandidate(formula,Number(pick))
+   }
+   if(args.fragment&&anchors(s.id).some(el=>el.dataset.links===s.phrase&&el.dataset.fragment===args.fragment&&(sourceLocationFor(el,s.id)||candidateLines(el).length))){
+    s.fragment=args.fragment
+    showCoverage=true
+   }
    if(clause)s.clause=clause
   }
   $('coverage').disabled=false
@@ -1562,6 +1754,13 @@ async function render(requestedReview,tabScroll,passage){
   if(history.state?.origin)panel('article')
   const restored=restoreCitation($('reader'),s.book,s.claim,b.sha)
   passage?.restore()
+  if(!keep&&newArticle&&!restored&&s.fragment){
+   const selected=anchors(s.id).find(isSelected)
+   if(selected){
+    const stream=$('stream')
+    stream.scrollTop+=selected.getBoundingClientRect().top-stream.getBoundingClientRect().top-stream.clientHeight*.4
+   }
+  }
   if(!keep&&newArticle&&!restored&&s.clause)clauseMark(s.clause).scrollIntoView({block:'center'})
   readKey=''
  }else if(pageKey!==readKey){
@@ -1569,7 +1768,7 @@ async function render(requestedReview,tabScroll,passage){
   try{
    const {read}=await import('./paper.js')
    if(serial!==sequence)return
-   await read(source,position,x=>select(books.indexOf(source),source.claims.concat(source.passages).indexOf(x)))
+   await read(source,position,x=>select(books.indexOf(source),source.claims.concat(source.passages).indexOf(x)),firstPage)
   }catch{
    if(serial!==sequence)return
    return unavailableEdition('The full page could not be matched to the archived PDF and source.')
@@ -1578,7 +1777,7 @@ async function render(requestedReview,tabScroll,passage){
   readKey=pageKey
  }
  if(!reflow){
-   $('coverage').disabled=false
+   $('coverage').disabled=firstPage
    $('coverage').setAttribute('aria-pressed','false')
  }
  if(args.compare==='1'&&reflow&&!$('articleReview')){
@@ -1610,15 +1809,11 @@ async function render(requestedReview,tabScroll,passage){
   return
  }
  const linked=s.phrase?s.phrase.split(',').map(Number):c.ids
- const rest=c.ids.filter(id=>!linked.includes(id))
- const row=id=>action(e(forClaim(b,c,terms[id],id).title),'data-witness="'+id+'"')
- const others=linked.filter(id=>id!==s.id),n=others.length+rest.length
  const judged=verdict(s.id,s.clause),open=['Needs review','Unreviewed'].includes(judged)
  const marks=anchors(s.id).filter(el=>!s.phrase||isSelected(el))
  $('content').innerHTML='<div id="proof">Checking expression packet…</div>'+
-  '<div class="verdict"><p role="status" id="referenceStatus">Checking the Lean reference…</p><p>'+(open?(judged==='Needs review'?'Marked as needing review: ':'')+'Nobody has judged in this browser whether it says the same as the text.':'Does it say the same as the text? '+e(judged)+'.')+'</p>'+action(open?'Confirm or dispute':'See or add a judgment','data-review')+'</div>'+
-  '<details id="witness" data-id="'+s.id+'" '+(n<7?'open':'')+(n?'':' hidden')+'><summary>'+(s.phrase&&others.length?'Also linked to the selected text · '+others.length:'Other Lean results here · '+n)+'</summary>'+others.map(row).join('')+
-  (rest.length?(others.length?'<h4>Elsewhere in this argument</h4>':'')+rest.map(row).join(''):'')+'</details>'+
+  '<details class="verdict"><summary>Check correspondence</summary><p role="status" id="referenceStatus">Checking the Lean reference…</p><p>'+(open?(judged==='Needs review'?'Marked as needing review: ':'')+'Nobody has judged in this browser whether it says the same as the text.':'Does it say the same as the text? '+e(judged)+'.')+'</p>'+action(open?'Confirm or dispute':'See or add a judgment','data-review')+'</details>'+
+  witness(linked).outerHTML+
   reportButton()+'<details class="about"><summary>What Lean covers in this statement</summary><p>'+e(c.scope)+'</p>'+action(reviewSummary(clauseRows())+' ↗','data-list')+'</details>'+idea+written()
  if(s.phrase){
   passagePreview(marks)
@@ -1694,6 +1889,7 @@ async function render(requestedReview,tabScroll,passage){
      // Preserve the packet text, including whitespace, when copying source.
      pre.innerHTML=leanMarkup(packet.lean,true)
      pre.setAttribute('aria-label','Lean source. Line numbers are relative to the excerpt.')
+     if(s.phrase)revealSource(marks[0])
     }
     return
    }
@@ -1785,12 +1981,36 @@ async function render(requestedReview,tabScroll,passage){
 document.title=config.name+' · Proof Atlas'
 document.querySelector('.division').textContent=config.name
 $('book').innerHTML=story.map((a,i)=>'<option value="'+i+'">'+e(part(i)+a.title)+'</option>').join('')
-$('book').onchange=event=>select(+event.target.value,0)
-$('search').onclick=find;$('review').onclick=reviews;$('close').onclick=()=>$('dialog').close()
-$('browse').onclick=()=>{
- modal('Contents · '+story[s.book].title,outline(true))
- $('modal').querySelector('.chosen')?.scrollIntoView({block:'center'})
+$('book').onchange=event=>{
+ const book=+event.target.value
+ if(s.format==='full')return change({book,claim:0,id:'',focus:'claim',format:'full'})
+ select(book,0)
 }
+$('search').onclick=find;$('review').onclick=reviews;$('close').onclick=()=>$('dialog').close()
+function browse(open){
+ const docked=s.mode==='geometry'&&!s.layout&&(!phone.matches||main.dataset.panel==='map')
+ main.classList.toggle('browsing',open&&!docked)
+ $('browse').setAttribute('aria-expanded',String(open&&!docked))
+ $('closeContents').hidden=!open||docked
+ if(open){
+  switchLeft(true)
+  $('outline').querySelector('.chosen')?.focus({preventScroll:true})
+ }else{
+  switchLeft(previousContents)
+  $('browse').focus({preventScroll:true})
+ }
+}
+$('closeContents').onclick=()=>browse(false)
+let previousContents=false
+$('browse').onclick=()=>{
+ const open=!main.classList.contains('browsing')
+ if(open)previousContents=$('left').classList.contains('contentsOnly')
+ browse(open)
+}
+document.addEventListener('click',ev=>{
+ if(!main.classList.contains('browsing')||ev.target.closest('#browse,#closeContents,#outline summary'))return
+ browse(false)
+},true)
 document.addEventListener('keydown',ev=>{if(!$('citationNotice')&&ev.key==='/'&&!ev.target.matches('input,textarea,select')){ev.preventDefault();find()}})
 document.addEventListener('click',ev=>{
  let el=ev.target.closest('button,a[data-pick]');if(!el)return
@@ -1799,6 +2019,10 @@ document.addEventListener('click',ev=>{
   ev.preventDefault()
  }
  let a=el.dataset
+ if('fullPaper'in a){
+  panel('article')
+  return change({mode:'article',format:'full',layout:'',explore:'',focus:'claim',route:'',view:'read'})
+ }
  if('coverageReport'in a)return coverageReport(b,s.claim,{modal,e,action})
  if('claimLink'in a){
   $('dialog').close()
@@ -1952,6 +2176,12 @@ document.addEventListener('click',ev=>{
  if('term'in a)openTerm(+a.term)
  if(a.enlarge)return resizePane(a.enlarge)
  if('mode'in a){
+  if(a.mode==='article'&&s.format==='full')return
+  if(s.format==='full'&&a.mode!=='article'){
+   const claim=nearbyClaim()
+   panel(a.mode==='geometry'?'map':'evidence')
+   return change({mode:a.mode,claim,id:b.claims[claim]?.ids[0]??'',format:'read',view:'lean',layout:'',focus:'claim',route:'',explore:''})
+  }
   if(phone.matches&&s.mode==='geometry'&&a.mode!=='article'&&!s.layout){
    panel(a.mode==='geometry'?'map':'evidence')
    return
@@ -1961,7 +2191,7 @@ document.addEventListener('click',ev=>{
    document.body.classList.remove('showTools','marked')
    showCoverage=false
    el.blur()
-   if(s.mode==='article'&&$('reader').querySelector('.legend'))paint()
+   if(s.mode==='article'&&$('reading').classList.contains('flow')&&$('reader').querySelector('.legend'))paint()
   }
   change({mode:a.mode,layout:'',explore:'',refs:'',fact:'',...(a.mode==='lean'&&s.mode==='article'?{view:'lean'}:{}),...(a.mode==='article'?{view:'read',route:'',clause:'',phrase:''}:{})})
  }
@@ -1986,7 +2216,10 @@ document.addEventListener('click',ev=>{
   else select(s.book,(s.claim+1)%(b.claims.length+b.passages.length))
  }
 })
-$('format').onclick=()=>change({format:$('reading').classList.contains('flow')?'pdf':'read',focus:'claim'})
+$('format').onclick=()=>{
+ if(s.format==='full')return select(s.book,nearbyClaim())
+ change({format:$('reading').classList.contains('flow')?'pdf':'read',focus:'claim'})
+}
 window.onhashchange=()=>{
  // A guide belongs to the manuscript that opened it.
  if($('dialog').open&&$('modal').querySelector('#roots,#continuity,#branches,#extrema,#foldSign'))$('dialog').close()
@@ -1995,3 +2228,4 @@ window.onhashchange=()=>{
 // Before this line a tap would have been lost.
 document.body.inert=false
 render()
+}

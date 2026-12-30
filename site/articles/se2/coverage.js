@@ -121,53 +121,9 @@ function annotate(tokens){
   mark.dataset.links=r.ids;mark.dataset.level=r.level
  }
 }
-// Curated source locations, never an assertion of semantic equivalence.
-// Index math in the checked statement only. Both the HTML and the full
-// expression packet must match. Never derive line numbers from URL input.
-const sourceLocations=new Map([
- ['2286934e62540551527e954a8ec274e774148c992ed05b5470c89422ccff03eb',{
-  packet:'6f3c3e5f33435c6abcf0f0c416f07069afddb88f9422757136b09b4c6a745513',
-  alternative:'0e902f00ec7f44624840f26b28dbe62dfcb5e95dfec0fca66f0e65bf3a9627a9',
-  math:{
-   0:['equation',[9,10,15],'Second derivative and factored square'],
-   1:['bounds',[12,13],'Root bounds'],
-   2:['sum',[13],'Sum of the roots'],
-   3:['product',[14],'Product of the roots'],
-   4:['zeros',[16,17],'Contrapositive for simple zeros'],
-   7:['still',[18],'Constant position'],
-   8:['position',[18],'Constant position']
-  }
- }],
- ['8867a0e0a3e5a8506cf21600247355032166b7a6f9a44432efd9c7d8011dda7e',{
-  packet:'63f0de4650a9041a93ce0b7f3b6b3b27a02f81ecf6ba2ca5eb08697b9b9e2deb',
-  math:{0:['clock',[6],'Embedding into the image'],2:['interior',[7,8,9,10],'Local regularity under a nonzero endpoint condition']}
- }],
- ['e09839ac960cde8bb9d75dbde38ea357b05573acc09f8977eea756729cb2ff4f',{
-  packet:'43582d0f99580da4f77b399e813a30e766a9c94d81a7dfe7da1d60938fe1f121',
-  math:{1:['positive',[4],'Interior projection'],5:['endpoint',[6],'Strict endpoint inequality under the stated condition'],6:['halfspace',[5],'Nonnegative endpoint projection']}
- }]
-])
 const locations=new WeakMap()
 export const sourceLocation=(mark,alternate=false)=>locations.get(mark)?.[alternate?1:0]
 export const sourceLocationFor=(mark,id)=>locations.get(mark)?.find(item=>item.id===id)
-function locateSources(statement,terms,htmlHash,sourceHash){
- if(sourceHash!=='6d3cffee6e81bcd0b40b734e9b7f52d7e0a58fdaa72af937e7982b764e09678e')return
- const entry=sourceLocations.get(htmlHash)
- if(!entry)return
- const formulas=statement.querySelectorAll('.math')
- for(const [index,[key,rows,label]] of Object.entries(entry.math)){
-  const mark=formulas[index]
-  const id=mark?.dataset.links?.split(',').map(Number).find(i=>terms[i]?.sha===entry.packet)
-  if(id===undefined)continue
-  mark.dataset.fragment=key
-  const targets=[{id,rows,label}]
-  if(key==='equation'&&entry.alternative){
-   const other=mark.dataset.links.split(',').map(Number).find(i=>terms[i]?.sha===entry.alternative)
-   if(other!==undefined)targets.push({id:other,rows:[4],label:'Unfactored square'})
-  }
-  locations.set(mark,targets)
- }
-}
 // The locator is only evaluated on demand. A saved URL names a rendered
 // formula, never trusted source rows. Recheck all its candidates on reopen.
 // The display joins two distinct Lean results. Both the manuscript fragment
@@ -422,7 +378,6 @@ export function annotateClaim(prose,c,terms,lines,edition=false,htmlHash,sourceH
  const statement=prose.firstElementChild
  const special=c.id==='thm:first'&&edition&&firstTime(statement,links)
  if(!cellClauses(statement,c,terms,htmlHash,sourceHash))annotate(special||align(statement,sourceTokens(lines,c.line,c.end),links))
- locateSources(statement,terms,htmlHash,sourceHash)
  riccati(statement,c,terms,htmlHash)
  if(c.correspondences&&c.proofs){
   prose.querySelectorAll('.proof').forEach((block,i)=>{

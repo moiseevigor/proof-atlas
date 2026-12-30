@@ -109,27 +109,6 @@ const decisions=new Map([
  ["86df93e9b7981fab0c45d56450feeade279d59167f6088a1df317853463507cb",["yes","The lower bounds on the period index and elliptic integral give e > 2."]],
  ["35464b663a82a06a6575a3dd99ef9c34a8d73e3824ab291f233ec33e2cb44dc1",["yes","Use the scaled relation for q and the positive factors to obtain q > e."]],
  ["627b78bfb56384612ff7681d47e076fd241d2ff754cc94e1b6fab4a49e911607",["part","Lean derives the inequality from noncriticality. The article takes it as the case assumption."]],
- ["ab8a44e61b87b39fd04f4f9a52aa855b36028f4745db29eceee7a06b5f8f99e0",["no","One limit point cannot establish the stated description of the entire boundary fiber."]],
- ["c8bfa0f42518ab07019451ad74440679556b76a55e8fdf0fbcb5f427c24b43be",["part","The local inverse is an ingredient. Moving a subarc to the origin also requires the rigid motion argument."]],
- ["e5aac4592b08a6f04b032b443ed46a983adb43be215ee6b191f3abf922bacf51",["yes","Restrict the arc and apply reversal to obtain a reversed cuspless arc."]],
- ["1b73269cfdc0168ad9fb0ee7a016e9e6a6d2f5af116f9111888bbb711e6991aa",["part","The common-time comparison yields the same bound on k. The integral identity is proved outside this line."]],
- ["affa54cca38b3b6f7662b191cb6b51f34ee6e3dd1c26b8d791d64d0e0275392a",["no","Interior absolute continuity is not the derivative bound or the limit at the initial endpoint."]],
- ["b6aaf04528c767cd1541e551e843f3f2c91af05782e18f8ac028dca837f6fc86",["part","Lean extracts a local inverse and injectivity. This line alone is weaker than a diffeomorphism."]],
- ["febb5416685a6dd1678c990d61174cdc8b039857a450721690ef6dcac42a3ee6",["part","The escape estimate yields a bound used for compactness. Subsequence convergence requires more."]],
- ["88bddda6d610530bfcffc702dbe91171014bd0d61f62fb354452f3f34a339f0e",["part","The integral estimate contributes to a bound. It does not give the convergent subsequence."]],
- ["069c5918eed8f6cc701ea84ba5f262c5ee45b040ec77128a8fd3e5c700cc83fd",["no","The selected component is a lower estimate. This sentence calls for the upper bound on the integral."]],
- ["481da6384edb9240578997767939e334382fb084ed99508befae558d9e84bfdc",["part","The return hypothesis excludes b = 0. The article takes that condition as the starting case for solving the equation."]],
- ["18cf8d200df59f907abf7bd77f8684eae60d6cda99ef73814d1362223e8cdcc0",["part","The chart result supplies interior regularity. The scaling identity is additional."]],
- ["dea6e25d7881535ef77404cf7baf99b3ec23b9f98f634fb553fbde220bd6a88f",["yes","Substitute q₀ = μ Wᵈ. Positivity of both factors gives q₀ > 0."]],
- ["1dbb28a786e6898ad96e6e3b4de585f6b98a9bbc78ffe2609faa94a13a5f4543",["yes","Substitute d = 4 E q₀ Dₖ. The four factors are positive, so d > 0."]],
- ["6ac59ea79a8e817fdb88eab552d4a91ec6dbea498eb34bd912751d787558acfe",["yes","Equality of endpoints for the two admissible edge arcs gives equality by injectivity."]],
- ["20fbb812c9634c2dad429e76d6a08c9d72dcfd003b4bb2a7f59026ef7951b298",["part","The inverse supplies a local sheet. The ball and half-ball description requires a chart argument."]],
- ["d07c6d5487aae1e6d9a9eeef022567b9d365c3c0c873124f069eae3ed942607b",["yes","Arc uniqueness forces equal initial data for the proposed distinct arcs, giving the contradiction."]],
- ["6ec68c4234f58907297435430b2a3b6d1b03207b9723a1e4c789dbaaa8ace239",["part","Classification yields invariants. Transport to a vertex uses the subsequent angle argument."]],
- ["ac838a4b1470942fc320ddf5efefdc161d85e1a17dab641795374752a3fba8f3",["part","The realization gives a vertex family. Dependence only on the two invariants requires further reasoning."]],
- ["1a3ca14574533f0a648175641c4981d11fe534c993b0220346f6f35d355e5e00",["part","The rotation formula covers one determinant. The second determinant needs its own calculation."]],
- ["1113c951af367c60b8262ec98fd7d5c54f2c43ec8848088439d8eb1e6cf71283",["no","The weighted identity relates two slopes. It does not give both explicit values at zero."]],
- ["c2e95145454153f8be971f2813f96969217321717faf9f0896505c7bab679a02",["yes","The corner inequality at j = 1 gives strict positivity of the right-hand side."]]
 ])
 
 // Search complete typed local conclusions even outside quoted article spans.

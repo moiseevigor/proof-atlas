@@ -21,7 +21,7 @@ Read a [Collatz family](https://proofatlas.dev/gallery/collatz/), check [42 as t
 Use Python 3.10 or later in a virtual environment. Install the PyPI distribution **lean-proof-atlas**. The command is `proof-atlas` and the Python import is `proof_atlas`.
 
 ~~~sh
-python -m pip install lean-proof-atlas==0.133.1
+python -m pip install lean-proof-atlas==0.134.0
 proof-atlas init admissions --example reversals
 proof-atlas check admissions
 proof-atlas serve admissions
