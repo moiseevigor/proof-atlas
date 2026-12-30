@@ -9,7 +9,7 @@ postcss([modules({generateScopedName: 'atlas_[local]',getJSON(){}})])
     const dir = 'build/pages/'
     fs.writeFileSync(dir+'page.css', result.css)
     const pages = fs.readdirSync(dir,{recursive:true}).filter(path=>path.endsWith('index.html'))
-    for(const file of ['page.css','page.js','study.js']){
+    for(const file of ['page.css','page.js','study.js','collatz.js']){
       const hash = require('node:crypto').createHash('sha256').update(fs.readFileSync(dir+file)).digest('hex').slice(0,12)
       const ref = new RegExp('"(/?)'+file.replace('.', '[.]')+'([?]v=[a-f0-9]+)?"','g')
       for(const path of pages){

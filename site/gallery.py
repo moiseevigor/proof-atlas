@@ -3,6 +3,7 @@ from html import escape
 from pathlib import Path
 import gzip
 import json
+from collatz import PASSAGES
 from public_reader import add_navigation, publish_studies
 from proof_atlas import project, starter
 from proof_atlas.lean import axiom_commands
@@ -139,7 +140,6 @@ def load_record(module):
 def edition(site, work, item):
     module = item["module"]
     record = load_record(module)
-    theorem = record["packet"]["name"]
     other, title, text, proof, scope, limit = FOLLOW_UPS[module]
     follow = load_record(other)
     slug = item["slug"]
@@ -152,7 +152,21 @@ def edition(site, work, item):
                  lead=item["example"], start=0, groups=[[0, item["label"], item["example"]],
                  [1, "Test the boundary", title]], statements=[statement, second])
     folder = work / slug
-    starter.build(paper, folder, formal={"result":record, "comparison":follow})
+    formal = {"result": record, "comparison": follow}
+    extra = ""
+    if slug == "collatz":
+        paper["groups"] = [[0, "Follow the orbit", title], [2, "Join walks", "A checkpoint"],
+                           [5, "Work backwards", "An odd family"]]
+        for number, passage in enumerate(PASSAGES, 3):
+            key = passage["id"]
+            paper["statements"].append(dict(passage, number=str(number)))
+            formal[key] = load_record(key)
+        extra = '<h2>From one orbit to an infinite family</h2><ol start="3">' + "".join(
+            f'<li><a href="reader/#book=0&amp;claim={i}">{entry["title"]}</a></li>'
+            for i, entry in enumerate(PASSAGES, 2)) + "</ol>"
+    sources = " · ".join(f'<a href="reader/lean/{r["module"]}.lean">{r["packet"]["name"]}</a>'
+                         for r in formal.values())
+    starter.build(paper, folder, formal=formal)
     detail = f"""<article class="note"><a href="/gallery/">← All atlases</a>
 <small>{item['name']} · {item['label']}</small><h1>{item['title']}</h1>
 <p>{item['question']}</p><p><strong>{item['text']}</strong></p>
@@ -162,7 +176,8 @@ def edition(site, work, item):
 <h2>{title}</h2><p>{text}</p><p>{proof}</p>
 <p><a class="comparison" href="reader/#book=0&amp;claim=1&amp;mode=geometry&amp;view=tree&amp;id=1&amp;route={follow['path']}">Inspect the second proof →</a></p>
 <details><summary>{item['challenge']}</summary><p>{item['answer']}</p></details>
-<p>Lean {record['version']} · <a href="reader/lean/{module}.lean">{theorem}</a> · <a href="reader/lean/{other}.lean">{follow["packet"]["name"]}</a> · <a href="{slug}.zip" download>Download edition</a></p>
+{extra}
+<p>Lean {record['version']} · {sources} · <a href="{slug}.zip" download>Download edition</a></p>
 <p><a href="{item['reference']}">{item['author']} ↗</a></p>
 <section class="bistro nextTask"><div><small>Bistro Research · Next question</small>
 <h2>{NEXT_TASK[slug]}</h2>

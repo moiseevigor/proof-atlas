@@ -1,5 +1,6 @@
 """Navigation for the hosted editions only. Leave standalone exports portable."""
 from pathlib import Path
+from html import escape
 import shutil
 import json
 from proof_atlas import project, starter
@@ -16,6 +17,11 @@ def add_navigation(site, path, study=None, claim=None):
     if not study:
         links += '<a class="atlas_note" href="../">Problem</a>'
     assets = ""
+    if path == "gallery/collatz/reader":
+        shutil.copyfile(ROOT / "collatz.js", site / "collatz.js")
+        atlas = json.loads((reader.parent / "atlas.json").read_text())
+        routes = escape(json.dumps([dict(path=t["path"], dep=t["dep"]) for t in atlas]))
+        assets += f'<script type="module" src="/collatz.js" data-orbit="{routes}"></script>'
     if study:
         book = json.loads((reader.parent / "books.json").read_text())[0]
         term, = book["claims"][claim]["ids"]

@@ -2,7 +2,7 @@
 
 [Browse public editions](https://proofatlas.dev/gallery/) or [suggest one on GitHub](https://github.com/moiseevigor/proof-atlas/issues/new).
 
-The first three notes cover a family of Collatz orbits, an integer witness for 42, and a necessary residue condition for twin primes. Each mathematical edition contains two compiled results. The second follows an odd Collatz step, changes one cube, or shows a composite endpoint. Both results link directly to the selected occurrence in the reader. The diagrams are illustrations. The full problem pages live in the [Bistro Research gallery](https://bistroresearch.com/gallery). No account or API key is needed to read the public editions.
+The first three notes cover a family of Collatz orbits, an integer witness for 42, and a necessary residue condition for twin primes. Collatz has seven compiled results, including a walk composition lemma, an exact calculation from 12 and a family of odd starts. The other two notes each have two results. The diagrams are illustrations. The full problem pages live in the [Bistro Research gallery](https://bistroresearch.com/gallery). No account or API key is needed to read the public editions.
 
 The homepage and gallery share the same seven entries. Hosted readers have a Gallery link that works on a direct visit. The four science readers let you change a weighting, a hypothetical count, an interval width or a measurement error. These browser calculations illustrate sensitivity. The proof link always selects the original archived theorem. Changing a control leaves the claim and downloadable edition unchanged.
 

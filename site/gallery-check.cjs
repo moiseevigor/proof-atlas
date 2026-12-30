@@ -59,7 +59,7 @@ async function check(){
       assert.deepEqual((await data.json()).map(row=>row.name),names)
       await page.locator('a.readArticle').click()
       await page.waitForSelector('#articleReview[data-ready]')
-      assert.equal(await page.locator('.pair').count(),2)
+      assert.equal(await page.locator('.pair').count(),slug==='collatz'?7:2)
       assert.equal(await page.getAttribute('#leanTab','aria-pressed'),'false')
       await page.click('#leanTab')
       await page.waitForSelector('.statements')
@@ -76,6 +76,35 @@ async function check(){
         assert.equal(await page.locator('.atlas_note').evaluate(a=>a.href),url)
         await page.locator('.atlas_return').click()
         assert.equal(page.url(),base+'gallery/')
+      }
+    }
+    const orbitURL = base+'gallery/collatz/reader/'
+    for (const width of [1280,390]) {
+      await page.setViewportSize({width,height:900})
+      await page.goto(orbitURL)
+      await page.waitForSelector('#articleReview[data-ready]')
+      const orbit = page.locator('.atlas_orbit')
+      assert.equal(await orbit.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true)
+      const output = orbit.locator('output')
+      assert.match(await output.innerText(),/Step 5 of 9.*16 ÷ 2 = 8/)
+      await orbit.locator('input[type=range]').press('ArrowLeft')
+      assert.match(await output.innerText(),/Step 4 of 9.*3 × 5/)
+      for (const [n,total] of [[1,0],[21,7],[27,111],[32,5]]) {
+        await orbit.getByRole('button',{name:String(n),exact:true}).click()
+        assert.ok((await output.innerText()).includes('of '+total+' '))
+      }
+      await orbit.locator('input[type=number]').fill('85')
+      await orbit.getByText('Trace',{exact:true}).click()
+      assert.match(await output.innerText(),/Step 1 of 9/)
+      const paths = await page.locator('.atlas_proofRoute').evaluateAll(links=>links.map(a=>a.href))
+      assert.equal(paths.length,7)
+      await orbit.getByText('Dependencies of the proof for 12').click()
+      await page.getByText('Selected result',{exact:true}).first().waitFor()
+      assert.match(await page.locator('body').innerText(),/twelveReachesOne/)
+      for (const url of paths) {
+        await page.goto(url)
+        await page.waitForSelector('#finder .termTree')
+        assert.equal(new URL(page.url()).hash,new URL(url).hash)
       }
     }
     // The same binder name h occurs in several branches. Check complete
