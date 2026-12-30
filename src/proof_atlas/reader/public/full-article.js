@@ -37,14 +37,17 @@ export function insertArticle({article,book,index,terms,review,sheet,toc,rows,wi
  results.append(...toc.childNodes)
  const contents=document.createElement('ol')
  contents.className='sectionList'
- toc.append(tabs,contents,results)
+ const list=document.createElement('div')
+ list.className='outlineScroll'
+ list.append(contents,results)
+ toc.append(tabs,list)
  const [sectionsTab,resultsTab]=tabs.children
  function select(resultsMode){
   results.hidden=!resultsMode
   contents.hidden=resultsMode
   sectionsTab.setAttribute('aria-pressed',String(!resultsMode))
   resultsTab.setAttribute('aria-pressed',String(resultsMode))
-  toc.scrollTop=0
+  list.scrollTop=0
  }
  sectionsTab.onclick=()=>select(false)
  resultsTab.onclick=()=>select(true)
@@ -72,7 +75,7 @@ export function insertArticle({article,book,index,terms,review,sheet,toc,rows,wi
  }
  function reveal(){
   const target=results.hidden?active:results.querySelector('[aria-current]')
-  toc.scrollTop=target?target.getBoundingClientRect().top-toc.getBoundingClientRect().top+toc.scrollTop-toc.clientHeight*.35:0
+  list.scrollTop=target?target.getBoundingClientRect().top-list.getBoundingClientRect().top+list.scrollTop-list.clientHeight*.35:0
  }
  function addTarget(key,row,prose,page){
   const target={row,prose,key}
@@ -132,7 +135,7 @@ export function insertArticle({article,book,index,terms,review,sheet,toc,rows,wi
  download.textContent='Download article links · JSON'
  download.href=URL.createObjectURL(new Blob([JSON.stringify(model)],{type:'application/json'}))
  download.download=book.file.replace(/\.tex$/,'-links.json')
- toc.append(download)
+ list.append(download)
  sheet.addEventListener('click',ev=>{
   const a=ev.target.closest('a')
   if(!a||ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return

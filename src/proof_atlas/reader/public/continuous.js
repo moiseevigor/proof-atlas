@@ -655,7 +655,9 @@ export async function pairedReader(books,terms,config,args,loadFacts){
    if(ev.key==='Escape'&&pdf.open){ev.stopImmediatePropagation();pdf.open=false;pdf.firstChild.focus()}
   })
  }
+ const loading=get('readerLoading')
  document.body.replaceChildren(header,shell)
+ if(loading)document.body.append(loading)
  document.body.classList.add('paired')
  const side=get('side'),toc=get('toc'),sheet=shell.querySelector('.sheets')
  const leanTab=get('leanTab')
@@ -708,7 +710,7 @@ export async function pairedReader(books,terms,config,args,loadFacts){
  function proofRecord(item,id){
   const entry=document.createElement('details')
   entry.dataset.term=id
-  entry.innerHTML='<summary>'+e(terms[id].name)+'</summary><pre>Checking source…</pre><button hidden>Show proof</button><small hidden></small>'
+  entry.innerHTML='<summary><span>'+e(terms[id].name).replace(/[._]/g,'$&<wbr>')+'</span></summary><pre>Checking source…</pre><button hidden>Show proof</button><small hidden></small>'
   const pre=entry.querySelector('pre'),button=entry.querySelector('button'),note=entry.querySelector('small')
   pre.before(note)
   note.className='proofGuide'
@@ -960,7 +962,8 @@ export async function pairedReader(books,terms,config,args,loadFacts){
  filter.onchange=()=>{
   for(const item of rows)item.link.hidden=!!filter.value&&item.claim.kind!==filter.value
   for(const heading of toc.querySelectorAll('h4'))heading.hidden=!rows.some(item=>item.heading===heading&&!item.link.hidden)
-  toc.scrollTop=0
+  const scroller=toc.querySelector(".outlineScroll")||toc
+  scroller.scrollTop=0
  }
  let section,heading
  const rows=claims.map((claim,j)=>{
@@ -1322,7 +1325,7 @@ export async function pairedReader(books,terms,config,args,loadFacts){
   const item=rows[j]
   if(!item)return
   save()
-  if(route.dep!=null){delete route.dep;showDependencies(null)}
+  if(!fromPyramid&&route.dep!=null){delete route.dep;showDependencies(null)}
   ++ticket
   clearMarks()
   pyramidTarget=fromPyramid&&space.classList.contains('large')?item:null
@@ -1654,7 +1657,7 @@ export async function pairedReader(books,terms,config,args,loadFacts){
  if(initial)navigate(firstKey||'title-block-header',false)
  else land(item,mark,reviewing||sourceNode(args.node)?top(item.row):undefined)
 
- if(args.geometry==='1')await sidebar('geometry')
+ if(args.geometry==='1'||(args.geometry==='wide'&&matchMedia('(min-width:951px)').matches))await sidebar('geometry')
  ready=true
  shell.dataset.ready='true'
  save()

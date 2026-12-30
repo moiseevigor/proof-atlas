@@ -4,5 +4,5 @@ requires-python = ">=3.10"
 
 [[package]]
 name = "lean-proof-atlas"
-version = "0.134.0"
+version = "0.134.1"
 source = { editable = "." }

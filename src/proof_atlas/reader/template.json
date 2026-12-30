@@ -5,6 +5,7 @@
   "KaTeX-LICENSE.txt",
   "PDFjs-LICENSE.txt",
   "app.js",
+  "start.js",
   "alignment.js",
   "inferences.js",
   "continuous.js",

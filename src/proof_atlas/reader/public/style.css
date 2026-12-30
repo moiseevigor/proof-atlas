@@ -7625,14 +7625,21 @@
   background: #f4f6fa;
 }
 
-.se2_atlas #atlasReader.paired #articleReview #toc {
-  scroll-padding-top: 68px;
+.se2_atlas #atlasReader.paired #articleReview #toc:not([hidden]):has(.outlineTabs) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 16px 0 0;
+}
+.se2_atlas #atlasReader.paired #articleReview #toc .outlineScroll {
+  overflow: auto;
+  padding: 0 10px 16px;
+  scroll-padding-top: 48px;
 }
 .se2_atlas #atlasReader.paired #articleReview #toc .outlineTabs {
   display: flex;
-  position: sticky;
-  top: 0;
-  z-index: 2;
+  flex: none;
+  margin-inline: 10px;
   padding: 4px;
   background: #e8eef6;
   border-radius: 10px;
@@ -7648,8 +7655,8 @@
   color: #174e94;
   box-shadow: 0 1px 3px rgba(24, 56, 102, 0.1411764706);
 }
-.se2_atlas #atlasReader.paired #articleReview #toc .outlineTabs ~ div select {
-  top: 44px;
+.se2_atlas #atlasReader.paired #articleReview #toc .outlineScroll select {
+  top: 0;
 }
 .se2_atlas #atlasReader.paired #articleReview #toc ol {
   list-style: none;
@@ -7679,8 +7686,102 @@
   font-size: 12px;
   margin-bottom: 1px;
 }
-.se2_atlas #atlasReader.paired #articleReview #toc > a {
+.se2_atlas #atlasReader.paired #articleReview #toc .outlineScroll > a {
   display: block;
   padding: 18px 10px;
   font: 13px system-ui;
+}
+
+/* Reserve the viewport until the selected passage has been typeset. */
+#atlasReader[aria-busy=true] > :not(#readerLoading, noscript) {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+#atlasReader[aria-busy=true] #articleReview :is(.comparisonPaper, .statements) {
+  transition: none;
+}
+
+#readerLoading {
+  position: fixed;
+  inset: 0;
+  background: white;
+  color: #47576a;
+  font: 500 14px/1.5 system-ui;
+  padding: 18px 4vw;
+  z-index: 9999;
+}
+
+#readerLoading span {
+  display: block;
+  border-bottom: 1px solid #e4e9f0;
+  padding-bottom: 16px;
+}
+
+#readerLoading div {
+  margin: 42px auto;
+  width: min(100%, 680px);
+  height: 55vh;
+  background: linear-gradient(#e7ecf3 0 0) 0 0/65% 28px no-repeat, repeating-linear-gradient(#f0f3f7 0 13px, transparent 13px 32px) 0 62px/100% 100% no-repeat;
+}
+
+@media (min-width: 851px) {
+  .se2_atlas #atlasReader.paired:not(.articleOnly) #articleReview .sheets {
+    /* Keep the reader's 3vw margins and 1300px measure. Scale the gutter
+       by the inverse golden ratio, limiting its size on wide screens. */
+    --pair-gap: min(48px, calc(max(3vw, (100vw - 1300px) / 2) * .618034));
+  }
+  .se2_atlas #atlasReader.paired:not(.articleOnly) #articleReview :is(.pair:not([hidden]), .articleText) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--pair-gap);
+  }
+}
+/* A docked sidebar is already part of the layout. Give the article equal
+   space on both sides, without charging the sheet for the sidebar again. */
+@media (min-width: 951px) {
+  .se2_atlas #atlasReader.paired:not(.articleOnly) #articleReview #side:not([hidden]) + .sheets {
+    --pair-gap: min(3vw, 48px);
+    padding-inline: var(--pair-gap);
+  }
+}
+.se2_atlas #atlasReader.paired #articleReview .statements {
+  padding-inline: clamp(12px, 1.2vw, 20px);
+}
+
+.se2_atlas #atlasReader.paired #articleReview details[data-term] > summary {
+  display: flex;
+  gap: 0.45em;
+  align-items: baseline;
+}
+
+.se2_atlas #atlasReader.paired #articleReview details[data-term] > summary::-webkit-details-marker {
+  display: none;
+}
+
+.se2_atlas #atlasReader.paired #articleReview details[data-term] > summary::before {
+  content: "";
+  flex: none;
+  border-block: 0.32em solid transparent;
+  border-left: 0.52em solid currentColor;
+}
+
+.se2_atlas #atlasReader.paired #articleReview details[data-term][open] > summary::before {
+  transform: rotate(90deg);
+}
+
+@media (min-width: 851px) {
+  #readerLoading.withLean div {
+    width: min(94vw, 1300px);
+    max-width: 100%;
+    background: linear-gradient(#e7ecf3 0 0) 0 0/34% 28px no-repeat, repeating-linear-gradient(#f0f3f7 0 13px, transparent 13px 32px) 0 62px/49% 100% no-repeat, repeating-linear-gradient(#e9edf4 0 12px, transparent 12px 36px) 96% 22px/39% 85% no-repeat, linear-gradient(#f7f8fa 0 0) right top/48% 100% no-repeat;
+  }
+}
+@media (min-width: 851px) and (max-width: 1200px) {
+  .se2_atlas #atlasReader.paired #articleReview .leanStatement {
+    padding-inline-start: 7px;
+    border-inline-start-width: 3px;
+  }
+}
+.se2_atlas #atlasReader.paired #articleReview .statements pre {
+  text-wrap: pretty;
 }
