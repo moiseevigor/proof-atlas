@@ -1325,7 +1325,7 @@ export async function pairedReader(books,terms,config,args,loadFacts){
   const item=rows[j]
   if(!item)return
   save()
-  if(route.dep!=null){delete route.dep;showDependencies(null)}
+  if(!fromPyramid&&route.dep!=null){delete route.dep;showDependencies(null)}
   ++ticket
   clearMarks()
   pyramidTarget=fromPyramid&&space.classList.contains('large')?item:null

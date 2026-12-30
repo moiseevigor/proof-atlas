@@ -92,6 +92,21 @@ async function check(){
     await page.click('.outlineTabs button:first-child')
     assert.ok(await page.locator('#toc .outlineScroll').evaluate(list =>
       list.getBoundingClientRect().top >= list.previousElementSibling.getBoundingClientRect().bottom))
+    // Looking down on the pyramid places the root at the canvas center.
+    await page.click('#geometryTab')
+    await page.click('#edges')
+    await page.waitForSelector('#dependencies .depCenter')
+    await page.click('#expand')
+    await page.click('#flat')
+    const previousDependency = await page.textContent('.depCenter code')
+    await page.locator('#graph').click()
+    await page.waitForSelector('#space.large.dependenciesOpen .depCenter code',{timeout:3000})
+    assert.equal(new URLSearchParams(new URL(page.url()).hash.slice(1)).get('node'),'root')
+    assert.notEqual(await page.textContent('.depCenter code'),previousDependency)
+    await page.goBack()
+    await page.waitForFunction(name =>
+      document.querySelector('#space.large.dependenciesOpen .depCenter code')?.textContent === name,
+      previousDependency)
     await page.setViewportSize({width:1280,height:840})
     for(const url of links){
       await page.goto(url)
