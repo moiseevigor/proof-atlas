@@ -7685,3 +7685,83 @@
   padding: 18px 10px;
   font: 13px system-ui;
 }
+/* Reserve the viewport until the selected passage has been typeset. */
+#atlasReader[aria-busy=true] > :not(#readerLoading, noscript) {
+  visibility: hidden;
+  pointer-events: none;
+}
+#atlasReader[aria-busy=true] #articleReview :is(.comparisonPaper, .statements) {
+  transition: none;
+}
+#readerLoading {
+  position: fixed;
+  inset: 0;
+  background: white;
+  color: #47576a;
+  font: 500 14px/1.5 system-ui;
+  padding: 18px 4vw;
+  z-index: 9999;
+}
+#readerLoading span {
+  display: block;
+  border-bottom: 1px solid #e4e9f0;
+  padding-bottom: 16px;
+}
+#readerLoading div {
+  margin: 42px auto;
+  width: min(100%, 680px);
+  height: 55vh;
+  background:
+    linear-gradient(#e7ecf3 0 0) 0 0 / 65% 28px no-repeat,
+    repeating-linear-gradient(#f0f3f7 0 13px, transparent 13px 32px) 0 62px / 100% 100% no-repeat;
+}
+@media (min-width:851px) {
+  .se2_atlas #atlasReader.paired:not(.articleOnly) #articleReview .sheets {
+    padding-inline: max(1.65vw, (100% - 1580px) / 2);
+    --pair-gap: clamp(18px, 1.8vw, 32px);
+  }
+  .se2_atlas #atlasReader.paired:not(.articleOnly) #articleReview :is(.pair:not([hidden]), .articleText) {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: var(--pair-gap);
+  }
+}
+.se2_atlas #atlasReader.paired #articleReview .statements {
+  padding-inline: clamp(12px, 1.2vw, 20px);
+}
+.se2_atlas #atlasReader.paired #articleReview details[data-term] > summary {
+  display: flex;
+  gap: .45em;
+  align-items: baseline;
+}
+.se2_atlas #atlasReader.paired #articleReview details[data-term] > summary::-webkit-details-marker {
+  display: none;
+}
+.se2_atlas #atlasReader.paired #articleReview details[data-term] > summary::before {
+  content: '';
+  flex: none;
+  border-block: .32em solid transparent;
+  border-left: .52em solid currentColor;
+}
+.se2_atlas #atlasReader.paired #articleReview details[data-term][open] > summary::before {
+  transform: rotate(90deg);
+}
+@media (min-width:851px) {
+  #readerLoading.withLean div {
+    width: min(96vw, 1580px);
+    max-width: 100%;
+    background:
+      linear-gradient(#e7ecf3 0 0) 0 0 / 34% 28px no-repeat,
+      repeating-linear-gradient(#f0f3f7 0 13px, transparent 13px 32px) 0 62px / 49% 100% no-repeat,
+      repeating-linear-gradient(#e9edf4 0 12px, transparent 12px 36px) 96% 22px / 39% 85% no-repeat,
+      linear-gradient(#f7f8fa 0 0) right top / 48% 100% no-repeat;
+  }
+}
+@media (min-width:851px) and (max-width:1200px) {
+  .se2_atlas #atlasReader.paired #articleReview .leanStatement {
+    padding-inline-start: 7px;
+    border-inline-start-width: 3px;
+  }
+}
+.se2_atlas #atlasReader.paired #articleReview .statements pre {
+  text-wrap: pretty;
+}

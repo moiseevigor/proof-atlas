@@ -655,7 +655,9 @@ export async function pairedReader(books,terms,config,args,loadFacts){
    if(ev.key==='Escape'&&pdf.open){ev.stopImmediatePropagation();pdf.open=false;pdf.firstChild.focus()}
   })
  }
+ const loading=get('readerLoading')
  document.body.replaceChildren(header,shell)
+ if(loading)document.body.append(loading)
  document.body.classList.add('paired')
  const side=get('side'),toc=get('toc'),sheet=shell.querySelector('.sheets')
  const leanTab=get('leanTab')
@@ -709,7 +711,7 @@ export async function pairedReader(books,terms,config,args,loadFacts){
  function proofRecord(item,id){
   const entry=document.createElement('details')
   entry.dataset.term=id
-  entry.innerHTML='<summary>'+e(terms[id].name)+'</summary><pre>Checking source…</pre><button hidden>Show proof</button><small hidden></small>'
+  entry.innerHTML='<summary><span>'+e(terms[id].name).replace(/[._]/g,'$&<wbr>')+'</span></summary><pre>Checking source…</pre><button hidden>Show proof</button><small hidden></small>'
   const pre=entry.querySelector('pre'),button=entry.querySelector('button'),note=entry.querySelector('small')
   pre.before(note)
   note.className='proofGuide'

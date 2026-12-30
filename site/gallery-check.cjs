@@ -61,6 +61,18 @@ async function check(){
       assert.equal(await page.getAttribute('#geometryTab','aria-pressed'),String(width>950))
       await page.waitForSelector('[data-fragment="proof-step-9"].chosenMark')
     }
+    // Long declaration names should use the first line beside their disclosure marker.
+    await page.setViewportSize({width:1074,height:820})
+    await page.goto(base+'se2/#book=2&claim=29&id=1451&node=lean')
+    const declaration = page.locator('#articleReview[data-ready] .pair[data-claim="29"] details[data-term="1451"][open] summary')
+    await declaration.waitFor()
+    assert.equal(await page.locator('#readerLoading').count(),0)
+    assert.equal(await declaration.textContent(),'SE2Inverse.Separatrix.signed_region_chart_analytic')
+    assert.ok(await declaration.evaluate(el => {
+      const label = el.querySelector('span')
+      return label.offsetTop - el.offsetTop < parseFloat(getComputedStyle(el).lineHeight)
+        && el.scrollWidth <= el.clientWidth
+    }))
     await page.setViewportSize({width:1280,height:840})
     for(const url of links){
       await page.goto(url)

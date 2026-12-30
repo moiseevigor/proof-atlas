@@ -1,8 +1,11 @@
 <!doctype html>
 <html lang="en" class="se2_atlas">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="data:,"><link rel="stylesheet" href="katex.min.css"><title>Proof Atlas</title><link rel="stylesheet" href="style.css"><link rel="preload" href="read/index.json.gz" as="fetch" crossorigin><link rel="preload" href="atlas.config.json" as="fetch" crossorigin>
-<body id="atlasReader" inert>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="katex.min.css"><title>Proof Atlas</title><link rel="stylesheet" href="style.css?v=stable1"><link rel="preload" href="read/index.json.gz" as="fetch" crossorigin><link rel="preload" href="atlas.config.json" as="fetch" crossorigin>
+<link rel="modulepreload" href="app.js">
+<body id="atlasReader" aria-busy="true">
+<div id="readerLoading" role="status"><span>Opening article…</span><div aria-hidden="true"></div></div>
+<noscript><style>#readerLoading { display:none }</style>Enable JavaScript to read the interactive article.</noscript>
 <header><strong><svg width="26" height="26" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 2 2 23l13 5 13-5zM15 2v26M2 23l13-5 13 5M8 13l7 3 7-3"/></svg> Proof Atlas</strong><span class="division"></span><select id="book" aria-label="Select manuscript"></select>
 <button id="restorePane" hidden title="Restore both panes (Esc)">Restore</button><nav id="modes" aria-label="Reading mode"><button data-mode="article">Read</button><button id="compare">Compare</button><button data-mode="geometry">Investigate</button><button data-mode="lean">Lean</button></nav>
 <button id="search">Find <kbd>/</kbd></button></header>
@@ -25,4 +28,4 @@
 <aside aria-label="Lean evidence" id="evidence"><button id="dismissPeek" aria-label="Close Lean preview">Close ×</button><div id="step"></div><div id="figureTabs" class="tabs" role="tablist" aria-label="Evidence" hidden><button role="tab" id="tabProof" aria-controls="content">Proof</button><button role="tab" id="tabVisual" aria-controls="figure">Visual</button></div><div id="content"></div><div id="figure" role="tabpanel" aria-labelledby="tabVisual" hidden></div></aside>
 </main>
 <dialog id="dialog" aria-labelledby="modalTitle"><div class="bar"><h2 id="modalTitle"></h2><button id="close">Close</button></div><div id="modal"></div></dialog>
-<script type="module" src="app.js" data-index-hash="3299844182677b724d0302d3dc4dc9149c46b65f24b021ae7de3525cf89d839a"></script></html>
+<script type="module" src="start.js" data-index-hash="3299844182677b724d0302d3dc4dc9149c46b65f24b021ae7de3525cf89d839a"></script></html>
