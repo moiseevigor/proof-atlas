@@ -69,7 +69,8 @@ class ModuleTest(unittest.TestCase):
         self.assertEqual(
             hashlib.sha256(json.dumps(upstream, sort_keys=True).encode()).hexdigest()[:12], "ca11668b129e"
         )
-        self.assertEqual(len(atlas.template()["files"]), 115)
+        self.assertIn("start.js", atlas.template()["files"])
+        self.assertEqual(len(atlas.template()["files"]), 116)
         bodies = {key: (self.data / key).read_bytes() for key in atlas.INDEX}
         atlas.check(rows, bodies.__getitem__)
         bodies["books.json"] += b" "
