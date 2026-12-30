@@ -73,6 +73,25 @@ async function check(){
       return label.offsetTop - el.offsetTop < parseFloat(getComputedStyle(el).lineHeight)
         && el.scrollWidth <= el.clientWidth
     }))
+    // With both panels docked the article should have equal gutters.
+    await page.setViewportSize({width:1512,height:840})
+    await page.click('#contentsTab')
+    await page.waitForFunction(() => {
+      const sheet = document.querySelector('#articleReview .sheets')
+      const row = sheet.querySelector('.pair[data-claim="29"]')
+      const paper = row.querySelector('.comparisonPaper').getBoundingClientRect()
+      const lean = row.querySelector('.statements').getBoundingClientRect()
+      const left = sheet.getBoundingClientRect().left
+      const gap = lean.left - paper.right
+      return gap > 0 && Math.abs(paper.left - left - gap) <= 1
+        && Math.abs(left + sheet.clientWidth - lean.right - gap) <= 1
+        && sheet.scrollWidth === sheet.clientWidth
+    })
+    await page.click('.outlineTabs button:last-child')
+    await page.waitForSelector('#toc select')
+    await page.click('.outlineTabs button:first-child')
+    assert.ok(await page.locator('#toc .outlineScroll').evaluate(list =>
+      list.getBoundingClientRect().top >= list.previousElementSibling.getBoundingClientRect().bottom))
     await page.setViewportSize({width:1280,height:840})
     for(const url of links){
       await page.goto(url)

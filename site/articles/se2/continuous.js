@@ -963,7 +963,8 @@ export async function pairedReader(books,terms,config,args,loadFacts){
  filter.onchange=()=>{
   for(const item of rows)item.link.hidden=!!filter.value&&item.claim.kind!==filter.value
   for(const heading of toc.querySelectorAll('h4'))heading.hidden=!rows.some(item=>item.heading===heading&&!item.link.hidden)
-  toc.scrollTop=0
+  const scroller=toc.querySelector(".outlineScroll")||toc
+  scroller.scrollTop=0
  }
  let section,heading
  const rows=claims.map((claim,j)=>{

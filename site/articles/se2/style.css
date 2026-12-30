@@ -7626,14 +7626,21 @@
   background: #f4f6fa;
 }
 
-.se2_atlas #atlasReader.paired #articleReview #toc {
-  scroll-padding-top: 68px;
+.se2_atlas #atlasReader.paired #articleReview #toc:not([hidden]):has(.outlineTabs) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 16px 0 0;
+}
+.se2_atlas #atlasReader.paired #articleReview #toc .outlineScroll {
+  overflow: auto;
+  padding: 0 10px 16px;
+  scroll-padding-top: 48px;
 }
 .se2_atlas #atlasReader.paired #articleReview #toc .outlineTabs {
   display: flex;
-  position: sticky;
-  top: 0;
-  z-index: 2;
+  flex: none;
+  margin-inline: 10px;
   padding: 4px;
   background: #e8eef6;
   border-radius: 10px;
@@ -7649,8 +7656,8 @@
   color: #174e94;
   box-shadow: 0 1px 3px rgba(24, 56, 102, 0.1411764706);
 }
-.se2_atlas #atlasReader.paired #articleReview #toc .outlineTabs ~ div select {
-  top: 44px;
+.se2_atlas #atlasReader.paired #articleReview #toc .outlineScroll select {
+  top: 0;
 }
 .se2_atlas #atlasReader.paired #articleReview #toc ol {
   list-style: none;
@@ -7680,7 +7687,7 @@
   font-size: 12px;
   margin-bottom: 1px;
 }
-.se2_atlas #atlasReader.paired #articleReview #toc > a {
+.se2_atlas #atlasReader.paired #articleReview #toc .outlineScroll > a {
   display: block;
   padding: 18px 10px;
   font: 13px system-ui;
@@ -7724,6 +7731,14 @@
   .se2_atlas #atlasReader.paired:not(.articleOnly) #articleReview :is(.pair:not([hidden]), .articleText) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--pair-gap);
+  }
+}
+/* A docked sidebar is already part of the layout. Give the article equal
+   space on both sides, without charging the sheet for the sidebar again. */
+@media (min-width:951px) {
+  .se2_atlas #atlasReader.paired:not(.articleOnly) #articleReview #side:not([hidden]) + .sheets {
+    --pair-gap: min(3vw, 48px);
+    padding-inline: var(--pair-gap);
   }
 }
 .se2_atlas #atlasReader.paired #articleReview .statements {
