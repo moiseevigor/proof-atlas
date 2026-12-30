@@ -1,0 +1,336 @@
+{
+ "schema": "ProofAtlas/2",
+ "name": "SE(2)",
+ "key": "se2",
+ "lean": "4.33.1",
+ "guides": true,
+ "references": true,
+ "preferred": [
+  "least_stationary_time",
+  "first_sheet_Q_pos",
+  "symmetric_far_field_count"
+ ],
+ "levels": {
+  "thm:first": "Partial · cut formula assumed"
+ },
+ "pins": {
+  "axioms": "efc0e73464bbb70896381071336421d180e483be7590f55b8254dafaeeb215c5",
+  "guides": "d7c730f1b8cf76453b74a6c1643e68435594f8160709ade399baf23cb1d2fcf7"
+ },
+ "intro": {
+  "title": "Three questions about one endpoint map",
+  "lead": "Fix an initial covector and a positive travel time. The exponential map returns a position and heading. Differentiate it, restrict it to critical sources, then invert it.",
+  "links": [
+   [
+    "heilbronn.html",
+    "Sixteen points · Does a witness prove optimality?"
+   ],
+   [
+    "scope.html#rewrite",
+    "Why does rewriting an inequality work?"
+   ],
+   [
+    "scope.html",
+    "Which assumption? · Trace two uses in a positivity proof"
+   ],
+   [
+    "induction.html",
+    "Induction · Which proof uses the hypothesis?"
+   ],
+   [
+    "midpoint.html",
+    "SE(2) · Why four equations matter"
+   ]
+  ]
+ },
+ "notes": {
+  "marker": "The page marker uses nearby typesetting coordinates, within two lines of the source for this collection.",
+  "axioms": "Eleven imported modules were missing from the archive, so a full import was unavailable.",
+  "references": "This includes the two assembled counts."
+ },
+ "story": [
+  {
+   "title": "Conjugate times",
+   "question": "When does the endpoint map lose rank?",
+   "lead": "Start a rotating geodesic at the identity. Its initial phase and modulus fix a path. A conjugate time occurs when a nonzero variation of the source leaves the endpoint unchanged to first order. The first paper locates those times. The next asks where their endpoints lie.",
+   "start": 3,
+   "groups": [
+    [
+     0,
+     "From the Jacobian to a slope",
+     "The reduced determinant is affine in a squared Jacobi sine. Its zero condition gives a height between zero and one on each admissible bracket. Invert that height to obtain the phase u. A product identity turns the derivative estimate into a square, so the branch cannot move more slowly than the imposed phase."
+    ],
+    [
+     2,
+     "One crossing, one first time",
+     "Fold the travelling phase onto [0,K]. Its speed is at most one. On the first bracket the inverse phase u grows strictly faster in the interval sense, even if the slopes agree at isolated points. The end signs force a meeting. The sign chart excludes earlier roots. Multiply the unique scaled root by 2k to recover time."
+    ],
+    [
+     4,
+     "Count the roots in each cell",
+     "Apply the crossing argument on both signed brackets. Check the gap separately and use a half-open cell so an endpoint is never counted twice. At the critical collision two bracket descriptions can indicate one root. The number of distinct times and the order of a zero answer different questions."
+    ],
+    [
+     6,
+     "What survives after many turns?",
+     "The velocity repeats while the endpoint drifts. Separating this drift gives a polynomial in the period index with periodic coefficients. The leading profile locates late roots. Near its exceptional phase the next terms decide their order."
+    ]
+   ]
+  },
+  {
+   "title": "The conjugate locus",
+   "question": "What shape do the critical endpoints form?",
+   "lead": "Send the critical times from the first paper through the endpoint map. A zero of the determinant locates a critical source. To understand the image we must also know how the kernel meets the critical set. This separates smooth folds from the more delicate edge cases.",
+   "start": 4,
+   "groups": [
+    [
+     0,
+     "Find the kernel",
+     "First variation pairs endpoint motion with the terminal momentum. The angular directions pair to zero and the time direction pairs to one. Any variation with zero endpoint motion therefore has zero time component. This reduces the transversality test to fixed time."
+    ],
+    [
+     3,
+     "Why the open sheet folds",
+     "Evaluate the derivative of the determinant along the kernel. The identity isolates a polynomial Q. An exact positivity certificate and the first-bracket inequalities give its sign. The formal transversality result has a narrower scope than the full local normal form."
+    ],
+    [
+     5,
+     "Edges and the exceptional point",
+     "The sign test changes on boundary strata. Follow the edge equations separately, then inspect the exceptional modulus where the rank drops further. An open-sheet argument alone cannot classify this point."
+    ],
+    [
+     7,
+     "Assemble the patches",
+     "Place each piece in a half-angle chart. Slope estimates distinguish points in one patch. Comparing different patches requires separate boundary and incidence arguments."
+    ],
+    [
+     12,
+     "Continue to later sheets",
+     "The same parametrization can be indexed by the cell. Leading terms give eventual signs. Their uniformity matters near a boundary, where taking the index large at a fixed point is insufficient."
+    ],
+    [
+     15,
+     "Intersect sheets by levels",
+     "Fix the target angles and encode candidate sheets by levels of a scalar function. Its derivative reduces the number of possible intersections to a question about extrema."
+    ],
+    [
+     19,
+     "Control the limiting regimes",
+     "Near small modulus and short arcs, a change of scale resolves branches that collapse in the original coordinates. Follow the compactness assumptions before transporting any bound back to the full chart."
+    ],
+    [
+     26,
+     "Resolve corners and flips",
+     "The two endpoint cosines can vanish together. Separate the corner estimates from the complementary chart. Local signs alone do not supply a uniform global count."
+    ],
+    [
+     30,
+     "Where the count remains conditional",
+     "A sign condition controls the number of positive-level roots. The assertion of two maxima remains a conjecture. The incidence argument uses it as an assumption, so a checked implication cannot close the global question."
+    ],
+    [
+     35,
+     "Check the auxiliary estimates",
+     "These projections and bounds supply sign information for the preceding charts. Read each with its own range of variables."
+    ]
+   ]
+  },
+  {
+   "title": "Geodesic counts",
+   "question": "How many different sources reach one target?",
+   "lead": "Reverse the map. A target fixes position and heading, but several covectors and travel times can lead there. Count all positive-time sources, including those past the cut. Separate winding classes before asking which of these paths minimize.",
+   "start": 0,
+   "groups": [
+    [
+     0,
+     "Three ways to count",
+     "The rotating count grows like 4R/L* on the stated rays. A full normal fiber also contains other winding classes. The asymptotic, the winding classification and the directional regimes have different hypotheses."
+    ],
+    [
+     3,
+     "Invert the endpoint map",
+     "Split displacement into full periods and a residual arc. Off the seam, one scalar coordinate determines the remaining data. Bound the period index, then check whether the scalar root is regular."
+    ],
+    [
+     8,
+     "Control a generic ray",
+     "The limiting profile describes the interior. Endpoint monotonicity prevents additional roots escaping through the ends. Together they give the eventual integer count."
+    ],
+    [
+     11,
+     "Restore the missing seam",
+     "On the symmetric ray the transverse coordinate may vanish. Dividing by it would discard an entire family. The short and long branches restore its contribution and explain why the leading coefficient survives."
+    ],
+    [
+     21,
+     "Separate the windings",
+     "Prove finiteness for the rotating sources, then follow the lifted heading. The oscillating and separatrix strata need their own existence and exclusion tests."
+    ],
+    [
+     32,
+     "Find the threshold window",
+     "A threshold source minimizes the level within a restricted chart. Along a regular radial level the Hessian test controls stationary curvature. Turning that local test into a fiber count requires the complete graph and boundary hypotheses."
+    ],
+    [
+     41,
+     "Order competing travel times",
+     "Compare the action on branches reaching the same endpoint. The nine-source interval is a multiplicity statement. It does not by itself identify a minimizing branch or establish full-map regularity."
+    ],
+    [
+     47,
+     "Test dilation and its obstruction",
+     "A dilation changes both the level and the travel time. Follow the derivative estimates to see where monotonicity holds and where the obstruction arises."
+    ],
+    [
+     53,
+     "Approach the boundary",
+     "At the limiting direction the drift changes scale. The boundary chart replaces the generic asymptotic before the source classes are recombined."
+    ],
+    [
+     58,
+     "Change direction and reverse",
+     "Spatial negation and source reversal relate targets. Keep the heading convention and the sign of rotation visible when moving between charts."
+    ],
+    [
+     61,
+     "Handle special headings",
+     "At zero or half-turn heading the generic inverse degenerates. Separate axes and pure orientations before counting the remaining scalar roots."
+    ]
+   ]
+  }
+ ],
+ "tour": [
+  [
+   0,
+   0
+  ],
+  [
+   0,
+   1
+  ],
+  [
+   0,
+   2
+  ],
+  [
+   0,
+   3
+  ],
+  [
+   0,
+   4
+  ],
+  [
+   0,
+   6
+  ],
+  [
+   1,
+   1
+  ],
+  [
+   1,
+   2
+  ],
+  [
+   1,
+   3
+  ],
+  [
+   1,
+   4
+  ],
+  [
+   1,
+   5
+  ],
+  [
+   1,
+   7
+  ],
+  [
+   1,
+   16
+  ],
+  [
+   1,
+   32
+  ],
+  [
+   2,
+   3
+  ],
+  [
+   2,
+   5
+  ],
+  [
+   2,
+   10
+  ],
+  [
+   2,
+   12
+  ],
+  [
+   2,
+   0
+  ],
+  [
+   2,
+   1
+  ],
+  [
+   2,
+   39
+  ],
+  [
+   2,
+   44
+  ]
+ ],
+ "steps": {
+  "lem:identities": "The derivative of f₁/c has a definite sign wherever the quotient exists. Work between successive zeros of c. Together with the other two quotient identities this orders the possible endpoints of the bracket.",
+  "lem:riccati": "The product fixes the scale of the two terms in the derivative. Their common sign prevents cancellation. The arithmetic–geometric mean inequality now forces |u′| ≥ 1. Its equality case explains why the strict crossing argument needs more than a weak slope bound.",
+  "lem:crossing": "Replace the phase by distance to the nearest multiple of 2K. That distance is 1-Lipschitz. Subtract it from the increasing branch. The difference is strictly increasing on intervals and changes sign at the ends. That is the whole existence and uniqueness argument.",
+  "thm:first": "There are two jobs. The sign chart rules out positive roots before p₀. On the bracket, the expanding branch meets the folded travelling phase once. That meeting gives the least root. The factor 2k converts it into physical time.",
+  "thm:cells": "One crossing on each closed bracket usually gives two distinct times. At the critical modulus and exceptional phase both brackets point to 2nK. Count that time once, even though its zero has order four.",
+  "thm:floquet": "One period translates the geodesic without changing its velocity. Differentiating n copies of that translation gives two columns linear in n. Their determinant is at most quadratic. When the leading coefficient vanishes, the lower terms decide the asymptotics.",
+  "lem:first-variation": "A variation of the initial covector at fixed energy pairs to zero with terminal momentum. A change of final time pairs to one under the normalization. These two identities let us read time from the endpoint variation.",
+  "prop:kernel": "A vector in the kernel produces zero endpoint variation. Pair it with terminal momentum. Both angular terms disappear, leaving exactly the time component. That component must vanish.",
+  "thm:fold-identity": "The kernel is now confined to fixed time. Differentiate the determinant in that direction and separate factors of known sign. The remaining sign question is encoded in Q.",
+  "thm:fold": "The inequalities place the open sheet inside the certificate domain. There the expansion has positive sign. Use the kernel identity to recover transversality. The separate step to a local normal form is still outside the recorded Lean coverage.",
+  "thm:edges": "At the Maxwell edge the phase column disappears. At the half-period edge, the modulus column contains the difference e − q. When that difference also vanishes, the corank changes. This is why the interior fold argument cannot simply be continued through the edge.",
+  "prop:atlas": "Choose one patch and write its image in half-angle coordinates. Symmetries recover the other patches. Keep the edges separate when identifying where the charts meet.",
+  "prop:level": "Hold the target fixed. Each admissible slope determines continuous data, but a sheet index must be an integer. The preimage problem therefore becomes a count of intersections with horizontal integer levels.",
+  "conj:two-maxima": "A sign test gives a conditional count for levels at least one. Check where the test is known, what happens at level zero and what would order the two peaks.",
+  "prop:inverse": "Fix the final heading and choose the initial slope z. Away from the seam, the transverse equation determines the modulus. The longitudinal displacement left after a residual arc must be a whole number of period drifts. Test N(z) for integrality and admissibility.",
+  "prop:cellbounds": "A full turn contributes one drift. The residual arc can change the total displacement only within the stated bounds. These inequalities limit the integers that must be tested.",
+  "thm:generic": "The profile controls the middle of the domain. Monotonicity on the two tails prevents extra crossings near the ends. Count integer levels only after both estimates are in place.",
+  "prop:seam": "The off-seam formula divided by the transverse component. Restore its zero set by solving the two possible residual arcs separately and checking where their endpoint descriptions agree.",
+  "thm:main": "For unequal endpoint heights, use the generic count. On the symmetric ray the off-seam count misses an equally important family. Add the zero-transverse solutions before taking the leading coefficient.",
+  "thm:winding": "Keep track of the lifted heading. The rotating contribution at winding zero stays finite. For the stated far-field targets, each nonzero winding contributes a single oscillating source. A finite rotating count can coexist with a countably infinite full fiber.",
+  "thm:threshold-fold-window": "Restrict the threshold function to a fixed radial level. Positive curvature at a stationary point gives local control. A count for the entire fiber also needs the global level graph and its boundary exclusions.",
+  "prop:nine-source-interval": "Follow the line (u, 3, 3/4). At the first fold a pair is born. Between the two critical values the zero-winding total is nine. The period-by-period table shows which pair changed. Count a critical source only once at the boundary."
+ },
+ "review": {
+  "conjugate_times_se2.tex": {
+   "file": "review/conjugate_times_se2-review.pdf",
+   "sha256": "fa11ff7850177624a168edb2a2f14b5540d45d2c58c454584f413e8840aab90a",
+   "source": "69d016b9c5f96c98ac0fc534838f99af7d8c05095c53c8a3a1a5dfbd0b2f694d",
+   "inputs": "ceec830094a2672e53bfcbad6d20834a7cbbfc4396a3c8bd6df8a9b4c2d33fb3"
+  },
+  "first_caustic_se2.tex": {
+   "file": "review/first_caustic_se2-review.pdf",
+   "sha256": "eb50c7512a0ce96edc617bb6fcd0467d41e82b0ffb2185aa4fbbbf3b142e941d",
+   "source": "e9065a352b303960117241373817571653b7a00011860aa3004d1e1c8b164405",
+   "inputs": "ceec830094a2672e53bfcbad6d20834a7cbbfc4396a3c8bd6df8a9b4c2d33fb3"
+  },
+  "inversion_counts_se2.tex": {
+   "file": "review/inversion_counts_se2-review.pdf",
+   "sha256": "39476bdebbd69e728cb1c4b8ac6832b2da00193c93ee31ff4f739788a6ba71dc",
+   "source": "a0024f75503afecda69ac4287fd079f62bf2a2289237240174026bff6269c4e3",
+   "inputs": "ceec830094a2672e53bfcbad6d20834a7cbbfc4396a3c8bd6df8a9b4c2d33fb3"
+  }
+ }
+}

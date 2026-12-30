@@ -1,0 +1,14 @@
+{
+  "A": [
+    "The variable passed to E in the theorem statement.",
+    "The proof of the old inequality supplied as the last argument to Eq.mp."
+  ],
+  "B": [
+    "The variable supplied to ε on the left of ε(0) < ε(K) in the source proposition of Eq.mp.",
+    "The variable supplied to ε on the right of that same proposition. Look inside ε itself, outside its argument K."
+  ],
+  "C": [
+    "The variable passed to eps_strictMono while establishing the local inequality.",
+    "The variable passed to ε itself in ε(K) on the right of the source proposition of Eq.mp."
+  ]
+}

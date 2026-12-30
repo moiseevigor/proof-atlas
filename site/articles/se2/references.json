@@ -1,0 +1,2788 @@
+{
+ "works": {
+  "AgrachevBarilariBoscain2020": {
+   "authors": "A. Agrachev, D. Barilari, U. Boscain",
+   "title": "A Comprehensive Introduction to Sub-Riemannian Geometry",
+   "venue": "Cambridge University Press",
+   "year": 2020,
+   "url": "https://doi.org/10.1017/9781108677325"
+  },
+  "ArnoldGivental1990Symplectic": {
+   "authors": "V. I. Arnol'd, A. B. Givental'",
+   "title": "Symplectic Geometry",
+   "venue": "Dynamical Systems IV, Springer, 1–136",
+   "year": 1990,
+   "url": "https://www.maths.ed.ac.uk/~aar/papers/arnold6.pdf"
+  },
+  "Bernstein1915": {
+   "authors": "S. Bernstein",
+   "title": "Sur la représentation des polynômes positifs",
+   "venue": "Soobshcheniya Kharʹkovskogo Matematicheskogo Obshchestva (2) 14, 227–228",
+   "year": 1915
+  },
+  "DLMF": {
+   "authors": "NIST",
+   "title": "Digital Library of Mathematical Functions, Chapters 19 (Elliptic Integrals) and 22 (Jacobian Elliptic Functions)",
+   "venue": "online reference, updated in place",
+   "year": 2026,
+   "url": "https://dlmf.nist.gov/"
+  },
+  "Farouki2012": {
+   "authors": "R. T. Farouki",
+   "title": "The Bernstein polynomial basis: a centennial retrospective",
+   "venue": "Computer Aided Geometric Design 29, 379–419",
+   "year": 2012,
+   "url": "https://doi.org/10.1016/j.cagd.2012.03.001"
+  },
+  "Handelman1988": {
+   "authors": "D. Handelman",
+   "title": "Representing polynomials by positive linear functions on compact convex polyhedra",
+   "venue": "Pacific Journal of Mathematics 132, 35–62",
+   "year": 1988,
+   "url": "https://doi.org/10.2140/pjm.1988.132.35"
+  },
+  "ItohKiyohara2021": {
+   "authors": "J. Itoh, K. Kiyohara",
+   "title": "The structure of the conjugate locus of a general point on ellipsoids and certain Liouville manifolds",
+   "venue": "Arnold Mathematical Journal 7, 31–90",
+   "year": 2021,
+   "url": "https://doi.org/10.1007/s40598-020-00153-9"
+  },
+  "Milnor1965": {
+   "authors": "J. W. Milnor",
+   "title": "Topology from the Differentiable Viewpoint",
+   "venue": "University Press of Virginia",
+   "year": 1965
+  },
+  "MoiseevSachkov2010Maxwell": {
+   "authors": "I. Moiseev, Yu. L. Sachkov",
+   "title": "Maxwell strata in sub-Riemannian problem on the group of motions of a plane",
+   "venue": "ESAIM: Control, Optimisation and Calculus of Variations 16, 380–399",
+   "year": 2010,
+   "url": "https://doi.org/10.1051/cocv/2009004"
+  },
+  "Sachkov2008Elastic": {
+   "authors": "Yu. L. Sachkov",
+   "title": "Maxwell strata in the Euler elastic problem",
+   "venue": "Journal of Dynamical and Control Systems 14, 169–234",
+   "year": 2008,
+   "url": "https://doi.org/10.1007/s10883-008-9039-7"
+  },
+  "Sachkov2010Conjugate": {
+   "authors": "Yu. L. Sachkov",
+   "title": "Conjugate and cut time in the sub-Riemannian problem on the group of motions of a plane",
+   "venue": "ESAIM: Control, Optimisation and Calculus of Variations 16, 1018–1039",
+   "year": 2010,
+   "url": "https://doi.org/10.1051/cocv/2009031"
+  },
+  "Sachkov2011CutLocus": {
+   "authors": "Yu. L. Sachkov",
+   "title": "Cut locus and optimal synthesis in the sub-Riemannian problem on the group of motions of a plane",
+   "venue": "ESAIM: Control, Optimisation and Calculus of Variations 17, 293–321",
+   "year": 2011,
+   "url": "https://doi.org/10.1051/cocv/2010005"
+  },
+  "SajiUmeharaYamada2008": {
+   "authors": "K. Saji, M. Umehara, K. Yamada",
+   "title": "A_k singularities of wave fronts",
+   "venue": "arXiv preprint, version 4",
+   "year": 2008,
+   "url": "https://arxiv.org/abs/0804.0701v4"
+  },
+  "VanDenDriesMiller1996Geometric": {
+   "authors": "L. van den Dries, C. Miller",
+   "title": "Geometric categories and o-minimal structures",
+   "venue": "Duke Mathematical Journal 84, 497–540",
+   "year": 1996,
+   "url": "https://doi.org/10.1215/S0012-7094-96-08416-1"
+  },
+  "WangKuBravoDoddoli2026": {
+   "authors": "Y. Wang, S. Ku, A. Bravo-Doddoli",
+   "title": "Metric lines in the special Euclidean group on the plane",
+   "venue": "Involve 19, 471–490",
+   "year": 2026,
+   "url": "https://doi.org/10.2140/involve.2026.19.471"
+  }
+ },
+ "facts": [
+  {
+   "id": "DLMF.s19.2",
+   "kind": "source",
+   "work": "DLMF",
+   "place": "§19.2",
+   "uses": [
+    {
+     "book": 0,
+     "claim": 1,
+     "part": "proof",
+     "line": 390,
+     "quote": "From (…), <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mi>r</mi><mo mathvariant=\"normal\" lspace=\"0em\" rspace=\"0em\">′</mo></msup><mo>=</mo><mo stretchy=\"false\">(</mo><mn>1</mn><mo>−</mo><msup><mi>k</mi><mn>2</mn></msup><mo stretchy=\"false\">)</mo><msup><mi>z</mi><mo mathvariant=\"normal\" lspace=\"0em\" rspace=\"0em\">′</mo></msup><mi mathvariant=\"normal\">/</mi><msup><mi mathvariant=\"sans-serif\">D</mi><mn>2</mn></msup></mrow></semantics></math></span> and <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>r</mi><mo stretchy=\"false\">(</mo><mn>1</mn><mo>−</mo><mi>r</mi><mo stretchy=\"false\">)</mo><mo stretchy=\"false\">(</mo><mn>1</mn><mo>−</mo><msup><mi>k</mi><mn>2</mn></msup><mi>r</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mo stretchy=\"false\">(</mo><mn>1</mn><mo>−</mo><msup><mi>k</mi><mn>2</mn></msup><msup><mo stretchy=\"false\">)</mo><mn>2</mn></msup><mi>z</mi><mo stretchy=\"false\">(</mo><mn>1</mn><mo>−</mo><mi>z</mi><mo stretchy=\"false\">)</mo><mi mathvariant=\"normal\">/</mi><msup><mi mathvariant=\"sans-serif\">D</mi><mn>3</mn></msup></mrow></semantics></math></span>, so <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi mathvariant=\"normal\">∣</mi><msup><mi>r</mi><mo mathvariant=\"normal\" lspace=\"0em\" rspace=\"0em\">′</mo></msup><mi mathvariant=\"normal\">∣</mi><mo>≥</mo><mn>2</mn><msqrt><mrow><mi>r</mi><mo stretchy=\"false\">(</mo><mn>1</mn><mo>−</mo><mi>r</mi><mo stretchy=\"false\">)</mo><mo stretchy=\"false\">(</mo><mn>1</mn><mo>−</mo><msup><mi>k</mi><mn>2</mn></msup><mi>r</mi><mo stretchy=\"false\">)</mo></mrow></msqrt></mrow></semantics></math></span>; and <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mi>u</mi><mo mathvariant=\"normal\" lspace=\"0em\" rspace=\"0em\">′</mo></msup><mo>=</mo><msup><mi>r</mi><mo mathvariant=\"normal\" lspace=\"0em\" rspace=\"0em\">′</mo></msup><mi mathvariant=\"normal\">/</mi><mo fence=\"true\" stretchy=\"true\" minsize=\"1.2em\" maxsize=\"1.2em\">(</mo><mn>2</mn><msqrt><mrow><mi>r</mi><mo stretchy=\"false\">(</mo><mn>1</mn><mo>−</mo><mi>r</mi><mo stretchy=\"false\">)</mo><mo stretchy=\"false\">(</mo><mn>1</mn><mo>−</mo><msup><mi>k</mi><mn>2</mn></msup><mi>r</mi><mo stretchy=\"false\">)</mo></mrow></msqrt><mo fence=\"true\" stretchy=\"true\" minsize=\"1.2em\" maxsize=\"1.2em\">)</mo></mrow></semantics></math></span> [§19.2(ii)], which gives <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi mathvariant=\"normal\">∣</mi><msup><mi>u</mi><mo mathvariant=\"normal\" lspace=\"0em\" rspace=\"0em\">′</mo></msup><mi mathvariant=\"normal\">∣</mi><mo>≥</mo><mn>1</mn></mrow></semantics></math></span> and, on writing <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi mathvariant=\"normal\">∣</mi><msub><mi>T</mi><mn>1</mn></msub><mi mathvariant=\"normal\">∣</mi><mo>+</mo><mi mathvariant=\"normal\">∣</mi><msub><mi>T</mi><mn>2</mn></msub><mi mathvariant=\"normal\">∣</mi><mo>−</mo><mn>2</mn><msqrt><mrow><mi mathvariant=\"normal\">∣</mi><msub><mi>T</mi><mn>1</mn></msub><msub><mi>T</mi><mn>2</mn></msub><mi mathvariant=\"normal\">∣</mi></mrow></msqrt></mrow></semantics></math></span> as a square, the last identity.",
+     "cited": "§19.2(ii)"
+    },
+    {
+     "book": 1,
+     "claim": 19,
+     "part": "proof",
+     "line": 1322,
+     "quote": "… The defining elliptic integrals give <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>Q</mi><mn>0</mn></msub><mo>=</mo><mi>z</mi><mi>J</mi><mo stretchy=\"false\">(</mo><mi>z</mi><mo separator=\"true\">;</mo><msub><mi mathvariant=\"normal\">Φ</mi><mn>0</mn></msub><mo separator=\"true\">,</mo><msub><mi mathvariant=\"normal\">Φ</mi><mn>1</mn></msub><mo stretchy=\"false\">)</mo></mrow></semantics></math></span> and <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>L</mi><mo stretchy=\"false\">(</mo><mi>z</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mi>z</mi><mi mathvariant=\"normal\">ℓ</mi><mo stretchy=\"false\">(</mo><mi>z</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span>, with <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi mathvariant=\"normal\">ℓ</mi><mo stretchy=\"false\">(</mo><mn>0</mn><mo stretchy=\"false\">)</mo><mo>=</mo><mi>π</mi></mrow></semantics></math></span> [Section 19.2].",
+     "cited": "§19.2"
+    },
+    {
+     "book": 1,
+     "claim": 25,
+     "part": "proof",
+     "line": 1779,
+     "quote": "For <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>η</mi><mo>&lt;</mo><mi>π</mi><mi mathvariant=\"normal\">/</mi><mn>2</mn></mrow></semantics></math></span>, the integral definitions [Section 19.2] give <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><semantics><mrow><mi>a</mi><mo>−</mo><mi mathvariant=\"normal\">Δ</mi><msub><mi>E</mi><mo>∗</mo></msub><mo>=</mo><mn>2</mn><mo stretchy=\"false\">(</mo><mn>1</mn><mo>−</mo><mi>m</mi><mo stretchy=\"false\">)</mo><msubsup><mo>∫</mo><mn>0</mn><mi>η</mi></msubsup><mfrac><mrow><msup><mrow><mi>tan</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mi>u</mi></mrow><msqrt><mrow><mn>1</mn><mo>−</mo><mi>m</mi><msup><mrow><mi>sin</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mi>u</mi></mrow></msqrt></mfrac><mtext> </mtext><mi>d</mi><mi>u</mi><mo>&gt;</mo><mn>0</mn><mo separator=\"true\">,</mo></mrow></semantics></math></span> by differentiation and equality at <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>η</mi><mo>=</mo><mn>0</mn></mrow></semantics></math></span>.",
+     "cited": "§19.2"
+    },
+    {
+     "book": 1,
+     "claim": 30,
+     "part": "proof",
+     "line": 2520,
+     "quote": "The defining integral makes <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>L</mi></mrow></semantics></math></span> strictly increasing, with limits <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>0</mn></mrow></semantics></math></span> and <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo>+</mo><mi mathvariant=\"normal\">∞</mi></mrow></semantics></math></span> at <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>0</mn></mrow></semantics></math></span> and <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn></mrow></semantics></math></span> [Sections 19.2, 19.12].",
+     "cited": "§§19.2, 19.12"
+    },
+    {
+     "book": 2,
+     "claim": 42,
+     "part": "proof",
+     "line": 3339,
+     "quote": "… Here both labels must lie on that same branch, parametrized by <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ν</mi></mrow></semantics></math></span>. The standard elliptic derivatives [Sections 19.2 and 19.4], with parameter <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>m</mi><mo>=</mo><msup><mi>k</mi><mn>2</mn></msup></mrow></semantics></math></span>, give, on writing <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>J</mi><mo>=</mo><mn>2</mn><mi>ν</mi><mi>E</mi><mo>+</mo><mi>E</mi><mo stretchy=\"false\">(</mo><mi>α</mi><mo>∣</mo><mi>m</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span>, …",
+     "cited": "§§19.2 and 19.4"
+    },
+    {
+     "book": 2,
+     "claim": 45,
+     "part": "proof",
+     "line": 3796,
+     "quote": "From the defining integrals [Equations 19.2.4–19.2.8], <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><semantics><mrow><mi>B</mi><mo stretchy=\"false\">(</mo><mi>α</mi><mo separator=\"true\">,</mo><mi>m</mi><mo stretchy=\"false\">)</mo><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mi>α</mi></msubsup><mfrac><mrow><mi>m</mi><msup><mrow><mi>sin</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mi>t</mi></mrow><msqrt><mrow><mn>1</mn><mo>−</mo><mi>m</mi><msup><mrow><mi>sin</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mi>t</mi></mrow></msqrt></mfrac><mtext> </mtext><mi>d</mi><mi>t</mi><mo separator=\"true\">,</mo><mspace width=\"2em\"/><msub><mi mathvariant=\"normal\">∂</mi><mi>m</mi></msub><mfrac><mrow><mi>m</mi><msup><mrow><mi>sin</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mi>t</mi></mrow><msqrt><mrow><mn>1</mn><mo>−</mo><mi>m</mi><msup><mrow><mi>sin</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mi>t</mi></mrow></msqrt></mfrac><mo>=</mo><mfrac><mrow><msup><mrow><mi>sin</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mi>t</mi><mo stretchy=\"false\">(</mo><mn>2</mn><mo>−</mo><mi>m</mi><msup><mrow><mi>sin</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mi>t</mi><mo stretchy=\"false\">)</mo></mrow><mrow><mn>2</mn><mo stretchy=\"false\">(</mo><mn>1</mn><mo>−</mo><mi>m</mi><msup><mrow><mi>sin</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mi>t</mi><msup><mo stretchy=\"false\">)</mo><mrow><mn>3</mn><mi mathvariant=\"normal\">/</mi><mn>2</mn></mrow></msup></mrow></mfrac><mo>≥</mo><mn>0.</mn></mrow></semantics></math></span>",
+     "cited": "Equations 19.2.4–19.2.8"
+    },
+    {
+     "book": 2,
+     "claim": 47,
+     "part": "proof",
+     "line": 4000,
+     "quote": "<span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><semantics><mrow><mfrac><mrow><mi>d</mi><mo stretchy=\"false\">(</mo><mi>T</mi><mi mathvariant=\"normal\">/</mi><mi>s</mi><mo stretchy=\"false\">)</mo></mrow><mrow><mi>d</mi><mi>s</mi></mrow></mfrac><mo>=</mo><mo>−</mo><mfrac><mrow><mi>ϵ</mi><mtext> </mtext><mn>2</mn><mi>I</mi></mrow><mrow><mi>c</mi><msqrt><mi>m</mi></msqrt><mtext> </mtext><msup><mi>s</mi><mn>2</mn></msup></mrow></mfrac><mi mathvariant=\"normal\">.</mi></mrow></semantics></math></span> The defining elliptic derivatives [Sections 19.2 and 19.4] give <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>j</mi><mi>t</mi></msub><mo>=</mo><mi>p</mi></mrow></semantics></math></span> and <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>j</mi><mi>m</mi></msub><mo>=</mo><mi>c</mi><mi>F</mi><mo stretchy=\"false\">(</mo><mi>α</mi><mo>∣</mo><mi>m</mi><mo stretchy=\"false\">)</mo><mi mathvariant=\"normal\">/</mi><mn>2</mn></mrow></semantics></math></span>, with the other variable fixed.",
+     "cited": "§§19.2 and 19.4"
+    }
+   ],
+   "says": "Definitions of the elliptic integrals of the first, second and third kind, F, E and Π, and of the complete integrals K and E.",
+   "read": "DLMF page, version 1.2.9 of 2026-12-15"
+  },
+  {
+   "id": "DLMF.s19.4",
+   "kind": "source",
+   "work": "DLMF",
+   "place": "§19.4",
+   "uses": [
+    {
+     "book": 0,
+     "claim": 0,
+     "part": "proof",
+     "line": 322,
+     "quote": "Its side of <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>2</mn><mi>n</mi><mi>K</mi></mrow></semantics></math></span> follows from <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>α</mi><mn>1</mn></msub><mo stretchy=\"false\">(</mo><mn>2</mn><mi>n</mi><mi>K</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mo stretchy=\"false\">(</mo><mo>−</mo><mn>1</mn><msup><mo stretchy=\"false\">)</mo><mi>n</mi></msup><mn>2</mn><mi>n</mi><mo stretchy=\"false\">(</mo><mi>K</mi><mo>−</mo><mn>2</mn><mi>E</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span>, read off from (…) with <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0</mn></mrow></semantics></math></span>, <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>c</mi><mo>=</mo><mo stretchy=\"false\">(</mo><mo>−</mo><mn>1</mn><msup><mo stretchy=\"false\">)</mo><mi>n</mi></msup></mrow></semantics></math></span>, <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>d</mi><mo>=</mo><mn>1</mn></mrow></semantics></math></span>, <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ϵ</mi><mo>=</mo><mn>2</mn><mi>n</mi><mi>E</mi></mrow></semantics></math></span>, since <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>2</mn><mi>E</mi><mo>−</mo><mi>K</mi></mrow></semantics></math></span> decreases strictly from <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>π</mi><mi mathvariant=\"normal\">/</mi><mn>2</mn></mrow></semantics></math></span> to <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo>−</mo><mi mathvariant=\"normal\">∞</mi></mrow></semantics></math></span> on <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>k</mi><mo>&lt;</mo><mn>1</mn></mrow></semantics></math></span> (<span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>d</mi><mi>K</mi><mi mathvariant=\"normal\">/</mi><mi>d</mi><mi>k</mi><mo>&gt;</mo><mn>0</mn></mrow></semantics></math></span> and <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>d</mi><mi>E</mi><mi mathvariant=\"normal\">/</mi><mi>d</mi><mi>k</mi><mo>=</mo><mo stretchy=\"false\">(</mo><mi>E</mi><mo>−</mo><mi>K</mi><mo stretchy=\"false\">)</mo><mi mathvariant=\"normal\">/</mi><mi>k</mi><mo>&lt;</mo><mn>0</mn></mrow></semantics></math></span> [§19.4]; this is [Proposition 11.5]), so that <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>K</mi><mo>−</mo><mn>2</mn><mi>E</mi></mrow></semantics></math></span> has the sign of <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>k</mi><mo>−</mo><msub><mi>k</mi><mn>0</mn></msub></mrow></semantics></math></span>.",
+     "cited": "§19.4"
+    },
+    {
+     "book": 2,
+     "claim": 8,
+     "part": "proof",
+     "line": 752,
+     "quote": "The standard derivative identity [Section 19.4] is <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><semantics><mrow><msub><mi>L</mi><mi>m</mi></msub><mo stretchy=\"false\">(</mo><mi>m</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mfrac><mrow><mn>2</mn><mi>E</mi><mo stretchy=\"false\">(</mo><mi>m</mi><mo stretchy=\"false\">)</mo></mrow><mrow><mn>1</mn><mo>−</mo><mi>m</mi></mrow></mfrac><mo>&gt;</mo><mn>0.</mn></mrow></semantics></math></span> Hence the profile curvature at either maximum is <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo>−</mo><mn>2</mn><msub><mi>L</mi><mi>m</mi></msub><mo stretchy=\"false\">(</mo><msub><mi>m</mi><mo>∗</mo></msub><mo stretchy=\"false\">)</mo><mi mathvariant=\"normal\">/</mi><msubsup><mi>L</mi><mo>∗</mo><mn>2</mn></msubsup></mrow></semantics></math></span>.",
+     "cited": "§19.4"
+    },
+    {
+     "book": 2,
+     "claim": 75,
+     "part": "statement",
+     "line": 752,
+     "quote": "The standard derivative identity [Section 19.4] is <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><semantics><mrow><msub><mi>L</mi><mi>m</mi></msub><mo stretchy=\"false\">(</mo><mi>m</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mfrac><mrow><mn>2</mn><mi>E</mi><mo stretchy=\"false\">(</mo><mi>m</mi><mo stretchy=\"false\">)</mo></mrow><mrow><mn>1</mn><mo>−</mo><mi>m</mi></mrow></mfrac><mo>&gt;</mo><mn>0.</mn></mrow></semantics></math></span> Hence the profile curvature at either maximum is <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo>−</mo><mn>2</mn><msub><mi>L</mi><mi>m</mi></msub><mo stretchy=\"false\">(</mo><msub><mi>m</mi><mo>∗</mo></msub><mo stretchy=\"false\">)</mo><mi mathvariant=\"normal\">/</mi><msubsup><mi>L</mi><mo>∗</mo><mn>2</mn></msubsup></mrow></semantics></math></span>.",
+     "cited": "§19.4"
+    },
+    {
+     "book": 2,
+     "claim": 34,
+     "part": "proof",
+     "line": 2450,
+     "quote": "The complete-integral derivatives [Section 19.4], converted to the parameter <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>m</mi></mrow></semantics></math></span>, give <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><semantics><mrow><msup><mi mathvariant=\"script\">Q</mi><mo mathvariant=\"normal\" lspace=\"0em\" rspace=\"0em\">′</mo></msup><mo stretchy=\"false\">(</mo><mi>m</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mfrac><mrow><mi>E</mi><mo stretchy=\"false\">(</mo><mi>m</mi><mo stretchy=\"false\">)</mo></mrow><mrow><mn>2</mn><mo stretchy=\"false\">(</mo><mn>1</mn><mo>−</mo><mi>m</mi><mo stretchy=\"false\">)</mo></mrow></mfrac><mo separator=\"true\">,</mo><mspace width=\"2em\"/><mfrac><mi>d</mi><mrow><mi>d</mi><mi>m</mi></mrow></mfrac><mo fence=\"true\" stretchy=\"true\" minsize=\"1.2em\" maxsize=\"1.2em\">[</mo><mi mathvariant=\"script\">Q</mi><mo stretchy=\"false\">(</mo><mi>m</mi><mo stretchy=\"false\">)</mo><mo>−</mo><mo stretchy=\"false\">(</mo><mn>1</mn><mo>−</mo><mi>κ</mi><mo stretchy=\"false\">)</mo><mo fence=\"true\" stretchy=\"true\" minsize=\"1.2em\" maxsize=\"1.2em\">]</mo><mo>=</mo><mfrac><mrow><mi>E</mi><mo stretchy=\"false\">(</mo><mi>m</mi><mo stretchy=\"false\">)</mo><mo>−</mo><mi>κ</mi></mrow><mrow><mn>2</mn><msup><mi>κ</mi><mn>2</mn></msup></mrow></mfrac><mo>&gt;</mo><mn>0.</mn></mrow></semantics></math></span> Since <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi mathvariant=\"script\">Q</mi><mo stretchy=\"false\">(</mo><mn>0</mn><mo stretchy=\"false\">)</mo><mo>=</mo><mn>0</mn></mrow></semantics></math></span> and <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>E</mi><mo stretchy=\"false\">(</mo><mi>m</mi><mo stretchy=\"false\">)</mo><mo>&gt;</mo><mi>π</mi><mi>κ</mi><mi mathvariant=\"normal\">/</mi><mn>2</mn><mo>&gt;</mo><mi>κ</mi></mrow></semantics></math></span>,",
+     "cited": "§19.4"
+    },
+    {
+     "book": 2,
+     "claim": 39,
+     "part": "proof",
+     "line": 2957,
+     "quote": "… with the standard elliptic derivative identities [Section 19.4].",
+     "cited": "§19.4"
+    },
+    {
+     "book": 2,
+     "claim": 42,
+     "part": "proof",
+     "line": 3339,
+     "quote": "… Here both labels must lie on that same branch, parametrized by <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ν</mi></mrow></semantics></math></span>. The standard elliptic derivatives [Sections 19.2 and 19.4], with parameter <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>m</mi><mo>=</mo><msup><mi>k</mi><mn>2</mn></msup></mrow></semantics></math></span>, give, on writing <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>J</mi><mo>=</mo><mn>2</mn><mi>ν</mi><mi>E</mi><mo>+</mo><mi>E</mi><mo stretchy=\"false\">(</mo><mi>α</mi><mo>∣</mo><mi>m</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span>, …",
+     "cited": "§§19.2 and 19.4"
+    },
+    {
+     "book": 2,
+     "claim": 47,
+     "part": "proof",
+     "line": 4000,
+     "quote": "<span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><semantics><mrow><mfrac><mrow><mi>d</mi><mo stretchy=\"false\">(</mo><mi>T</mi><mi mathvariant=\"normal\">/</mi><mi>s</mi><mo stretchy=\"false\">)</mo></mrow><mrow><mi>d</mi><mi>s</mi></mrow></mfrac><mo>=</mo><mo>−</mo><mfrac><mrow><mi>ϵ</mi><mtext> </mtext><mn>2</mn><mi>I</mi></mrow><mrow><mi>c</mi><msqrt><mi>m</mi></msqrt><mtext> </mtext><msup><mi>s</mi><mn>2</mn></msup></mrow></mfrac><mi mathvariant=\"normal\">.</mi></mrow></semantics></math></span> The defining elliptic derivatives [Sections 19.2 and 19.4] give <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>j</mi><mi>t</mi></msub><mo>=</mo><mi>p</mi></mrow></semantics></math></span> and <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>j</mi><mi>m</mi></msub><mo>=</mo><mi>c</mi><mi>F</mi><mo stretchy=\"false\">(</mo><mi>α</mi><mo>∣</mo><mi>m</mi><mo stretchy=\"false\">)</mo><mi mathvariant=\"normal\">/</mi><mn>2</mn></mrow></semantics></math></span>, with the other variable fixed.",
+     "cited": "§§19.2 and 19.4"
+    }
+   ],
+   "says": "Derivatives in the modulus, among them dK/dk = (E − k′²K)/(k k′²) and dE/dk = (E − K)/k.",
+   "read": "DLMF page, version 1.2.9 of 2026-12-15"
+  },
+  {
+   "id": "DLMF.s19.12",
+   "kind": "source",
+   "work": "DLMF",
+   "place": "§19.12",
+   "uses": [
+    {
+     "book": 1,
+     "claim": 30,
+     "part": "proof",
+     "line": 2520,
+     "quote": "The defining integral makes <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>L</mi></mrow></semantics></math></span> strictly increasing, with limits <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>0</mn></mrow></semantics></math></span> and <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo>+</mo><mi mathvariant=\"normal\">∞</mi></mrow></semantics></math></span> at <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>0</mn></mrow></semantics></math></span> and <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn></mrow></semantics></math></span> [Sections 19.2, 19.12].",
+     "cited": "§§19.2, 19.12"
+    },
+    {
+     "book": 2,
+     "claim": 9,
+     "part": "proof",
+     "line": 800,
+     "quote": "By the usual complete-integral asymptotics [Section 19.12], <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>L</mi><mi mathvariant=\"normal\">/</mi><msub><mi>L</mi><mi>m</mi></msub></mrow></semantics></math></span> extends continuously to zero at <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow></semantics></math></span> and is bounded, say by <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>H</mi></mrow></semantics></math></span>.",
+     "cited": "§19.12"
+    },
+    {
+     "book": 2,
+     "claim": 0,
+     "part": "proof",
+     "line": 1675,
+     "quote": "The standard expansion [Section 19.12] reads <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><semantics><mrow><mi>L</mi><mo stretchy=\"false\">(</mo><mi>m</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mn>2</mn><mi>log</mi><mo>⁡</mo><mfrac><mn>16</mn><mrow><mn>1</mn><mo>−</mo><mi>m</mi></mrow></mfrac><mo>−</mo><mn>4</mn><mo>+</mo><mi>O</mi><mo fence=\"true\" stretchy=\"true\" minsize=\"1.2em\" maxsize=\"1.2em\">(</mo><mo stretchy=\"false\">(</mo><mn>1</mn><mo>−</mo><mi>m</mi><mo stretchy=\"false\">)</mo><mi mathvariant=\"normal\">∣</mi><mi>log</mi><mo>⁡</mo><mo stretchy=\"false\">(</mo><mn>1</mn><mo>−</mo><mi>m</mi><mo stretchy=\"false\">)</mo><mi mathvariant=\"normal\">∣</mi><mo fence=\"true\" stretchy=\"true\" minsize=\"1.2em\" maxsize=\"1.2em\">)</mo><mi mathvariant=\"normal\">.</mi></mrow></semantics></math></span> The equation <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>P</mi><mi>R</mi></msub><mo>=</mo><mo stretchy=\"false\">(</mo><mi>n</mi><mo>+</mo><mi>c</mi><mo stretchy=\"false\">)</mo><mi>L</mi></mrow></semantics></math></span> first gives exponential decay of <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mo>−</mo><mi>m</mi></mrow></semantics></math></span>.",
+     "cited": "§19.12"
+    },
+    {
+     "book": 2,
+     "claim": 23,
+     "part": "proof",
+     "line": 1675,
+     "quote": "The standard expansion [Section 19.12] reads <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><semantics><mrow><mi>L</mi><mo stretchy=\"false\">(</mo><mi>m</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mn>2</mn><mi>log</mi><mo>⁡</mo><mfrac><mn>16</mn><mrow><mn>1</mn><mo>−</mo><mi>m</mi></mrow></mfrac><mo>−</mo><mn>4</mn><mo>+</mo><mi>O</mi><mo fence=\"true\" stretchy=\"true\" minsize=\"1.2em\" maxsize=\"1.2em\">(</mo><mo stretchy=\"false\">(</mo><mn>1</mn><mo>−</mo><mi>m</mi><mo stretchy=\"false\">)</mo><mi mathvariant=\"normal\">∣</mi><mi>log</mi><mo>⁡</mo><mo stretchy=\"false\">(</mo><mn>1</mn><mo>−</mo><mi>m</mi><mo stretchy=\"false\">)</mo><mi mathvariant=\"normal\">∣</mi><mo fence=\"true\" stretchy=\"true\" minsize=\"1.2em\" maxsize=\"1.2em\">)</mo><mi mathvariant=\"normal\">.</mi></mrow></semantics></math></span> The equation <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>P</mi><mi>R</mi></msub><mo>=</mo><mo stretchy=\"false\">(</mo><mi>n</mi><mo>+</mo><mi>c</mi><mo stretchy=\"false\">)</mo><mi>L</mi></mrow></semantics></math></span> first gives exponential decay of <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mo>−</mo><mi>m</mi></mrow></semantics></math></span>.",
+     "cited": "§19.12"
+    },
+    {
+     "book": 2,
+     "claim": 37,
+     "part": "proof",
+     "line": 2760,
+     "quote": "… Moreover <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>2</mn><mi>n</mi><mi mathvariant=\"script\">Q</mi><mo>&lt;</mo><msub><mi>q</mi><mi>n</mi></msub><mo>&lt;</mo><mo stretchy=\"false\">(</mo><mn>2</mn><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy=\"false\">)</mo><mi mathvariant=\"script\">Q</mi></mrow></semantics></math></span> and <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi mathvariant=\"script\">Q</mi><mo stretchy=\"false\">(</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mn>2</mn></msup><mo stretchy=\"false\">)</mo><mo>=</mo><mi>log</mi><mo>⁡</mo><mo stretchy=\"false\">(</mo><mn>4</mn><mi mathvariant=\"normal\">/</mi><mi>e</mi><mo stretchy=\"false\">)</mo><mo>−</mo><mn>1</mn><mo>+</mo><mi>o</mi><mo stretchy=\"false\">(</mo><mn>1</mn><mo stretchy=\"false\">)</mo></mrow></semantics></math></span> [Section 19.12].",
+     "cited": "§19.12"
+    },
+    {
+     "book": 2,
+     "claim": 54,
+     "part": "proof",
+     "line": 4463,
+     "quote": "The convergent complementary-parameter series in [Section 19.12], differentiated termwise for <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>ϵ</mi><mo>≤</mo><msub><mi>ϵ</mi><mn>0</mn></msub><mo>&lt;</mo><mn>1</mn></mrow></semantics></math></span>, give <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><semantics><mrow><mi>L</mi><mo>=</mo><mn>4</mn><mi>log</mi><mo>⁡</mo><mo stretchy=\"false\">(</mo><mn>4</mn><mi mathvariant=\"normal\">/</mi><msqrt><mi>ϵ</mi></msqrt><mo stretchy=\"false\">)</mo><mo>−</mo><mn>4</mn><mo>+</mo><mi mathvariant=\"normal\">Λ</mi><mo stretchy=\"false\">(</mo><mi>ϵ</mi><mo stretchy=\"false\">)</mo><mo separator=\"true\">,</mo></mrow></semantics></math></span> …",
+     "cited": "§19.12"
+    }
+   ],
+   "says": "Convergent expansions of K(k) and E(k) near k = 1, with logarithmic terms; K grows like ln(4/k′).",
+   "read": "DLMF page, version 1.2.9 of 2026-12-15"
+  },
+  {
+   "id": "Sachkov2010Conjugate.theorem-2.4",
+   "kind": "source",
+   "work": "Sachkov2010Conjugate",
+   "place": "Theorem 2.4",
+   "uses": [
+    {
+     "book": 2,
+     "claim": 7,
+     "part": "proof",
+     "line": 649,
+     "quote": "Every limiting source of energy one belongs to <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>C</mi><mn>3</mn></msub><mo>∪</mo><msub><mi>C</mi><mn>5</mn></msub></mrow></semantics></math></span> and is a regular point of the full exponential map at positive time [Theorem 2.4].",
+     "cited": "Theorem 2.4"
+    },
+    {
+     "book": 2,
+     "claim": 29,
+     "part": "proof",
+     "line": 2131,
+     "quote": "Indeed any adjacent point of <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi mathvariant=\"normal\">Σ</mi></mrow></semantics></math></span> has a unique <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>C</mi><mn>3</mn></msub></mrow></semantics></math></span> source, regular by [Theorem 2.4], and no <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>C</mi><mn>2</mn></msub></mrow></semantics></math></span> source by Lemma 6.5.",
+     "cited": "Theorem 2.4"
+    },
+    {
+     "book": 2,
+     "claim": 31,
+     "part": "proof",
+     "line": 2239,
+     "quote": "Regularity in the first two rows is the known nonconjugacy of <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>C</mi><mn>1</mn></msub><mo separator=\"true\">,</mo><msub><mi>C</mi><mn>3</mn></msub></mrow></semantics></math></span> [Theorems 2.1, 2.4].",
+     "cited": "Theorems 2.1, 2.4"
+    },
+    {
+     "book": 2,
+     "claim": 61,
+     "part": "proof",
+     "line": 4765,
+     "quote": "Regularity follows from [Theorem 2.4]; equivalently its full determinant in <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"false\">(</mo><mi>γ</mi><mo separator=\"true\">,</mo><mi>c</mi><mo separator=\"true\">,</mo><mi>T</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span> is <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"false\">(</mo><msup><mi>T</mi><mn>2</mn></msup><mo>−</mo><msup><mrow><mi>sin</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mi>T</mi><mo stretchy=\"false\">)</mo><mi mathvariant=\"normal\">/</mi><mn>16</mn><mo>&gt;</mo><mn>0</mn></mrow></semantics></math></span>.",
+     "cited": "Theorem 2.4"
+    },
+    {
+     "book": 2,
+     "claim": 64,
+     "part": "proof",
+     "line": 4897,
+     "quote": "Its regularity follows from [Theorem 2.4].",
+     "cited": "Theorem 2.4"
+    }
+   ],
+   "says": "Geodesics started from covectors in classes C₃, C₄ and C₅ have no conjugate point at any positive time.",
+   "read": "published text, p. 1027"
+  },
+  {
+   "id": "Sachkov2011CutLocus.theorem-3.2",
+   "kind": "source",
+   "work": "Sachkov2011CutLocus",
+   "place": "Theorem 3.2",
+   "uses": [
+    {
+     "book": 2,
+     "claim": 1,
+     "part": "proof",
+     "line": 1951,
+     "quote": "This source is strictly pre-cut, and the known synthesis makes it the unique minimizer [Theorems 3.1–3.2].",
+     "cited": "Theorems 3.1–3.2"
+    },
+    {
+     "book": 2,
+     "claim": 1,
+     "part": "proof",
+     "line": 1975,
+     "quote": "The published synthesis gives exactly two minimizers at a Maxwell endpoint [Theorems 3.2 and 3.4].",
+     "cited": "Theorems 3.2 and 3.4"
+    },
+    {
+     "book": 2,
+     "claim": 31,
+     "part": "proof",
+     "line": 2200,
+     "quote": "We use the classical cut times <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>t</mi><mrow><mi mathvariant=\"normal\">c</mi><mi mathvariant=\"normal\">u</mi><mi mathvariant=\"normal\">t</mi></mrow></msub><mo>=</mo><mn>2</mn><mi>K</mi></mrow></semantics></math></span> on <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>C</mi><mn>1</mn></msub></mrow></semantics></math></span>, <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>t</mi><mrow><mi mathvariant=\"normal\">c</mi><mi mathvariant=\"normal\">u</mi><mi mathvariant=\"normal\">t</mi></mrow></msub><mo>=</mo><mn>2</mn><mi>k</mi><msub><mi>p</mi><mn>1</mn></msub></mrow></semantics></math></span> on <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>C</mi><mn>2</mn></msub></mrow></semantics></math></span>, and <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>t</mi><mrow><mi mathvariant=\"normal\">c</mi><mi mathvariant=\"normal\">u</mi><mi mathvariant=\"normal\">t</mi></mrow></msub><mo>=</mo><mi mathvariant=\"normal\">∞</mi></mrow></semantics></math></span> on <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>C</mi><mn>3</mn></msub></mrow></semantics></math></span> [Theorem 3.3][(2.1)–(2.3)], together with the published optimal synthesis [Theorem 3.2].",
+     "cited": "Theorem 3.2"
+    },
+    {
+     "book": 2,
+     "claim": 34,
+     "part": "proof",
+     "line": 2479,
+     "quote": "Strict pre-cut uniqueness and regularity follow from the known synthesis and conjugate-time bound [Theorem 3.2][cited here].",
+     "cited": "Theorem 3.2"
+    },
+    {
+     "book": 2,
+     "claim": 43,
+     "part": "proof",
+     "line": 3473,
+     "quote": "A separately included <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow></semantics></math></span> root is the only one on this arc: every such root has <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>p</mi><mo>=</mo><mi>F</mi><mo stretchy=\"false\">(</mo><msub><mi>α</mi><mn>0</mn></msub><mo>∣</mo><mi>m</mi><mo stretchy=\"false\">)</mo><mo>&lt;</mo><mi>K</mi><mo>&lt;</mo><msub><mi>p</mi><mn>1</mn></msub></mrow></semantics></math></span>, hence is strictly pre-cut, and classical optimal synthesis implies uniqueness at a fixed target [Theorems 3.1–3.2].",
+     "cited": "Theorems 3.1–3.2"
+    }
+   ],
+   "says": "Off the Maxwell set each endpoint is reached by exactly one optimal trajectory; on it, by exactly two.",
+   "read": "published text, p. 314–315"
+  },
+  {
+   "id": "Sachkov2011CutLocus.2.2",
+   "kind": "source",
+   "work": "Sachkov2011CutLocus",
+   "place": "(2.2)",
+   "uses": [
+    {
+     "book": 2,
+     "claim": 18,
+     "part": "proof",
+     "line": 1375,
+     "quote": "<span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>2</mn><mi>Q</mi><mo>=</mo><msubsup><mi>R</mi><mn>1</mn><mn>2</mn></msubsup><mo stretchy=\"false\">(</mo><mn>2</mn><mi>α</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span> and <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>C</mi><mo>=</mo><msubsup><mi>R</mi><mn>1</mn><mn>1</mn></msubsup><mo stretchy=\"false\">(</mo><mn>2</mn><mi>α</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span>. The established rotating cut time is <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>2</mn><mi>k</mi><msub><mi>P</mi><mn>0</mn></msub><mo stretchy=\"false\">(</mo><mi>m</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span>, with <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>K</mi><mo>&lt;</mo><msub><mi>P</mi><mn>0</mn></msub><mo>&lt;</mo><mn>2</mn><mi>K</mi></mrow></semantics></math></span>, and a geodesic minimizes through that time [(2.2), Theorem 3.3].",
+     "cited": "(2.2), Theorem 3.3"
+    },
+    {
+     "book": 2,
+     "claim": 1,
+     "part": "proof",
+     "line": 1949,
+     "quote": "The published cut time is <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>2</mn><mi>k</mi><msub><mi>p</mi><mn>1</mn></msub></mrow></semantics></math></span> [(2.2)].",
+     "cited": "(2.2)"
+    },
+    {
+     "book": 2,
+     "claim": 34,
+     "part": "proof",
+     "line": 2477,
+     "quote": "For <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow></semantics></math></span> we now have <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>p</mi><mo>&lt;</mo><mi>K</mi><mo>&lt;</mo><msub><mi>p</mi><mn>1</mn></msub></mrow></semantics></math></span>, hence <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>t</mi><mo>&lt;</mo><mn>2</mn><mi>k</mi><mi>K</mi><mo>&lt;</mo><mn>2</mn><mi>k</mi><msub><mi>p</mi><mn>1</mn></msub><mo>=</mo><msub><mi>t</mi><mrow><mi mathvariant=\"normal\">c</mi><mi mathvariant=\"normal\">u</mi><mi mathvariant=\"normal\">t</mi></mrow></msub></mrow></semantics></math></span> [(5.17)][(2.2)].",
+     "cited": "(2.2)"
+    },
+    {
+     "book": 2,
+     "claim": 64,
+     "part": "proof",
+     "line": 4944,
+     "quote": "The cut time <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>2</mn><mi>k</mi><msubsup><mi>p</mi><mn>1</mn><mn>1</mn></msubsup></mrow></semantics></math></span> [(2.2)] selects exactly the first <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>f</mi><mn>1</mn></msub></mrow></semantics></math></span> pair; all remaining sources are post-cut.",
+     "cited": "(2.2)"
+    }
+   ],
+   "says": "On class C₂ (rotating) the cut time is 2k·p₁¹(k), where p₁¹ is the first positive root of cn p (E(p) − p) − dn p sn p.",
+   "read": "published text, p. 296"
+  },
+  {
+   "id": "MoiseevSachkov2010Maxwell",
+   "kind": "source",
+   "work": "MoiseevSachkov2010Maxwell",
+   "place": "",
+   "uses": [
+    {
+     "book": 2,
+     "claim": 27,
+     "part": "proof",
+     "line": 2020,
+     "quote": "These signs, time and phase are forced and determine one normalized hyperbolic covector [cited here].",
+     "cited": ""
+    },
+    {
+     "book": 2,
+     "claim": 2,
+     "part": "proof",
+     "line": 4683,
+     "quote": "For a strict principal heading, it sends winding <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi mathvariant=\"normal\">ℓ</mi></mrow></semantics></math></span> to <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo>−</mo><mi mathvariant=\"normal\">ℓ</mi></mrow></semantics></math></span>. This is the established reflection <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mi>ε</mi><mn>5</mn></msup></mrow></semantics></math></span> of [cited here], in the following full-source convention.",
+     "cited": ""
+    },
+    {
+     "book": 2,
+     "claim": 59,
+     "part": "proof",
+     "line": 4683,
+     "quote": "For a strict principal heading, it sends winding <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi mathvariant=\"normal\">ℓ</mi></mrow></semantics></math></span> to <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo>−</mo><mi mathvariant=\"normal\">ℓ</mi></mrow></semantics></math></span>. This is the established reflection <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mi>ε</mi><mn>5</mn></msup></mrow></semantics></math></span> of [cited here], in the following full-source convention.",
+     "cited": ""
+    }
+   ],
+   "note": "Cited without a place, so there is no one statement to restate."
+  },
+  {
+   "id": "MoiseevSachkov2010Maxwell.lemma-5.3",
+   "kind": "source",
+   "work": "MoiseevSachkov2010Maxwell",
+   "place": "Lemma 5.3",
+   "uses": [
+    {
+     "book": 0,
+     "claim": 0,
+     "part": "proof",
+     "line": 289,
+     "quote": "The first two identities are [Lemma 5.3] and [Lemma 2.6] in quotient form.",
+     "cited": "Lemma 5.3"
+    },
+    {
+     "book": 2,
+     "claim": 17,
+     "part": "proof",
+     "line": 1276,
+     "quote": "This count identity does not assert unimodality of the scalar at every radius. By [Lemma 5.3], for each <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>m</mi><mo>∈</mo><mo stretchy=\"false\">(</mo><mn>0</mn><mo separator=\"true\">,</mo><mn>1</mn><mo stretchy=\"false\">)</mo></mrow></semantics></math></span> the positive roots of <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>f</mi><mn>1</mn></msub></mrow></semantics></math></span> consist of one simple root <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>P</mi><mi>n</mi></msub><mo stretchy=\"false\">(</mo><mi>m</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span> in each interval <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"false\">(</mo><mo stretchy=\"false\">(</mo><mn>2</mn><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy=\"false\">)</mo><mi>K</mi><mo separator=\"true\">,</mo><mn>2</mn><mo stretchy=\"false\">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy=\"false\">)</mo><mi>K</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span>, <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>0</mn></mrow></semantics></math></span>.",
+     "cited": "Lemma 5.3"
+    },
+    {
+     "book": 2,
+     "claim": 64,
+     "part": "proof",
+     "line": 4905,
+     "quote": "These are the root intervals of [Lemma 5.3].",
+     "cited": "Lemma 5.3"
+    }
+   ],
+   "note": "Our copy is the arXiv preprint, whose numbering differs from the published version the article cites; the exact place has not been read."
+  },
+  {
+   "id": "Sachkov2010Conjugate.theorem-2.1",
+   "kind": "source",
+   "work": "Sachkov2010Conjugate",
+   "place": "Theorem 2.1",
+   "uses": [
+    {
+     "book": 2,
+     "claim": 24,
+     "part": "proof",
+     "line": 1770,
+     "quote": "The absence of <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>C</mi><mn>1</mn></msub></mrow></semantics></math></span> conjugate points [Theorem 2.1] makes the target map a local diffeomorphism.",
+     "cited": "Theorem 2.1"
+    },
+    {
+     "book": 2,
+     "claim": 31,
+     "part": "proof",
+     "line": 2239,
+     "quote": "Regularity in the first two rows is the known nonconjugacy of <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>C</mi><mn>1</mn></msub><mo separator=\"true\">,</mo><msub><mi>C</mi><mn>3</mn></msub></mrow></semantics></math></span> [Theorems 2.1, 2.4].",
+     "cited": "Theorems 2.1, 2.4"
+    },
+    {
+     "book": 2,
+     "claim": 62,
+     "part": "proof",
+     "line": 4812,
+     "quote": "Nonconjugacy follows from [Theorem 2.1], including these half-period boundaries.",
+     "cited": "Theorem 2.1"
+    }
+   ],
+   "says": "A geodesic started from an oscillating covector (class C₁) has no conjugate point at any positive time.",
+   "read": "published text, p. 1023"
+  },
+  {
+   "id": "AgrachevBarilariBoscain2020.s8.6",
+   "kind": "source",
+   "work": "AgrachevBarilariBoscain2020",
+   "place": "§8.6",
+   "uses": [
+    {
+     "book": 2,
+     "claim": 41,
+     "part": "proof",
+     "line": 3198,
+     "quote": "The cotangent Gauss lemma and Hamiltonian homogeneity give <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>d</mi><mi>T</mi><mo>=</mo><msub><mi>λ</mi><mi>f</mi></msub><mo>⋅</mo><mi>d</mi><mo stretchy=\"false\">(</mo><mi>x</mi><mo separator=\"true\">,</mo><mi>y</mi><mo separator=\"true\">,</mo><mi>θ</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span> for a smooth fixed-start family of unit-speed normal extremals, including nonminimizing and conjugate sources [Section 8.6].",
+     "cited": "§8.6"
+    },
+    {
+     "book": 2,
+     "claim": 73,
+     "part": "statement",
+     "line": 3198,
+     "quote": "The cotangent Gauss lemma and Hamiltonian homogeneity give <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>d</mi><mi>T</mi><mo>=</mo><msub><mi>λ</mi><mi>f</mi></msub><mo>⋅</mo><mi>d</mi><mo stretchy=\"false\">(</mo><mi>x</mi><mo separator=\"true\">,</mo><mi>y</mi><mo separator=\"true\">,</mo><mi>θ</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span> for a smooth fixed-start family of unit-speed normal extremals, including nonminimizing and conjugate sources [Section 8.6].",
+     "cited": "§8.6"
+    }
+   ]
+  },
+  {
+   "id": "DLMF.s22.8",
+   "kind": "source",
+   "work": "DLMF",
+   "place": "§22.8",
+   "uses": [
+    {
+     "book": 0,
+     "claim": 6,
+     "part": "proof",
+     "line": 944,
+     "quote": "The addition formula for <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi mathvariant=\"normal\">cn</mi><mo>⁡</mo></mrow></semantics></math></span> in [§22.8] factors the determinant at a root as <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><semantics><mrow><msub><mi>D</mi><mi>s</mi></msub><mi mathvariant=\"normal\">cn</mi><mo>⁡</mo><mi>ψ</mi><mtext> </mtext><mi mathvariant=\"normal\">cn</mi><mo>⁡</mo><mo stretchy=\"false\">(</mo><mi>ψ</mi><mo>+</mo><mn>2</mn><mi>s</mi><mo stretchy=\"false\">)</mo><mi>W</mi><mo>=</mo><msup><mrow><mi mathvariant=\"normal\">dn</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mo stretchy=\"false\">(</mo><mi>ψ</mi><mo>+</mo><mi>s</mi><mo stretchy=\"false\">)</mo><mi>R</mi><mo separator=\"true\">,</mo></mrow></semantics></math></span> where, writing <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>S</mi><mo separator=\"true\">,</mo><mi>C</mi><mo separator=\"true\">,</mo><mi>D</mi><mo>=</mo><mi mathvariant=\"normal\">sn</mi><mo>⁡</mo><mi>s</mi><mo separator=\"true\">,</mo><mi mathvariant=\"normal\">cn</mi><mo>⁡</mo><mi>s</mi><mo separator=\"true\">,</mo><mi mathvariant=\"normal\">dn</mi><mo>⁡</mo><mi>s</mi></mrow></semantics></math></span>, …",
+     "cited": "§22.8"
+    },
+    {
+     "book": 2,
+     "claim": 45,
+     "part": "proof",
+     "line": 3815,
+     "quote": "Jacobi subtraction [Equations 22.8.1 and 22.8.3] gives <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><semantics><mrow><msub><mi>p</mi><mi>x</mi></msub><mo>=</mo><mfrac><mrow><mo>−</mo><mi>z</mi><mi>C</mi><mi>d</mi><mo>+</mo><mi>S</mi><mi>h</mi><mi>D</mi></mrow><mrow><mn>1</mn><mo>−</mo><msup><mi>a</mi><mn>2</mn></msup></mrow></mfrac><mo separator=\"true\">,</mo><mspace width=\"2em\"/><msub><mi>p</mi><mi>y</mi></msub><mo>=</mo><mo>−</mo><mfrac><mrow><mi>D</mi><mi>d</mi><mo>+</mo><msup><mi>k</mi><mn>2</mn></msup><mi>z</mi><mi>S</mi><mi>h</mi><mi>C</mi></mrow><mrow><mi>k</mi><mo stretchy=\"false\">(</mo><mn>1</mn><mo>−</mo><msup><mi>a</mi><mn>2</mn></msup><mo stretchy=\"false\">)</mo></mrow></mfrac><mi mathvariant=\"normal\">.</mi></mrow></semantics></math></span> The actual-period parity factors cancel.",
+     "cited": "Equations 22.8.1 and 22.8.3"
+    }
+   ],
+   "says": "Addition formulas for the Jacobian elliptic functions sn, cn and dn.",
+   "read": "DLMF page, version 1.2.9 of 2026-12-15"
+  },
+  {
+   "id": "MoiseevSachkov2010Maxwell.s3.3",
+   "kind": "source",
+   "work": "MoiseevSachkov2010Maxwell",
+   "place": "§3.3",
+   "uses": [
+    {
+     "book": 0,
+     "claim": 6,
+     "part": "proof",
+     "line": 880,
+     "quote": "For the length, the translation part of <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi mathvariant=\"normal\">Exp</mi><mo>⁡</mo><mo stretchy=\"false\">(</mo><mi>ψ</mi><mo separator=\"true\">,</mo><mi>k</mi><mo separator=\"true\">,</mo><mi>t</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span> is <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>P</mi><mtext> </mtext><mi>e</mi><mo stretchy=\"false\">(</mo><mi>a</mi><mo stretchy=\"false\">)</mo><mo>+</mo><mi>Q</mi><mtext> </mtext><msup><mi>e</mi><mo>⊥</mo></msup><mo stretchy=\"false\">(</mo><mi>a</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span> with <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>a</mi><mo>=</mo><mi>arcsin</mi><mo>⁡</mo><mo stretchy=\"false\">(</mo><mi>k</mi><mi mathvariant=\"normal\">sn</mi><mo>⁡</mo><mi>ψ</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span>, <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>e</mi><mo stretchy=\"false\">(</mo><mi>a</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mo stretchy=\"false\">(</mo><mi>sin</mi><mo>⁡</mo><mi>a</mi><mo separator=\"true\">,</mo><mo>−</mo><mi>cos</mi><mo>⁡</mo><mi>a</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span>, <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mi>e</mi><mo>⊥</mo></msup><mo stretchy=\"false\">(</mo><mi>a</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mo stretchy=\"false\">(</mo><mi>cos</mi><mo>⁡</mo><mi>a</mi><mo separator=\"true\">,</mo><mi>sin</mi><mo>⁡</mo><mi>a</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span>, <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>P</mi><mo>=</mo><msubsup><mo>∫</mo><mi>ψ</mi><mrow><mi>ψ</mi><mo>+</mo><mi>t</mi><mi mathvariant=\"normal\">/</mi><mi>k</mi></mrow></msubsup><msup><mi>k</mi><mn>2</mn></msup><msup><mrow><mi mathvariant=\"normal\">sn</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mi>σ</mi><mtext> </mtext><mi>d</mi><mi>σ</mi></mrow></semantics></math></span>, <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>Q</mi><mo>=</mo><mi>k</mi><mo stretchy=\"false\">[</mo><mi mathvariant=\"normal\">cn</mi><mo>⁡</mo><mi>ψ</mi><mo>−</mo><mi mathvariant=\"normal\">cn</mi><mo>⁡</mo><mo stretchy=\"false\">(</mo><mi>ψ</mi><mo>+</mo><mi>t</mi><mi mathvariant=\"normal\">/</mi><mi>k</mi><mo stretchy=\"false\">)</mo><mo stretchy=\"false\">]</mo></mrow></semantics></math></span> [§3.3]; at <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>t</mi><mo>=</mo><mi>T</mi></mrow></semantics></math></span> the argument advances by <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>4</mn><mi>K</mi></mrow></semantics></math></span>, so <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>Q</mi><mo>=</mo><mn>0</mn></mrow></semantics></math></span> and <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>P</mi><mo>=</mo><mn>4</mn><mo stretchy=\"false\">(</mo><mi>K</mi><mo>−</mo><mi>E</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span>.",
+     "cited": "§3.3"
+    },
+    {
+     "book": 2,
+     "claim": 28,
+     "part": "proof",
+     "line": 2048,
+     "quote": "Write <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><semantics><mrow><mi>s</mi><mo>=</mo><mi mathvariant=\"normal\">sn</mi><mo>⁡</mo><mi>p</mi><mo separator=\"true\">,</mo><mspace width=\"1em\"/><msub><mi>c</mi><mi>p</mi></msub><mo>=</mo><mi mathvariant=\"normal\">cn</mi><mo>⁡</mo><mi>p</mi><mo separator=\"true\">,</mo><mspace width=\"1em\"/><mi>d</mi><mo>=</mo><mi mathvariant=\"normal\">dn</mi><mo>⁡</mo><mi>p</mi><mo separator=\"true\">,</mo><mspace width=\"1em\"/><msub><mi>q</mi><mi>p</mi></msub><mo>=</mo><mi>p</mi><mo>−</mo><msub><mi>ϵ</mi><mi>p</mi></msub><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mi>p</mi></msubsup><msup><mi>k</mi><mn>2</mn></msup><msup><mrow><mi mathvariant=\"normal\">sn</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mi>u</mi><mtext> </mtext><mi>d</mi><mi>u</mi><mi mathvariant=\"normal\">.</mi></mrow></semantics></math></span> The original endpoint formulas [Section 3.3] and Jacobi addition give, in the coordinates (…), <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><semantics><mrow><mi>U</mi><mo>=</mo><msub><mi>s</mi><mn>2</mn></msub><mfrac><mrow><msub><mi>q</mi><mi>p</mi></msub><mi mathvariant=\"normal\">dn</mi><mo>⁡</mo><mi>τ</mi></mrow><mi>d</mi></mfrac><mo separator=\"true\">,</mo><mspace width=\"2em\"/><mi>V</mi><mo>=</mo><msub><mi>s</mi><mn>2</mn></msub><mfrac><mrow><mi>k</mi><mo stretchy=\"false\">(</mo><mo>−</mo><msub><mi>c</mi><mi>p</mi></msub><msub><mi>q</mi><mi>p</mi></msub><mo>−</mo><mi>d</mi><mi>s</mi><mo stretchy=\"false\">)</mo><mi>sin</mi><mo>⁡</mo><mi>η</mi></mrow><mi>d</mi></mfrac><mo separator=\"true\">,</mo><mspace width=\"2em\"/><mi>W</mi><mo>=</mo><mo>−</mo><mfrac><mrow><mi>k</mi><mi>s</mi><mi>cos</mi><mo>⁡</mo><mi>η</mi></mrow><mi>d</mi></mfrac><mi mathvariant=\"normal\">.</mi></mrow></semantics></math></span>",
+     "cited": "§3.3"
+    }
+   ],
+   "note": "Our copy is the arXiv preprint, whose numbering differs from the published version the article cites; the exact place has not been read."
+  },
+  {
+   "id": "Sachkov2010Conjugate.2.10-2.14",
+   "kind": "source",
+   "work": "Sachkov2010Conjugate",
+   "place": "(2.10)–(2.14)",
+   "uses": [
+    {
+     "book": 2,
+     "claim": 16,
+     "part": "proof",
+     "line": 1240,
+     "quote": "Substitution into Sachkov's reduced Jacobian [(2.10)–(2.14)] gives <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><semantics><mrow><msub><mi>J</mi><mn>2</mn></msub><mo>=</mo><mo stretchy=\"false\">(</mo><mn>1</mn><mo>−</mo><mi>m</mi><mo stretchy=\"false\">)</mo><msub><mi>q</mi><mi>p</mi></msub><msub><mi>ϵ</mi><mi>p</mi></msub><msup><mrow><mi mathvariant=\"normal\">sn</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mi>τ</mi><mo>&gt;</mo><mn>0.</mn></mrow></semantics></math></span> Indeed the coefficient of <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mrow><mi mathvariant=\"normal\">sn</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mi>τ</mi></mrow></semantics></math></span> simplifies to <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"false\">(</mo><mn>1</mn><mo>−</mo><mi>m</mi><mo stretchy=\"false\">)</mo><msub><mi>q</mi><mi>p</mi></msub><msub><mi>ϵ</mi><mi>p</mi></msub></mrow></semantics></math></span>, and the other coefficient contains <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>f</mi><mn>1</mn></msub></mrow></semantics></math></span>.",
+     "cited": "(2.10)–(2.14)"
+    },
+    {
+     "book": 2,
+     "claim": 64,
+     "part": "proof",
+     "line": 4929,
+     "quote": "Sachkov's reduced Jacobian [(2.10)–(2.14)] (see also [cited here]), whose full-map prefactor is nonzero here, is <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>J</mi><mn>2</mn></msub><mo>=</mo><mi>α</mi><msup><mrow><mi mathvariant=\"normal\">sn</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mi>τ</mi><mo>+</mo><mi>β</mi><msup><mrow><mi mathvariant=\"normal\">cn</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mi>τ</mi></mrow></semantics></math></span> with <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>τ</mi><mo>=</mo><mi>ψ</mi><mo>+</mo><mi>p</mi></mrow></semantics></math></span>, …",
+     "cited": "(2.10)–(2.14)"
+    }
+   ],
+   "says": "Explicit formula for the Jacobian of the exponential map on class C₂, reduced to a combination α sn²τ + β cn²τ with α and β written in elliptic functions of p.",
+   "read": "published text, p. 1022–1023"
+  },
+  {
+   "id": "Sachkov2010Conjugate.lemma-2.6",
+   "kind": "source",
+   "work": "Sachkov2010Conjugate",
+   "place": "Lemma 2.6",
+   "uses": [
+    {
+     "book": 0,
+     "claim": 0,
+     "part": "proof",
+     "line": 290,
+     "quote": "The first two identities are [Lemma 5.3] and [Lemma 2.6] in quotient form.",
+     "cited": "Lemma 2.6"
+    },
+    {
+     "book": 0,
+     "claim": 0,
+     "part": "proof",
+     "line": 305,
+     "quote": "For <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>β</mi><mn>1</mn></msub></mrow></semantics></math></span>: by (iii) it is strictly monotone on each <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"false\">(</mo><mi>n</mi><mi>K</mi><mo separator=\"true\">,</mo><mo stretchy=\"false\">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy=\"false\">)</mo><mi>K</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span>, with <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>β</mi><mn>1</mn></msub><mo stretchy=\"false\">(</mo><mn>2</mn><mi>n</mi><mi>K</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mo stretchy=\"false\">(</mo><mo>−</mo><mn>1</mn><msup><mo stretchy=\"false\">)</mo><mi>n</mi></msup><mn>2</mn><mi>n</mi><mi>E</mi></mrow></semantics></math></span> and <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>β</mi><mn>1</mn></msub><mo stretchy=\"false\">(</mo><mo stretchy=\"false\">(</mo><mn>2</mn><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy=\"false\">)</mo><mi>K</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mo stretchy=\"false\">(</mo><mo>−</mo><mn>1</mn><msup><mo stretchy=\"false\">)</mo><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msup><msup><mi>k</mi><mo mathvariant=\"normal\" lspace=\"0em\" rspace=\"0em\">′</mo></msup></mrow></semantics></math></span>, so it has one zero in <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"false\">(</mo><mn>2</mn><mi>n</mi><mi>K</mi><mo separator=\"true\">,</mo><mo stretchy=\"false\">(</mo><mn>2</mn><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy=\"false\">)</mo><mi>K</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span> and none in <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"false\">[</mo><mo stretchy=\"false\">(</mo><mn>2</mn><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy=\"false\">)</mo><mi>K</mi><mo separator=\"true\">,</mo><mn>2</mn><mi>n</mi><mi>K</mi><mo stretchy=\"false\">]</mo></mrow></semantics></math></span>; on <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"false\">(</mo><mn>0</mn><mo separator=\"true\">,</mo><mn>2</mn><mi>K</mi><mo stretchy=\"false\">]</mo></mrow></semantics></math></span> this is [Lemma 2.6].",
+     "cited": "Lemma 2.6"
+    }
+   ],
+   "says": "The coefficient β₁(p,k) of the reduced Jacobian is negative for every 0 < k < 1 and 0 < p ≤ 2K.",
+   "read": "published text, p. 1024"
+  },
+  {
+   "id": "Sachkov2010Conjugate.theorem-3.3",
+   "kind": "source",
+   "work": "Sachkov2010Conjugate",
+   "place": "Theorem 3.3",
+   "uses": [
+    {
+     "book": 0,
+     "claim": 3,
+     "part": "proof",
+     "line": 514,
+     "quote": "The cut time is <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>2</mn><mi>k</mi><msub><mi>p</mi><mn>0</mn></msub></mrow></semantics></math></span> [Theorem 3.3].",
+     "cited": "Theorem 3.3"
+    },
+    {
+     "book": 2,
+     "claim": 31,
+     "part": "proof",
+     "line": 2199,
+     "quote": "No exact arbitrary-target formula for <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>ν</mi><mn>2</mn></msub></mrow></semantics></math></span> is asserted. We use the classical cut times <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>t</mi><mrow><mi mathvariant=\"normal\">c</mi><mi mathvariant=\"normal\">u</mi><mi mathvariant=\"normal\">t</mi></mrow></msub><mo>=</mo><mn>2</mn><mi>K</mi></mrow></semantics></math></span> on <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>C</mi><mn>1</mn></msub></mrow></semantics></math></span>, <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>t</mi><mrow><mi mathvariant=\"normal\">c</mi><mi mathvariant=\"normal\">u</mi><mi mathvariant=\"normal\">t</mi></mrow></msub><mo>=</mo><mn>2</mn><mi>k</mi><msub><mi>p</mi><mn>1</mn></msub></mrow></semantics></math></span> on <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>C</mi><mn>2</mn></msub></mrow></semantics></math></span>, and <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>t</mi><mrow><mi mathvariant=\"normal\">c</mi><mi mathvariant=\"normal\">u</mi><mi mathvariant=\"normal\">t</mi></mrow></msub><mo>=</mo><mi mathvariant=\"normal\">∞</mi></mrow></semantics></math></span> on <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>C</mi><mn>3</mn></msub></mrow></semantics></math></span> [Theorem 3.3][(2.1)–(2.3)], together with the published optimal synthesis [Theorem 3.2].",
+     "cited": "Theorem 3.3"
+    }
+   ],
+   "says": "For every initial covector λ the cut time equals the explicit function t(λ).",
+   "read": "published text, p. 1033"
+  },
+  {
+   "id": "Sachkov2011CutLocus.2.1",
+   "kind": "source",
+   "work": "Sachkov2011CutLocus",
+   "place": "(2.1)",
+   "uses": [
+    {
+     "book": 2,
+     "claim": 1,
+     "part": "proof",
+     "line": 1953,
+     "quote": "Any <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>C</mi><mn>1</mn></msub></mrow></semantics></math></span> cell-zero source would have <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>t</mi><mo>=</mo><mn>2</mn><mi>p</mi><mo>&lt;</mo><mn>2</mn><mi>K</mi></mrow></semantics></math></span>, its own cut time [(2.1)], and would be another strictly pre-cut minimizer.",
+     "cited": "(2.1)"
+    },
+    {
+     "book": 2,
+     "claim": 62,
+     "part": "proof",
+     "line": 4813,
+     "quote": "The cut time <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>2</mn><mi>K</mi></mrow></semantics></math></span> [(2.1)] selects exactly <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>a</mi><mo>=</mo><mn>1</mn></mrow></semantics></math></span>.",
+     "cited": "(2.1)"
+    }
+   ],
+   "says": "On class C₁ (oscillating) the cut time is 2K(k).",
+   "read": "published text, p. 296"
+  },
+  {
+   "id": "Sachkov2011CutLocus.theorem-3.1",
+   "kind": "source",
+   "work": "Sachkov2011CutLocus",
+   "place": "Theorem 3.1",
+   "uses": [
+    {
+     "book": 2,
+     "claim": 1,
+     "part": "proof",
+     "line": 1951,
+     "quote": "This source is strictly pre-cut, and the known synthesis makes it the unique minimizer [Theorems 3.1–3.2].",
+     "cited": "Theorems 3.1–3.2"
+    },
+    {
+     "book": 2,
+     "claim": 43,
+     "part": "proof",
+     "line": 3473,
+     "quote": "A separately included <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow></semantics></math></span> root is the only one on this arc: every such root has <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>p</mi><mo>=</mo><mi>F</mi><mo stretchy=\"false\">(</mo><msub><mi>α</mi><mn>0</mn></msub><mo>∣</mo><mi>m</mi><mo stretchy=\"false\">)</mo><mo>&lt;</mo><mi>K</mi><mo>&lt;</mo><msub><mi>p</mi><mn>1</mn></msub></mrow></semantics></math></span>, hence is strictly pre-cut, and classical optimal synthesis implies uniqueness at a fixed target [Theorems 3.1–3.2].",
+     "cited": "Theorems 3.1–3.2"
+    }
+   ],
+   "says": "Splits the domain and the image of the exponential map into matching pieces: it is two-to-one onto the Maxwell piece and one-to-one onto the others.",
+   "read": "published text, p. 313–314"
+  },
+  {
+   "id": "AgrachevBarilariBoscain2020",
+   "kind": "source",
+   "work": "AgrachevBarilariBoscain2020",
+   "place": "",
+   "uses": [
+    {
+     "book": 2,
+     "claim": 58,
+     "part": "proof",
+     "line": 4649,
+     "quote": "A minimizing trajectory exists by the known synthesis and is normal in this contact problem [cited here].",
+     "cited": ""
+    }
+   ]
+  },
+  {
+   "id": "AgrachevBarilariBoscain2020.ch.-8",
+   "kind": "source",
+   "work": "AgrachevBarilariBoscain2020",
+   "place": "Ch. 8",
+   "uses": [
+    {
+     "book": 1,
+     "claim": 1,
+     "part": "proof",
+     "line": 324,
+     "quote": "Restricted to the fiber <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msubsup><mi>T</mi><mi>e</mi><mo>∗</mo></msubsup><mi mathvariant=\"normal\">SE</mi><mo>⁡</mo><mo stretchy=\"false\">(</mo><mn>2</mn><mo stretchy=\"false\">)</mo></mrow></semantics></math></span>, where <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ς</mi><mo>=</mo><mn>0</mn></mrow></semantics></math></span>, this reads <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"false\">⟨</mo><mi>λ</mi><mo stretchy=\"false\">(</mo><mi>t</mi><mo stretchy=\"false\">)</mo><mo separator=\"true\">,</mo><mi>d</mi><msub><mrow><mi mathvariant=\"normal\">Exp</mi><mo>⁡</mo></mrow><mi>t</mi></msub><mo stretchy=\"false\">(</mo><mi>δ</mi><mi>λ</mi><mo stretchy=\"false\">)</mo><mo stretchy=\"false\">⟩</mo><mo>=</mo><mi>t</mi><mtext> </mtext><mi>d</mi><mi>H</mi><mo stretchy=\"false\">(</mo><mi>δ</mi><mi>λ</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span> for every fiber variation <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>δ</mi><mi>λ</mi></mrow></semantics></math></span> (see also [Ch. 8]).",
+     "cited": "Ch. 8"
+    }
+   ]
+  },
+  {
+   "id": "ArnoldGivental1990Symplectic.ch.-5-s1.4-p.-93",
+   "kind": "source",
+   "work": "ArnoldGivental1990Symplectic",
+   "place": "Ch. 5, §1.4, p. 93",
+   "uses": [
+    {
+     "book": 1,
+     "claim": 6,
+     "part": "proof",
+     "line": 647,
+     "quote": "Together with versality, this identifies the full germ, by the generating-family equivalence theorem [Ch. 5, §1.4, p. 93].",
+     "cited": "Ch. 5, §1.4, p. 93"
+    }
+   ]
+  },
+  {
+   "id": "ArnoldGivental1990Symplectic.ch.-5-s2.3-p.-97",
+   "kind": "source",
+   "work": "ArnoldGivental1990Symplectic",
+   "place": "Ch. 5, §2.3, p. 97",
+   "uses": [
+    {
+     "book": 1,
+     "claim": 6,
+     "part": "proof",
+     "line": 630,
+     "quote": "… whose binary cubic at <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>σ</mi><mo>=</mo><mn>0</mn></mrow></semantics></math></span> has discriminant <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo>−</mo><mn>4</mn><msup><mi mathvariant=\"sans-serif\">a</mi><mn>3</mn></msup><mi mathvariant=\"sans-serif\">b</mi><mi mathvariant=\"normal\">/</mi><mn>3</mn><mo>=</mo><mo>−</mo><msup><mi>e</mi><mn>4</mn></msup><msup><mi>k</mi><mn>8</mn></msup><mo stretchy=\"false\">(</mo><msup><mi>e</mi><mn>2</mn></msup><mo>−</mo><mn>1</mn><mo stretchy=\"false\">)</mo><mi mathvariant=\"normal\">/</mi><mo stretchy=\"false\">(</mo><mn>12</mn><msup><mi>k</mi><mrow><mo mathvariant=\"normal\">′</mo><mn>2</mn></mrow></msup><mo stretchy=\"false\">)</mo><mo>&lt;</mo><mn>0</mn></mrow></semantics></math></span>: the <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msubsup><mi>D</mi><mn>4</mn><mo>+</mo></msubsup></mrow></semantics></math></span> sign [Ch. 5, §2.3, p. 97].",
+     "cited": "Ch. 5, §2.3, p. 97"
+    }
+   ]
+  },
+  {
+   "id": "ArnoldGivental1990Symplectic.ch.-5-s2.5-pp.-98-99",
+   "kind": "source",
+   "work": "ArnoldGivental1990Symplectic",
+   "place": "Ch. 5, §2.5, pp. 98–99",
+   "uses": [
+    {
+     "book": 1,
+     "claim": 6,
+     "part": "proof",
+     "line": 636,
+     "quote": "The Jacobi algebra is spanned by <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>1</mn><mo separator=\"true\">,</mo><msub><mi>y</mi><mn>1</mn></msub><mo separator=\"true\">,</mo><msub><mi>y</mi><mn>2</mn></msub><mo separator=\"true\">,</mo><msubsup><mi>y</mi><mn>1</mn><mn>2</mn></msubsup></mrow></semantics></math></span>; the two cokernel coordinates represent <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>y</mi><mn>1</mn></msub><mo separator=\"true\">,</mo><msub><mi>y</mi><mn>2</mn></msub></mrow></semantics></math></span> and the regular parameter represents <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msubsup><mi>y</mi><mn>1</mn><mn>2</mn></msubsup></mrow></semantics></math></span> with coefficient <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi mathvariant=\"sans-serif\">a</mi><mo stretchy=\"false\">(</mo><mi mathvariant=\"sans-serif\">f</mi><mi mathvariant=\"normal\">/</mi><mi mathvariant=\"sans-serif\">d</mi><mo>−</mo><mi mathvariant=\"sans-serif\">c</mi><mi mathvariant=\"normal\">/</mi><mo stretchy=\"false\">(</mo><mn>2</mn><mi mathvariant=\"sans-serif\">b</mi><mo stretchy=\"false\">)</mo><mo stretchy=\"false\">)</mo><mo>=</mo><mi>k</mi><mi mathvariant=\"normal\">/</mi><mo stretchy=\"false\">[</mo><mn>2</mn><msup><mi>k</mi><mo mathvariant=\"normal\" lspace=\"0em\" rspace=\"0em\">′</mo></msup><mo stretchy=\"false\">(</mo><msup><mi>e</mi><mn>2</mn></msup><mo>−</mo><mn>1</mn><mo stretchy=\"false\">)</mo><mo stretchy=\"false\">]</mo><mo>&gt;</mo><mn>0</mn></mrow></semantics></math></span>, so the three-parameter deformation is versal [Ch. 5, §2.5, pp. 98–99].",
+     "cited": "Ch. 5, §2.5, pp. 98–99"
+    }
+   ]
+  },
+  {
+   "id": "Bernstein1915",
+   "kind": "source",
+   "work": "Bernstein1915",
+   "place": "",
+   "uses": [
+    {
+     "book": 1,
+     "claim": 4,
+     "part": "proof",
+     "line": 482,
+     "quote": "<span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><semantics><mrow><mi>P</mi><mo>=</mo><msub><mi>S</mi><mn>0</mn></msub><mo>+</mo><mi mathvariant=\"sans-serif\">B</mi><mtext> </mtext><msub><mi>S</mi><mi>B</mi></msub><mo>+</mo><mi mathvariant=\"sans-serif\">Z</mi><mtext> </mtext><msub><mi>S</mi><mi>Z</mi></msub><mo separator=\"true\">,</mo></mrow></semantics></math></span> where <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>S</mi><mn>0</mn></msub><mo separator=\"true\">,</mo><msub><mi>S</mi><mi>B</mi></msub><mo separator=\"true\">,</mo><msub><mi>S</mi><mi>Z</mi></msub></mrow></semantics></math></span> are sums of products <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msubsup><mi>L</mi><mn>0</mn><msub><mi>i</mi><mn>0</mn></msub></msubsup><msubsup><mi mathvariant=\"script\">B</mi><msub><mi>i</mi><mn>1</mn></msub><msub><mi>n</mi><mn>1</mn></msub></msubsup><mo stretchy=\"false\">(</mo><mi mathvariant=\"sans-serif\">x</mi><mo stretchy=\"false\">)</mo><msubsup><mi mathvariant=\"script\">B</mi><msub><mi>i</mi><mn>2</mn></msub><msub><mi>n</mi><mn>2</mn></msub></msubsup><mo stretchy=\"false\">(</mo><mi mathvariant=\"sans-serif\">t</mi><mo stretchy=\"false\">)</mo><msubsup><mi mathvariant=\"script\">B</mi><msub><mi>i</mi><mn>3</mn></msub><msub><mi>n</mi><mn>3</mn></msub></msubsup><mo stretchy=\"false\">(</mo><mi mathvariant=\"sans-serif\">y</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span> of Bernstein basis functions [cited here] with <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>216</mn></mrow></semantics></math></span> strictly positive rational coefficients, of degree tuples at most <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"false\">(</mo><mn>5</mn><mo separator=\"true\">,</mo><mn>5</mn><mo separator=\"true\">,</mo><mn>4</mn><mo separator=\"true\">,</mo><mn>3</mn><mo stretchy=\"false\">)</mo></mrow></semantics></math></span>, <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"false\">(</mo><mn>2</mn><mo separator=\"true\">,</mo><mn>3</mn><mo separator=\"true\">,</mo><mn>2</mn><mo separator=\"true\">,</mo><mn>1</mn><mo stretchy=\"false\">)</mo></mrow></semantics></math></span>, <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"false\">(</mo><mn>4</mn><mo separator=\"true\">,</mo><mn>3</mn><mo separator=\"true\">,</mo><mn>3</mn><mo separator=\"true\">,</mo><mn>2</mn><mo stretchy=\"false\">)</mo></mrow></semantics></math></span> in <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"false\">(</mo><msub><mi>L</mi><mn>0</mn></msub><mo separator=\"true\">,</mo><mi mathvariant=\"sans-serif\">x</mi><mo separator=\"true\">,</mo><mi mathvariant=\"sans-serif\">t</mi><mo separator=\"true\">,</mo><mi mathvariant=\"sans-serif\">y</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span>.",
+     "cited": ""
+    }
+   ],
+   "says": "A polynomial with no zero on an interval can be written there as a sum of Bernstein-form terms that all have one sign.",
+   "read": "published text, pp. 227–228"
+  },
+  {
+   "id": "DLMF.s19.5",
+   "kind": "source",
+   "work": "DLMF",
+   "place": "§19.5",
+   "uses": [
+    {
+     "book": 2,
+     "claim": 63,
+     "part": "proof",
+     "line": 4845,
+     "quote": "Finally, with <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>z</mi><mo>=</mo><mn>2</mn><mi>R</mi><mi mathvariant=\"normal\">/</mi><mo stretchy=\"false\">(</mo><mi>a</mi><mi>π</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span>, the convergent small-modulus series [Section 19.5] give <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>k</mi><mo>=</mo><mi>z</mi><mo>−</mo><mn>3</mn><msup><mi>z</mi><mn>3</mn></msup><mi mathvariant=\"normal\">/</mi><mn>8</mn><mo>+</mo><mn>3</mn><msup><mi>z</mi><mn>5</mn></msup><mi mathvariant=\"normal\">/</mi><mn>16</mn><mo>+</mo><mi>O</mi><mo stretchy=\"false\">(</mo><msup><mi>z</mi><mn>7</mn></msup><mo stretchy=\"false\">)</mo></mrow></semantics></math></span> and <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>T</mi><mi mathvariant=\"normal\">/</mi><mo stretchy=\"false\">(</mo><mi>a</mi><mi>π</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mn>1</mn><mo>+</mo><msup><mi>z</mi><mn>2</mn></msup><mi mathvariant=\"normal\">/</mi><mn>4</mn><mo>−</mo><mn>3</mn><msup><mi>z</mi><mn>4</mn></msup><mi mathvariant=\"normal\">/</mi><mn>64</mn><mo>+</mo><mi>O</mi><mo stretchy=\"false\">(</mo><msup><mi>z</mi><mn>6</mn></msup><mo stretchy=\"false\">)</mo></mrow></semantics></math></span>.",
+     "cited": "§19.5"
+    }
+   ],
+   "says": "Convergent power series of K(k) and E(k) in k².",
+   "read": "DLMF page, version 1.2.9 of 2026-12-15"
+  },
+  {
+   "id": "Farouki2012",
+   "kind": "source",
+   "work": "Farouki2012",
+   "place": "",
+   "uses": [
+    {
+     "book": 1,
+     "claim": 4,
+     "part": "proof",
+     "line": 482,
+     "quote": "<span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><semantics><mrow><mi>P</mi><mo>=</mo><msub><mi>S</mi><mn>0</mn></msub><mo>+</mo><mi mathvariant=\"sans-serif\">B</mi><mtext> </mtext><msub><mi>S</mi><mi>B</mi></msub><mo>+</mo><mi mathvariant=\"sans-serif\">Z</mi><mtext> </mtext><msub><mi>S</mi><mi>Z</mi></msub><mo separator=\"true\">,</mo></mrow></semantics></math></span> where <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>S</mi><mn>0</mn></msub><mo separator=\"true\">,</mo><msub><mi>S</mi><mi>B</mi></msub><mo separator=\"true\">,</mo><msub><mi>S</mi><mi>Z</mi></msub></mrow></semantics></math></span> are sums of products <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msubsup><mi>L</mi><mn>0</mn><msub><mi>i</mi><mn>0</mn></msub></msubsup><msubsup><mi mathvariant=\"script\">B</mi><msub><mi>i</mi><mn>1</mn></msub><msub><mi>n</mi><mn>1</mn></msub></msubsup><mo stretchy=\"false\">(</mo><mi mathvariant=\"sans-serif\">x</mi><mo stretchy=\"false\">)</mo><msubsup><mi mathvariant=\"script\">B</mi><msub><mi>i</mi><mn>2</mn></msub><msub><mi>n</mi><mn>2</mn></msub></msubsup><mo stretchy=\"false\">(</mo><mi mathvariant=\"sans-serif\">t</mi><mo stretchy=\"false\">)</mo><msubsup><mi mathvariant=\"script\">B</mi><msub><mi>i</mi><mn>3</mn></msub><msub><mi>n</mi><mn>3</mn></msub></msubsup><mo stretchy=\"false\">(</mo><mi mathvariant=\"sans-serif\">y</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span> of Bernstein basis functions [cited here] with <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>216</mn></mrow></semantics></math></span> strictly positive rational coefficients, of degree tuples at most <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"false\">(</mo><mn>5</mn><mo separator=\"true\">,</mo><mn>5</mn><mo separator=\"true\">,</mo><mn>4</mn><mo separator=\"true\">,</mo><mn>3</mn><mo stretchy=\"false\">)</mo></mrow></semantics></math></span>, <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"false\">(</mo><mn>2</mn><mo separator=\"true\">,</mo><mn>3</mn><mo separator=\"true\">,</mo><mn>2</mn><mo separator=\"true\">,</mo><mn>1</mn><mo stretchy=\"false\">)</mo></mrow></semantics></math></span>, <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"false\">(</mo><mn>4</mn><mo separator=\"true\">,</mo><mn>3</mn><mo separator=\"true\">,</mo><mn>3</mn><mo separator=\"true\">,</mo><mn>2</mn><mo stretchy=\"false\">)</mo></mrow></semantics></math></span> in <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"false\">(</mo><msub><mi>L</mi><mn>0</mn></msub><mo separator=\"true\">,</mo><mi mathvariant=\"sans-serif\">x</mi><mo separator=\"true\">,</mo><mi mathvariant=\"sans-serif\">t</mi><mo separator=\"true\">,</mo><mi mathvariant=\"sans-serif\">y</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span>.",
+     "cited": ""
+    }
+   ]
+  },
+  {
+   "id": "Handelman1988",
+   "kind": "source",
+   "work": "Handelman1988",
+   "place": "",
+   "uses": [
+    {
+     "book": 1,
+     "claim": 4,
+     "part": "proof",
+     "line": 482,
+     "quote": "<span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><semantics><mrow><mi>P</mi><mo>=</mo><msub><mi>S</mi><mn>0</mn></msub><mo>+</mo><mi mathvariant=\"sans-serif\">B</mi><mtext> </mtext><msub><mi>S</mi><mi>B</mi></msub><mo>+</mo><mi mathvariant=\"sans-serif\">Z</mi><mtext> </mtext><msub><mi>S</mi><mi>Z</mi></msub><mo separator=\"true\">,</mo></mrow></semantics></math></span> where <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>S</mi><mn>0</mn></msub><mo separator=\"true\">,</mo><msub><mi>S</mi><mi>B</mi></msub><mo separator=\"true\">,</mo><msub><mi>S</mi><mi>Z</mi></msub></mrow></semantics></math></span> are sums of products <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msubsup><mi>L</mi><mn>0</mn><msub><mi>i</mi><mn>0</mn></msub></msubsup><msubsup><mi mathvariant=\"script\">B</mi><msub><mi>i</mi><mn>1</mn></msub><msub><mi>n</mi><mn>1</mn></msub></msubsup><mo stretchy=\"false\">(</mo><mi mathvariant=\"sans-serif\">x</mi><mo stretchy=\"false\">)</mo><msubsup><mi mathvariant=\"script\">B</mi><msub><mi>i</mi><mn>2</mn></msub><msub><mi>n</mi><mn>2</mn></msub></msubsup><mo stretchy=\"false\">(</mo><mi mathvariant=\"sans-serif\">t</mi><mo stretchy=\"false\">)</mo><msubsup><mi mathvariant=\"script\">B</mi><msub><mi>i</mi><mn>3</mn></msub><msub><mi>n</mi><mn>3</mn></msub></msubsup><mo stretchy=\"false\">(</mo><mi mathvariant=\"sans-serif\">y</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span> of Bernstein basis functions [cited here] with <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>216</mn></mrow></semantics></math></span> strictly positive rational coefficients, of degree tuples at most <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"false\">(</mo><mn>5</mn><mo separator=\"true\">,</mo><mn>5</mn><mo separator=\"true\">,</mo><mn>4</mn><mo separator=\"true\">,</mo><mn>3</mn><mo stretchy=\"false\">)</mo></mrow></semantics></math></span>, <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"false\">(</mo><mn>2</mn><mo separator=\"true\">,</mo><mn>3</mn><mo separator=\"true\">,</mo><mn>2</mn><mo separator=\"true\">,</mo><mn>1</mn><mo stretchy=\"false\">)</mo></mrow></semantics></math></span>, <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"false\">(</mo><mn>4</mn><mo separator=\"true\">,</mo><mn>3</mn><mo separator=\"true\">,</mo><mn>3</mn><mo separator=\"true\">,</mo><mn>2</mn><mo stretchy=\"false\">)</mo></mrow></semantics></math></span> in <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"false\">(</mo><msub><mi>L</mi><mn>0</mn></msub><mo separator=\"true\">,</mo><mi mathvariant=\"sans-serif\">x</mi><mo separator=\"true\">,</mo><mi mathvariant=\"sans-serif\">t</mi><mo separator=\"true\">,</mo><mi mathvariant=\"sans-serif\">y</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span>.",
+     "cited": ""
+    }
+   ],
+   "says": "A polynomial strictly positive on a compact convex polyhedron is a combination, with positive coefficients, of products of the linear forms that define the polyhedron.",
+   "read": "published text, p. 35"
+  },
+  {
+   "id": "ItohKiyohara2021",
+   "kind": "source",
+   "work": "ItohKiyohara2021",
+   "place": "",
+   "uses": [
+    {
+     "book": 1,
+     "claim": 6,
+     "part": "proof",
+     "line": 648,
+     "quote": "The same three local types occur on the ellipsoid [cited here].",
+     "cited": ""
+    }
+   ],
+   "says": "For a general point of an ellipsoid, describes the conjugate locus and its singular points: cuspidal edges and D₄⁺ points.",
+   "read": "arXiv version 1, abstract only",
+   "note": "The published article has not been read."
+  },
+  {
+   "id": "Milnor1965.s4",
+   "kind": "source",
+   "work": "Milnor1965",
+   "place": "§4",
+   "uses": [
+    {
+     "book": 2,
+     "claim": 29,
+     "part": "proof",
+     "line": 2137,
+     "quote": "We use degree modulo two [Section 4], with the needed proper-map extension made explicit.",
+     "cited": "§4"
+    }
+   ],
+   "says": "For smooth maps from a compact manifold without boundary to a connected manifold of the same dimension, the parity of the number of preimages of a regular value depends neither on the value nor on the map within its smooth homotopy class.",
+   "read": "original edition, pp. 20–25"
+  },
+  {
+   "id": "MoiseevSachkov2010Maxwell.5.17",
+   "kind": "source",
+   "work": "MoiseevSachkov2010Maxwell",
+   "place": "(5.17)",
+   "uses": [
+    {
+     "book": 2,
+     "claim": 34,
+     "part": "proof",
+     "line": 2477,
+     "quote": "For <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow></semantics></math></span> we now have <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>p</mi><mo>&lt;</mo><mi>K</mi><mo>&lt;</mo><msub><mi>p</mi><mn>1</mn></msub></mrow></semantics></math></span>, hence <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>t</mi><mo>&lt;</mo><mn>2</mn><mi>k</mi><mi>K</mi><mo>&lt;</mo><mn>2</mn><mi>k</mi><msub><mi>p</mi><mn>1</mn></msub><mo>=</mo><msub><mi>t</mi><mrow><mi mathvariant=\"normal\">c</mi><mi mathvariant=\"normal\">u</mi><mi mathvariant=\"normal\">t</mi></mrow></msub></mrow></semantics></math></span> [(5.17)][(2.2)].",
+     "cited": "(5.17)"
+    }
+   ],
+   "note": "Our copy is the arXiv preprint, whose numbering differs from the published version the article cites; the exact place has not been read."
+  },
+  {
+   "id": "MoiseevSachkov2010Maxwell.ss1-2",
+   "kind": "source",
+   "work": "MoiseevSachkov2010Maxwell",
+   "place": "§§1–2",
+   "uses": [
+    {
+     "book": 2,
+     "claim": 31,
+     "part": "proof",
+     "line": 2203,
+     "quote": "Every nontrivial target admits a normal minimizer [Sections 1–2].",
+     "cited": "§§1–2"
+    }
+   ],
+   "note": "Our copy is the arXiv preprint, whose numbering differs from the published version the article cites; the exact place has not been read."
+  },
+  {
+   "id": "Sachkov2008Elastic.proposition-11.5",
+   "kind": "source",
+   "work": "Sachkov2008Elastic",
+   "place": "Proposition 11.5",
+   "uses": [
+    {
+     "book": 0,
+     "claim": 0,
+     "part": "proof",
+     "line": 323,
+     "quote": "Its side of <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>2</mn><mi>n</mi><mi>K</mi></mrow></semantics></math></span> follows from <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>α</mi><mn>1</mn></msub><mo stretchy=\"false\">(</mo><mn>2</mn><mi>n</mi><mi>K</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mo stretchy=\"false\">(</mo><mo>−</mo><mn>1</mn><msup><mo stretchy=\"false\">)</mo><mi>n</mi></msup><mn>2</mn><mi>n</mi><mo stretchy=\"false\">(</mo><mi>K</mi><mo>−</mo><mn>2</mn><mi>E</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span>, read off from (…) with <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0</mn></mrow></semantics></math></span>, <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>c</mi><mo>=</mo><mo stretchy=\"false\">(</mo><mo>−</mo><mn>1</mn><msup><mo stretchy=\"false\">)</mo><mi>n</mi></msup></mrow></semantics></math></span>, <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>d</mi><mo>=</mo><mn>1</mn></mrow></semantics></math></span>, <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ϵ</mi><mo>=</mo><mn>2</mn><mi>n</mi><mi>E</mi></mrow></semantics></math></span>, since <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>2</mn><mi>E</mi><mo>−</mo><mi>K</mi></mrow></semantics></math></span> decreases strictly from <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>π</mi><mi mathvariant=\"normal\">/</mi><mn>2</mn></mrow></semantics></math></span> to <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo>−</mo><mi mathvariant=\"normal\">∞</mi></mrow></semantics></math></span> on <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>k</mi><mo>&lt;</mo><mn>1</mn></mrow></semantics></math></span> (<span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>d</mi><mi>K</mi><mi mathvariant=\"normal\">/</mi><mi>d</mi><mi>k</mi><mo>&gt;</mo><mn>0</mn></mrow></semantics></math></span> and <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>d</mi><mi>E</mi><mi mathvariant=\"normal\">/</mi><mi>d</mi><mi>k</mi><mo>=</mo><mo stretchy=\"false\">(</mo><mi>E</mi><mo>−</mo><mi>K</mi><mo stretchy=\"false\">)</mo><mi mathvariant=\"normal\">/</mi><mi>k</mi><mo>&lt;</mo><mn>0</mn></mrow></semantics></math></span> [§19.4]; this is [Proposition 11.5]), so that <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>K</mi><mo>−</mo><mn>2</mn><mi>E</mi></mrow></semantics></math></span> has the sign of <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>k</mi><mo>−</mo><msub><mi>k</mi><mn>0</mn></msub></mrow></semantics></math></span>.",
+     "cited": "Proposition 11.5"
+    }
+   ],
+   "says": "The equation 2E(k) − K(k) = 0 has exactly one root k₀ in (0,1); the difference is positive before it and negative after it.",
+   "read": "published text, p. 218–219"
+  },
+  {
+   "id": "Sachkov2010Conjugate",
+   "kind": "source",
+   "work": "Sachkov2010Conjugate",
+   "place": "",
+   "uses": [
+    {
+     "book": 2,
+     "claim": 34,
+     "part": "proof",
+     "line": 2479,
+     "quote": "Strict pre-cut uniqueness and regularity follow from the known synthesis and conjugate-time bound [Theorem 3.2][cited here].",
+     "cited": ""
+    }
+   ]
+  },
+  {
+   "id": "Sachkov2010Conjugate.theorem-2.2",
+   "kind": "source",
+   "work": "Sachkov2010Conjugate",
+   "place": "Theorem 2.2",
+   "uses": [
+    {
+     "book": 0,
+     "claim": 3,
+     "part": "proof",
+     "line": 511,
+     "quote": "<span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>J</mi><mn>2</mn></msub><mo>&gt;</mo><mn>0</mn></mrow></semantics></math></span>, no root (this is [Theorem 2.2]).",
+     "cited": "Theorem 2.2"
+    }
+   ],
+   "says": "For a rotating covector (class C₂) the first conjugate time is at least 2k·p₁¹(k), the known cut time.",
+   "read": "published text, p. 1025"
+  },
+  {
+   "id": "Sachkov2011CutLocus",
+   "kind": "source",
+   "work": "Sachkov2011CutLocus",
+   "place": "",
+   "uses": [
+    {
+     "book": 2,
+     "claim": 65,
+     "part": "proof",
+     "line": 5245,
+     "quote": "Existence of a minimizer, the other-regime exclusions in Theorem 11.1, and the known cut locus [cited here] give exactly one such source: at heading zero with <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>x</mi><mo mathvariant=\"normal\">≠</mo><mn>0</mn></mrow></semantics></math></span> the target is off the cut locus.",
+     "cited": ""
+    }
+   ]
+  },
+  {
+   "id": "Sachkov2011CutLocus.2.1-2.3",
+   "kind": "source",
+   "work": "Sachkov2011CutLocus",
+   "place": "(2.1)–(2.3)",
+   "uses": [
+    {
+     "book": 2,
+     "claim": 31,
+     "part": "proof",
+     "line": 2199,
+     "quote": "No exact arbitrary-target formula for <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>ν</mi><mn>2</mn></msub></mrow></semantics></math></span> is asserted. We use the classical cut times <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>t</mi><mrow><mi mathvariant=\"normal\">c</mi><mi mathvariant=\"normal\">u</mi><mi mathvariant=\"normal\">t</mi></mrow></msub><mo>=</mo><mn>2</mn><mi>K</mi></mrow></semantics></math></span> on <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>C</mi><mn>1</mn></msub></mrow></semantics></math></span>, <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>t</mi><mrow><mi mathvariant=\"normal\">c</mi><mi mathvariant=\"normal\">u</mi><mi mathvariant=\"normal\">t</mi></mrow></msub><mo>=</mo><mn>2</mn><mi>k</mi><msub><mi>p</mi><mn>1</mn></msub></mrow></semantics></math></span> on <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>C</mi><mn>2</mn></msub></mrow></semantics></math></span>, and <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>t</mi><mrow><mi mathvariant=\"normal\">c</mi><mi mathvariant=\"normal\">u</mi><mi mathvariant=\"normal\">t</mi></mrow></msub><mo>=</mo><mi mathvariant=\"normal\">∞</mi></mrow></semantics></math></span> on <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>C</mi><mn>3</mn></msub></mrow></semantics></math></span> [Theorem 3.3][(2.1)–(2.3)], together with the published optimal synthesis [Theorem 3.2].",
+     "cited": "(2.1)–(2.3)"
+    }
+   ],
+   "says": "Cut times: 2K(k) on class C₁, 2k·p₁¹(k) on class C₂, infinite on class C₃.",
+   "read": "published text, p. 296"
+  },
+  {
+   "id": "Sachkov2011CutLocus.2.13",
+   "kind": "source",
+   "work": "Sachkov2011CutLocus",
+   "place": "(2.13)",
+   "uses": [
+    {
+     "book": 2,
+     "claim": 18,
+     "part": "statement",
+     "line": 1369,
+     "quote": "In the notation of [(2.13), (2.20)], <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>2</mn><mi>Q</mi><mo>=</mo><msubsup><mi>R</mi><mn>1</mn><mn>2</mn></msubsup><mo stretchy=\"false\">(</mo><mn>2</mn><mi>α</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span> and <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>C</mi><mo>=</mo><msubsup><mi>R</mi><mn>1</mn><mn>1</mn></msubsup><mo stretchy=\"false\">(</mo><mn>2</mn><mi>α</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span>. The established rotating cut time is <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>2</mn><mi>k</mi><msub><mi>P</mi><mn>0</mn></msub><mo stretchy=\"false\">(</mo><mi>m</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span>, with <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>K</mi><mo>&lt;</mo><msub><mi>P</mi><mn>0</mn></msub><mo>&lt;</mo><mn>2</mn><mi>K</mi></mrow></semantics></math></span>, and a geodesic minimizes through that time [(2.2), Theorem 3.3].",
+     "cited": "(2.13), (2.20)"
+    }
+   ],
+   "says": "Closed form of the boundary curve R₁² as a function of the heading θ, through artanh(sin(θ/2)) and sin(θ/2).",
+   "read": "published text, p. 299"
+  },
+  {
+   "id": "Sachkov2011CutLocus.2.18-2.20",
+   "kind": "source",
+   "work": "Sachkov2011CutLocus",
+   "place": "(2.18)–(2.20)",
+   "uses": [
+    {
+     "book": 2,
+     "claim": 18,
+     "part": "proof",
+     "line": 1396,
+     "quote": "These are exactly the parametric equations of <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msubsup><mi>R</mi><mn>1</mn><mn>1</mn></msubsup><mo stretchy=\"false\">(</mo><mn>2</mn><mi>α</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span> in [(2.18)–(2.20)]; the formula for <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msubsup><mi>R</mi><mn>1</mn><mn>2</mn></msubsup></mrow></semantics></math></span> gives <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>2</mn><mi>Q</mi></mrow></semantics></math></span> directly.",
+     "cited": "(2.18)–(2.20)"
+    }
+   ],
+   "says": "Parametric equations of the curve that gives the function R₁¹ of the heading θ.",
+   "read": "published text, p. 303"
+  },
+  {
+   "id": "Sachkov2011CutLocus.2.20",
+   "kind": "source",
+   "work": "Sachkov2011CutLocus",
+   "place": "(2.20)",
+   "uses": [
+    {
+     "book": 2,
+     "claim": 18,
+     "part": "statement",
+     "line": 1369,
+     "quote": "In the notation of [(2.13), (2.20)], <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>2</mn><mi>Q</mi><mo>=</mo><msubsup><mi>R</mi><mn>1</mn><mn>2</mn></msubsup><mo stretchy=\"false\">(</mo><mn>2</mn><mi>α</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span> and <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>C</mi><mo>=</mo><msubsup><mi>R</mi><mn>1</mn><mn>1</mn></msubsup><mo stretchy=\"false\">(</mo><mn>2</mn><mi>α</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span>. The established rotating cut time is <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>2</mn><mi>k</mi><msub><mi>P</mi><mn>0</mn></msub><mo stretchy=\"false\">(</mo><mi>m</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span>, with <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>K</mi><mo>&lt;</mo><msub><mi>P</mi><mn>0</mn></msub><mo>&lt;</mo><mn>2</mn><mi>K</mi></mrow></semantics></math></span>, and a geodesic minimizes through that time [(2.2), Theorem 3.3].",
+     "cited": "(2.13), (2.20)"
+    }
+   ],
+   "says": "Definition of the function R₁¹ of the heading θ through its parametrised curve.",
+   "read": "published text, p. 303"
+  },
+  {
+   "id": "Sachkov2011CutLocus.2.4",
+   "kind": "source",
+   "work": "Sachkov2011CutLocus",
+   "place": "(2.4)",
+   "uses": [
+    {
+     "book": 2,
+     "claim": 61,
+     "part": "proof",
+     "line": 4767,
+     "quote": "The cut time is <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>π</mi></mrow></semantics></math></span> [(2.4)].",
+     "cited": "(2.4)"
+    }
+   ],
+   "says": "On class C₄ the cut time is π.",
+   "read": "published text, p. 296"
+  },
+  {
+   "id": "Sachkov2011CutLocus.theorem-3.3",
+   "kind": "source",
+   "work": "Sachkov2011CutLocus",
+   "place": "Theorem 3.3",
+   "uses": [
+    {
+     "book": 2,
+     "claim": 18,
+     "part": "proof",
+     "line": 1375,
+     "quote": "<span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>2</mn><mi>Q</mi><mo>=</mo><msubsup><mi>R</mi><mn>1</mn><mn>2</mn></msubsup><mo stretchy=\"false\">(</mo><mn>2</mn><mi>α</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span> and <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>C</mi><mo>=</mo><msubsup><mi>R</mi><mn>1</mn><mn>1</mn></msubsup><mo stretchy=\"false\">(</mo><mn>2</mn><mi>α</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span>. The established rotating cut time is <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>2</mn><mi>k</mi><msub><mi>P</mi><mn>0</mn></msub><mo stretchy=\"false\">(</mo><mi>m</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span>, with <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>K</mi><mo>&lt;</mo><msub><mi>P</mi><mn>0</mn></msub><mo>&lt;</mo><mn>2</mn><mi>K</mi></mrow></semantics></math></span>, and a geodesic minimizes through that time [(2.2), Theorem 3.3].",
+     "cited": "(2.2), Theorem 3.3"
+    }
+   ],
+   "says": "A trajectory with a finite cut time is optimal up to and including that time.",
+   "read": "published text, p. 314–315"
+  },
+  {
+   "id": "Sachkov2011CutLocus.theorem-3.4",
+   "kind": "source",
+   "work": "Sachkov2011CutLocus",
+   "place": "Theorem 3.4",
+   "uses": [
+    {
+     "book": 2,
+     "claim": 1,
+     "part": "proof",
+     "line": 1975,
+     "quote": "The published synthesis gives exactly two minimizers at a Maxwell endpoint [Theorems 3.2 and 3.4].",
+     "cited": "Theorems 3.2 and 3.4"
+    }
+   ],
+   "says": "Identifies the first Maxwell set, the cut locus and the common part of the cut locus and the caustic with explicitly listed pieces.",
+   "read": "published text, p. 315"
+  },
+  {
+   "id": "SajiUmeharaYamada2008.theorem-a.1",
+   "kind": "source",
+   "work": "SajiUmeharaYamada2008",
+   "place": "Theorem A.1",
+   "uses": [
+    {
+     "book": 2,
+     "claim": 14,
+     "part": "proof",
+     "line": 1121,
+     "quote": "The cusp criterion [Theorem A.1] applies to this three-dimensional map. At the common endpoint <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>m</mi><mo>=</mo><msup><mi>s</mi><mn>2</mn></msup></mrow></semantics></math></span> of each pair of branches (…), the full exponential map is regular.",
+     "cited": "Theorem A.1"
+    }
+   ],
+   "says": "At a corank-one singular point of a map between spaces of equal dimension, an A_k-type singularity is recognised by the successive derivatives of the Jacobian along the kernel direction: the first k−1 vanish, the k-th does not, and a rank condition holds.",
+   "read": "arXiv version 4, p. 14"
+  },
+  {
+   "id": "VanDenDriesMiller1996Geometric.4.4",
+   "kind": "source",
+   "work": "VanDenDriesMiller1996Geometric",
+   "place": "4.4",
+   "uses": [
+    {
+     "book": 2,
+     "claim": 22,
+     "part": "proof",
+     "line": 1610,
+     "quote": "The uniform bound on connected components of fibers in <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi mathvariant=\"double-struck\">R</mi><mrow><mi mathvariant=\"normal\">a</mi><mi mathvariant=\"normal\">n</mi></mrow></msub></mrow></semantics></math></span> [4.4] therefore bounds their cardinalities.",
+     "cited": "4.4"
+    }
+   ],
+   "says": "For a definable family of sets, the number of connected components of its members has one common bound.",
+   "read": "authors’ revision of 2001, p. 13"
+  },
+  {
+   "id": "VanDenDriesMiller1996Geometric.s2",
+   "kind": "source",
+   "work": "VanDenDriesMiller1996Geometric",
+   "place": "§2",
+   "uses": [
+    {
+     "book": 2,
+     "claim": 22,
+     "part": "proof",
+     "line": 1602,
+     "quote": "<span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>γ</mi><mo>&lt;</mo><mn>4</mn><mi>π</mi><mo separator=\"true\">,</mo><mspace width=\"2em\"/><msup><mi>c</mi><mn>2</mn></msup><mi mathvariant=\"normal\">/</mi><mn>2</mn><mo>−</mo><mi>cos</mi><mo>⁡</mo><mi>γ</mi><mo>&gt;</mo><mn>1</mn><mo separator=\"true\">,</mo><mspace width=\"2em\"/><mi>F</mi><mo stretchy=\"false\">(</mo><mi>γ</mi><mo separator=\"true\">,</mo><mi>c</mi><mo separator=\"true\">,</mo><mi>t</mi><mo stretchy=\"false\">)</mo><mo>∈</mo><mi mathvariant=\"script\">T</mi><mi mathvariant=\"normal\">.</mi></mrow></semantics></math></span> It is definable in the o-minimal structure <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi mathvariant=\"double-struck\">R</mi><mrow><mi mathvariant=\"normal\">a</mi><mi mathvariant=\"normal\">n</mi></mrow></msub></mrow></semantics></math></span> of restricted analytic functions [Section 2].",
+     "cited": "§2"
+    }
+   ]
+  },
+  {
+   "id": "WangKuBravoDoddoli2026.s2.2",
+   "kind": "source",
+   "work": "WangKuBravoDoddoli2026",
+   "place": "§2.2",
+   "uses": [
+    {
+     "book": 2,
+     "claim": 61,
+     "part": "proof",
+     "line": 4750,
+     "quote": "The standard Hamiltonian [Section 2.2] and its equations are <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><semantics><mrow><mi>H</mi><mo>=</mo><mstyle displaystyle=\"false\" scriptlevel=\"0\"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo stretchy=\"false\">[</mo><msubsup><mi>p</mi><mi>θ</mi><mn>2</mn></msubsup><mo>+</mo><mo stretchy=\"false\">(</mo><mi>a</mi><mi>cos</mi><mo>⁡</mo><mi>θ</mi><mo>+</mo><mi>b</mi><mi>sin</mi><mo>⁡</mo><mi>θ</mi><msup><mo stretchy=\"false\">)</mo><mn>2</mn></msup><mo stretchy=\"false\">]</mo><mo>=</mo><mstyle displaystyle=\"false\" scriptlevel=\"0\"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo separator=\"true\">,</mo><mspace width=\"1em\"/><mover accent=\"true\"><mi>X</mi><mo>˙</mo></mover><mo>=</mo><mi>u</mi><mo stretchy=\"false\">(</mo><mi>cos</mi><mo>⁡</mo><mi>θ</mi><mo separator=\"true\">,</mo><mi>sin</mi><mo>⁡</mo><mi>θ</mi><mo stretchy=\"false\">)</mo><mo separator=\"true\">,</mo><mspace width=\"1em\"/><mi>u</mi><mo>=</mo><mi>a</mi><mi>cos</mi><mo>⁡</mo><mi>θ</mi><mo>+</mo><mi>b</mi><mi>sin</mi><mo>⁡</mo><mi>θ</mi><mo separator=\"true\">,</mo><mspace width=\"1em\"/><mover accent=\"true\"><mi>θ</mi><mo>˙</mo></mover><mo>=</mo><msub><mi>p</mi><mi>θ</mi></msub><mi mathvariant=\"normal\">.</mi></mrow></semantics></math></span> Hence <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>a</mi><mover accent=\"true\"><mi>x</mi><mo>˙</mo></mover><mo>+</mo><mi>b</mi><mover accent=\"true\"><mi>y</mi><mo>˙</mo></mover><mo>=</mo><msup><mi>u</mi><mn>2</mn></msup></mrow></semantics></math></span>.",
+     "cited": "§2.2"
+    }
+   ]
+  },
+  {
+   "id": "WangKuBravoDoddoli2026.s2.3",
+   "kind": "source",
+   "work": "WangKuBravoDoddoli2026",
+   "place": "§2.3",
+   "uses": [
+    {
+     "book": 2,
+     "claim": 61,
+     "part": "proof",
+     "line": 4763,
+     "quote": "This arbitrary-time argument uses the same conserved-momentum positivity as the period-drift argument in [Section 2.3]; here the identity applies on an arbitrary time interval.",
+     "cited": "§2.3"
+    }
+   ]
+  },
+  {
+   "id": "Mathlib.ivt",
+   "kind": "library",
+   "title": "Intermediate value theorem",
+   "says": "A continuous real function on an interval takes every value between two of its values.",
+   "uses": [
+    {
+     "term": 3,
+     "names": [
+      "IsPreconnected.intermediate_value_Ioi"
+     ]
+    },
+    {
+     "term": 8,
+     "names": [
+      "IsPreconnected.intermediate_value_Ioo"
+     ]
+    },
+    {
+     "term": 97,
+     "names": [
+      "intermediate_value_Icc'"
+     ]
+    },
+    {
+     "term": 154,
+     "names": [
+      "intermediate_value_Icc"
+     ]
+    },
+    {
+     "term": 191,
+     "names": [
+      "intermediate_value_Icc"
+     ]
+    },
+    {
+     "term": 248,
+     "names": [
+      "IsPreconnected.intermediate_value_Ioi"
+     ]
+    },
+    {
+     "term": 340,
+     "names": [
+      "IsPreconnected.intermediate_value_Ioi"
+     ]
+    },
+    {
+     "term": 377,
+     "names": [
+      "intermediate_value_Icc",
+      "intermediate_value_Icc'"
+     ]
+    },
+    {
+     "term": 388,
+     "names": [
+      "intermediate_value_Icc",
+      "intermediate_value_Icc'"
+     ]
+    },
+    {
+     "term": 693,
+     "names": [
+      "intermediate_value_Icc",
+      "intermediate_value_Icc'"
+     ]
+    },
+    {
+     "term": 719,
+     "names": [
+      "IsPreconnected.intermediate_value",
+      "IsPreconnected.intermediate_value_Ioo"
+     ]
+    },
+    {
+     "term": 724,
+     "names": [
+      "intermediate_value_Icc"
+     ]
+    },
+    {
+     "term": 777,
+     "names": [
+      "IsPreconnected.intermediate_value_Ioi"
+     ]
+    },
+    {
+     "term": 794,
+     "names": [
+      "intermediate_value_Icc"
+     ]
+    },
+    {
+     "term": 886,
+     "names": [
+      "IsPreconnected.intermediate_value_Ioi"
+     ]
+    },
+    {
+     "term": 904,
+     "names": [
+      "IsPreconnected.intermediate_value_Ioo"
+     ]
+    },
+    {
+     "term": 973,
+     "names": [
+      "IsPreconnected.intermediate_value"
+     ]
+    },
+    {
+     "term": 1031,
+     "names": [
+      "IsPreconnected.intermediate_value_Ioi"
+     ]
+    },
+    {
+     "term": 1033,
+     "names": [
+      "IsPreconnected.intermediate_value_Ioi"
+     ]
+    },
+    {
+     "term": 1056,
+     "names": [
+      "IsPreconnected.intermediate_value_Ioi"
+     ]
+    },
+    {
+     "term": 1215,
+     "names": [
+      "intermediate_value_Icc"
+     ]
+    },
+    {
+     "term": 1222,
+     "names": [
+      "intermediate_value_Icc",
+      "intermediate_value_Icc'"
+     ]
+    },
+    {
+     "term": 1335,
+     "names": [
+      "intermediate_value_Icc",
+      "intermediate_value_Icc'"
+     ]
+    },
+    {
+     "term": 1350,
+     "names": [
+      "intermediate_value_Icc",
+      "intermediate_value_Icc'"
+     ]
+    },
+    {
+     "term": 1354,
+     "names": [
+      "intermediate_value_Icc"
+     ]
+    },
+    {
+     "term": 1369,
+     "names": [
+      "IsPreconnected.intermediate_value_Ioi"
+     ]
+    },
+    {
+     "term": 1436,
+     "names": [
+      "intermediate_value_Icc'"
+     ]
+    },
+    {
+     "term": 1462,
+     "names": [
+      "intermediate_value_Icc'"
+     ]
+    },
+    {
+     "term": 1464,
+     "names": [
+      "intermediate_value_Icc"
+     ]
+    },
+    {
+     "term": 1592,
+     "names": [
+      "intermediate_value_Ioo",
+      "intermediate_value_Ioo'"
+     ]
+    },
+    {
+     "term": 1617,
+     "names": [
+      "intermediate_value_Icc'"
+     ]
+    },
+    {
+     "term": 1699,
+     "names": [
+      "intermediate_value_Icc"
+     ]
+    },
+    {
+     "term": 1883,
+     "names": [
+      "IsPreconnected.intermediate_value_Ioi"
+     ]
+    },
+    {
+     "term": 1902,
+     "names": [
+      "intermediate_value_Icc"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Mathlib.ift",
+   "kind": "library",
+   "title": "Implicit function theorem",
+   "says": "Where the derivative in one variable is invertible, an equation determines that variable locally as a differentiable function of the others.",
+   "uses": [
+    {
+     "term": 46,
+     "names": [
+      "ContDiffAt.contDiffAt_implicitFunction",
+      "ContDiffAt.eventually_apply_eq_iff_implicitFunction",
+      "ContDiffAt.eventually_apply_implicitFunction",
+      "ContDiffAt.implicitFunction",
+      "ContDiffAt.implicitFunction_apply_self"
+     ]
+    },
+    {
+     "term": 254,
+     "names": [
+      "ContDiffAt.contDiffAt_implicitFunction",
+      "ContDiffAt.eventually_apply_eq_iff_implicitFunction",
+      "ContDiffAt.eventually_apply_implicitFunction",
+      "ContDiffAt.implicitFunction",
+      "ContDiffAt.implicitFunction_apply_self"
+     ]
+    },
+    {
+     "term": 257,
+     "names": [
+      "ContDiffAt.contDiffAt_implicitFunction",
+      "ContDiffAt.eventually_apply_implicitFunction",
+      "ContDiffAt.implicitFunction",
+      "ContDiffAt.implicitFunction_apply_self"
+     ]
+    },
+    {
+     "term": 260,
+     "names": [
+      "ContDiffAt.contDiffAt_implicitFunction",
+      "ContDiffAt.eventually_apply_eq_iff_implicitFunction",
+      "ContDiffAt.eventually_apply_implicitFunction",
+      "ContDiffAt.implicitFunction",
+      "ContDiffAt.implicitFunction_apply_self"
+     ]
+    },
+    {
+     "term": 403,
+     "names": [
+      "ContDiffAt.contDiffAt_implicitFunction",
+      "ContDiffAt.eventually_apply_eq_iff_implicitFunction",
+      "ContDiffAt.eventually_apply_implicitFunction",
+      "ContDiffAt.implicitFunction",
+      "ContDiffAt.implicitFunction_apply_self"
+     ]
+    },
+    {
+     "term": 630,
+     "names": [
+      "HasStrictFDerivAt.eventually_apply_eq_iff_implicitFunctionOfProdDomain",
+      "HasStrictFDerivAt.eventually_apply_implicitFunctionOfProdDomain",
+      "HasStrictFDerivAt.hasStrictFDerivAt_implicitFunctionOfProdDomain",
+      "HasStrictFDerivAt.implicitFunctionOfProdDomain"
+     ]
+    },
+    {
+     "term": 859,
+     "names": [
+      "HasStrictFDerivAt.eventually_apply_eq_iff_implicitFunctionOfProdDomain",
+      "HasStrictFDerivAt.eventually_apply_implicitFunctionOfProdDomain",
+      "HasStrictFDerivAt.hasStrictFDerivAt_implicitFunctionOfProdDomain",
+      "HasStrictFDerivAt.implicitFunctionOfProdDomain"
+     ]
+    },
+    {
+     "term": 915,
+     "names": [
+      "ContDiffAt.contDiffAt_implicitFunction",
+      "ContDiffAt.eventually_apply_eq_iff_implicitFunction",
+      "ContDiffAt.eventually_apply_implicitFunction",
+      "ContDiffAt.implicitFunction",
+      "ContDiffAt.implicitFunction_apply_self"
+     ]
+    },
+    {
+     "term": 918,
+     "names": [
+      "HasStrictFDerivAt.eventually_apply_eq_iff_implicitFunctionOfProdDomain",
+      "HasStrictFDerivAt.hasStrictFDerivAt_implicitFunctionOfProdDomain",
+      "HasStrictFDerivAt.implicitFunctionOfProdDomain"
+     ]
+    },
+    {
+     "term": 1183,
+     "names": [
+      "ContDiffAt.contDiffAt_implicitFunction",
+      "ContDiffAt.eventually_apply_implicitFunction",
+      "ContDiffAt.implicitFunction",
+      "ContDiffAt.implicitFunction_apply_self"
+     ]
+    },
+    {
+     "term": 1188,
+     "names": [
+      "HasStrictFDerivAt.eventually_apply_eq_iff_implicitFunctionOfProdDomain",
+      "HasStrictFDerivAt.eventually_apply_implicitFunctionOfProdDomain",
+      "HasStrictFDerivAt.hasStrictFDerivAt_implicitFunctionOfProdDomain",
+      "HasStrictFDerivAt.implicitFunctionOfProdDomain",
+      "HasStrictFDerivAt.tendsto_implicitFunctionOfProdDomain"
+     ]
+    },
+    {
+     "term": 1225,
+     "names": [
+      "ContDiffAt.contDiffAt_implicitFunction",
+      "ContDiffAt.eventually_apply_implicitFunction",
+      "ContDiffAt.implicitFunction",
+      "ContDiffAt.implicitFunction_apply_self"
+     ]
+    },
+    {
+     "term": 1278,
+     "names": [
+      "HasStrictFDerivAt.eventually_apply_eq_iff_implicitFunctionOfProdDomain",
+      "HasStrictFDerivAt.hasStrictFDerivAt_implicitFunctionOfProdDomain",
+      "HasStrictFDerivAt.implicitFunctionOfProdDomain"
+     ]
+    },
+    {
+     "term": 1321,
+     "names": [
+      "ContDiffAt.contDiffAt_implicitFunction",
+      "ContDiffAt.eventually_apply_eq_iff_implicitFunction",
+      "ContDiffAt.eventually_apply_implicitFunction",
+      "ContDiffAt.implicitFunction",
+      "ContDiffAt.implicitFunction_apply_self"
+     ]
+    },
+    {
+     "term": 1327,
+     "names": [
+      "ContDiffAt.contDiffAt_implicitFunction",
+      "ContDiffAt.eventually_apply_implicitFunction",
+      "ContDiffAt.implicitFunction",
+      "ContDiffAt.implicitFunction_apply_self"
+     ]
+    },
+    {
+     "term": 1338,
+     "names": [
+      "ContDiffAt.contDiffAt_implicitFunction",
+      "ContDiffAt.eventually_apply_implicitFunction",
+      "ContDiffAt.implicitFunction",
+      "ContDiffAt.implicitFunction_apply_self"
+     ]
+    },
+    {
+     "term": 1624,
+     "names": [
+      "ContDiffAt.contDiffAt_implicitFunction",
+      "ContDiffAt.eventually_apply_implicitFunction",
+      "ContDiffAt.implicitFunction",
+      "ContDiffAt.implicitFunction_apply_self"
+     ]
+    },
+    {
+     "term": 1691,
+     "names": [
+      "ContDiffAt.contDiffAt_implicitFunction",
+      "ContDiffAt.eventually_apply_implicitFunction",
+      "ContDiffAt.implicitFunction",
+      "ContDiffAt.implicitFunction_apply_self"
+     ]
+    },
+    {
+     "term": 1707,
+     "names": [
+      "ContDiffAt.contDiffAt_implicitFunction",
+      "ContDiffAt.eventually_apply_eq_iff_implicitFunction",
+      "ContDiffAt.eventually_apply_implicitFunction",
+      "ContDiffAt.implicitFunction",
+      "ContDiffAt.implicitFunction_apply_self"
+     ]
+    },
+    {
+     "term": 1839,
+     "names": [
+      "ContDiffAt.contDiffAt_implicitFunction",
+      "ContDiffAt.eventually_apply_eq_iff_implicitFunction",
+      "ContDiffAt.eventually_apply_implicitFunction",
+      "ContDiffAt.implicitFunction",
+      "ContDiffAt.implicitFunction_apply_self"
+     ]
+    },
+    {
+     "term": 1840,
+     "names": [
+      "ContDiffAt.contDiffAt_implicitFunction",
+      "ContDiffAt.eventually_apply_eq_iff_implicitFunction",
+      "ContDiffAt.eventually_apply_implicitFunction",
+      "ContDiffAt.implicitFunction",
+      "ContDiffAt.implicitFunction_apply_self"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Mathlib.inverse",
+   "kind": "library",
+   "title": "Inverse function theorem",
+   "says": "A map with an invertible derivative at a point has a differentiable local inverse there.",
+   "uses": [
+    {
+     "term": 809,
+     "names": [
+      "HasStrictDerivAt.localInverse",
+      "HasStrictDerivAt.to_localInverse"
+     ]
+    },
+    {
+     "term": 924,
+     "names": [
+      "HasStrictDerivAt.localInverse",
+      "HasStrictDerivAt.to_localInverse"
+     ]
+    },
+    {
+     "term": 1021,
+     "names": [
+      "ContDiffAt.mem_toOpenPartialHomeomorph_source",
+      "ContDiffAt.toOpenPartialHomeomorph"
+     ]
+    },
+    {
+     "term": 1169,
+     "names": [
+      "HasStrictDerivAt.localInverse",
+      "HasStrictDerivAt.to_localInverse"
+     ]
+    },
+    {
+     "term": 1332,
+     "names": [
+      "HasStrictFDerivAt.mem_toOpenPartialHomeomorph_source",
+      "HasStrictFDerivAt.toOpenPartialHomeomorph"
+     ]
+    },
+    {
+     "term": 1558,
+     "names": [
+      "HasStrictFDerivAt.localInverse",
+      "HasStrictFDerivAt.localInverse_apply_image",
+      "HasStrictFDerivAt.mem_toOpenPartialHomeomorph_source",
+      "HasStrictFDerivAt.toOpenPartialHomeomorph",
+      "HasStrictFDerivAt.to_localInverse"
+     ]
+    },
+    {
+     "term": 1749,
+     "names": [
+      "ContDiffAt.mem_toOpenPartialHomeomorph_source",
+      "ContDiffAt.toOpenPartialHomeomorph",
+      "ContDiffAt.to_localInverse"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Mathlib.mvt",
+   "kind": "library",
+   "title": "Mean value theorem",
+   "says": "Between two points, a differentiable function has the slope of its chord as a derivative somewhere, so a bound on the derivative bounds the change.",
+   "uses": [
+    {
+     "term": 162,
+     "names": [
+      "exists_deriv_eq_slope"
+     ]
+    },
+    {
+     "term": 180,
+     "names": [
+      "exists_deriv_eq_slope"
+     ]
+    },
+    {
+     "term": 758,
+     "names": [
+      "exists_hasDerivAt_eq_slope"
+     ]
+    },
+    {
+     "term": 771,
+     "names": [
+      "exists_hasDerivAt_eq_slope"
+     ]
+    },
+    {
+     "term": 968,
+     "names": [
+      "exists_hasDerivAt_eq_slope"
+     ]
+    },
+    {
+     "term": 1078,
+     "names": [
+      "exists_deriv_eq_slope"
+     ]
+    },
+    {
+     "term": 1215,
+     "names": [
+      "exists_hasDerivAt_eq_slope"
+     ]
+    },
+    {
+     "term": 1483,
+     "names": [
+      "norm_image_sub_le_of_norm_deriv_le_segment'"
+     ]
+    },
+    {
+     "term": 1849,
+     "names": [
+      "Convex.norm_image_sub_le_of_norm_deriv_le"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Mathlib.rolle",
+   "kind": "library",
+   "title": "Rolle's theorem",
+   "says": "A differentiable function with equal values at two points has a zero derivative between them.",
+   "uses": [
+    {
+     "term": 1190,
+     "names": [
+      "exists_deriv_eq_zero"
+     ]
+    },
+    {
+     "term": 1211,
+     "names": [
+      "exists_deriv_eq_zero"
+     ]
+    },
+    {
+     "term": 1901,
+     "names": [
+      "exists_hasDerivAt_eq_zero"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Mathlib.monotone",
+   "kind": "library",
+   "title": "Sign of the derivative gives monotonicity",
+   "says": "A function whose derivative keeps one sign on an interval is monotone there, strictly if the sign is strict.",
+   "uses": [
+    {
+     "term": 222,
+     "names": [
+      "antitoneOn_of_deriv_nonpos",
+      "monotoneOn_of_deriv_nonneg"
+     ]
+    },
+    {
+     "term": 235,
+     "names": [
+      "strictMonoOn_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 335,
+     "names": [
+      "strictMonoOn_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 377,
+     "names": [
+      "strictAntiOn_of_deriv_neg",
+      "strictMonoOn_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 383,
+     "names": [
+      "strictAntiOn_of_deriv_neg",
+      "strictMonoOn_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 388,
+     "names": [
+      "strictAntiOn_of_deriv_neg",
+      "strictMonoOn_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 431,
+     "names": [
+      "monotoneOn_of_deriv_nonneg"
+     ]
+    },
+    {
+     "term": 448,
+     "names": [
+      "strictMonoOn_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 508,
+     "names": [
+      "strictMonoOn_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 529,
+     "names": [
+      "strictMonoOn_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 536,
+     "names": [
+      "strictMonoOn_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 547,
+     "names": [
+      "strictAntiOn_of_deriv_neg",
+      "strictMonoOn_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 625,
+     "names": [
+      "antitoneOn_of_deriv_nonpos"
+     ]
+    },
+    {
+     "term": 637,
+     "names": [
+      "strictMonoOn_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 653,
+     "names": [
+      "strictMonoOn_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 679,
+     "names": [
+      "strictMonoOn_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 696,
+     "names": [
+      "strictMonoOn_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 744,
+     "names": [
+      "strictMonoOn_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 761,
+     "names": [
+      "strictAntiOn_of_deriv_neg"
+     ]
+    },
+    {
+     "term": 772,
+     "names": [
+      "strictAntiOn_of_deriv_neg"
+     ]
+    },
+    {
+     "term": 779,
+     "names": [
+      "strictMonoOn_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 841,
+     "names": [
+      "strictMonoOn_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 864,
+     "names": [
+      "strictMonoOn_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 962,
+     "names": [
+      "strictMonoOn_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 989,
+     "names": [
+      "monotone_of_deriv_nonneg",
+      "strictMonoOn_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 1029,
+     "names": [
+      "strictMonoOn_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 1051,
+     "names": [
+      "strictMonoOn_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 1081,
+     "names": [
+      "strictMonoOn_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 1109,
+     "names": [
+      "strictMonoOn_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 1131,
+     "names": [
+      "strictMonoOn_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 1203,
+     "names": [
+      "monotoneOn_of_deriv_nonneg"
+     ]
+    },
+    {
+     "term": 1211,
+     "names": [
+      "strictAntiOn_of_deriv_neg",
+      "strictMonoOn_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 1215,
+     "names": [
+      "strictMonoOn_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 1326,
+     "names": [
+      "strictMonoOn_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 1340,
+     "names": [
+      "strictMonoOn_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 1350,
+     "names": [
+      "strictMonoOn_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 1355,
+     "names": [
+      "strictMono_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 1367,
+     "names": [
+      "strictMonoOn_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 1419,
+     "names": [
+      "strictMonoOn_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 1448,
+     "names": [
+      "monotone_of_deriv_nonneg"
+     ]
+    },
+    {
+     "term": 1528,
+     "names": [
+      "strictMono_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 1562,
+     "names": [
+      "strictAntiOn_of_deriv_neg",
+      "strictMonoOn_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 1600,
+     "names": [
+      "monotoneOn_of_deriv_nonneg"
+     ]
+    },
+    {
+     "term": 1619,
+     "names": [
+      "strictMonoOn_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 1623,
+     "names": [
+      "strictMonoOn_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 1678,
+     "names": [
+      "strictMonoOn_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 1788,
+     "names": [
+      "monotone_of_deriv_nonneg"
+     ]
+    },
+    {
+     "term": 1819,
+     "names": [
+      "strictMonoOn_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 1820,
+     "names": [
+      "strictMonoOn_of_deriv_pos",
+      "strictMono_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 1844,
+     "names": [
+      "strictMonoOn_of_deriv_pos"
+     ]
+    },
+    {
+     "term": 1883,
+     "names": [
+      "strictMonoOn_of_deriv_pos"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Mathlib.extreme",
+   "kind": "library",
+   "title": "Extreme value theorem",
+   "says": "A continuous real function on a nonempty compact set attains its minimum and its maximum.",
+   "uses": [
+    {
+     "term": 59,
+     "names": [
+      "IsCompact.exists_isMinOn"
+     ]
+    },
+    {
+     "term": 215,
+     "names": [
+      "IsCompact.exists_isMaxOn"
+     ]
+    },
+    {
+     "term": 219,
+     "names": [
+      "IsCompact.exists_isMaxOn"
+     ]
+    },
+    {
+     "term": 275,
+     "names": [
+      "IsCompact.exists_isMaxOn"
+     ]
+    },
+    {
+     "term": 309,
+     "names": [
+      "IsCompact.exists_isMinOn"
+     ]
+    },
+    {
+     "term": 335,
+     "names": [
+      "IsCompact.exists_isMaxOn",
+      "IsCompact.exists_isMinOn"
+     ]
+    },
+    {
+     "term": 693,
+     "names": [
+      "IsCompact.exists_isMinOn"
+     ]
+    },
+    {
+     "term": 697,
+     "names": [
+      "IsCompact.exists_isMaxOn"
+     ]
+    },
+    {
+     "term": 719,
+     "names": [
+      "IsCompact.exists_isMaxOn",
+      "IsCompact.exists_isMinOn"
+     ]
+    },
+    {
+     "term": 793,
+     "names": [
+      "IsCompact.exists_isMaxOn"
+     ]
+    },
+    {
+     "term": 838,
+     "names": [
+      "IsCompact.exists_isMinOn"
+     ]
+    },
+    {
+     "term": 846,
+     "names": [
+      "IsCompact.exists_isMinOn"
+     ]
+    },
+    {
+     "term": 1019,
+     "names": [
+      "IsCompact.exists_isMaxOn",
+      "IsCompact.exists_isMinOn"
+     ]
+    },
+    {
+     "term": 1158,
+     "names": [
+      "IsCompact.exists_isMaxOn"
+     ]
+    },
+    {
+     "term": 1218,
+     "names": [
+      "IsCompact.exists_isMinOn"
+     ]
+    },
+    {
+     "term": 1276,
+     "names": [
+      "IsCompact.exists_isMinOn"
+     ]
+    },
+    {
+     "term": 1360,
+     "names": [
+      "IsCompact.exists_isMinOn"
+     ]
+    },
+    {
+     "term": 1628,
+     "names": [
+      "IsCompact.exists_isMaxOn"
+     ]
+    },
+    {
+     "term": 1635,
+     "names": [
+      "IsCompact.exists_isMaxOn",
+      "IsCompact.exists_isMinOn"
+     ]
+    },
+    {
+     "term": 1693,
+     "names": [
+      "IsCompact.exists_isMinOn"
+     ]
+    },
+    {
+     "term": 1718,
+     "names": [
+      "IsCompact.exists_isMaxOn"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Mathlib.fermat",
+   "kind": "library",
+   "title": "Fermat's rule for extrema",
+   "says": "At an interior local extremum of a differentiable function the derivative is zero.",
+   "uses": [
+    {
+     "term": 71,
+     "names": [
+      "IsLocalMin.hasFDerivAt_eq_zero"
+     ]
+    },
+    {
+     "term": 138,
+     "names": [
+      "IsLocalMin.fderiv_eq_zero"
+     ]
+    },
+    {
+     "term": 216,
+     "names": [
+      "IsLocalMax.deriv_eq_zero"
+     ]
+    },
+    {
+     "term": 277,
+     "names": [
+      "IsLocalMax.deriv_eq_zero"
+     ]
+    },
+    {
+     "term": 281,
+     "names": [
+      "IsLocalMin.deriv_eq_zero"
+     ]
+    },
+    {
+     "term": 355,
+     "names": [
+      "IsLocalMin.deriv_eq_zero"
+     ]
+    },
+    {
+     "term": 691,
+     "names": [
+      "IsLocalMax.fderiv_eq_zero",
+      "IsLocalMin.fderiv_eq_zero"
+     ]
+    },
+    {
+     "term": 693,
+     "names": [
+      "IsLocalMin.deriv_eq_zero"
+     ]
+    },
+    {
+     "term": 698,
+     "names": [
+      "IsLocalMax.deriv_eq_zero"
+     ]
+    },
+    {
+     "term": 719,
+     "names": [
+      "IsLocalMax.fderiv_eq_zero",
+      "IsLocalMin.fderiv_eq_zero"
+     ]
+    },
+    {
+     "term": 1208,
+     "names": [
+      "IsLocalMax.deriv_eq_zero"
+     ]
+    },
+    {
+     "term": 1218,
+     "names": [
+      "IsLocalMin.deriv_eq_zero"
+     ]
+    },
+    {
+     "term": 1221,
+     "names": [
+      "IsLocalMax.deriv_eq_zero"
+     ]
+    },
+    {
+     "term": 1561,
+     "names": [
+      "IsLocalMin.deriv_eq_zero"
+     ]
+    },
+    {
+     "term": 1562,
+     "names": [
+      "IsLocalMin.deriv_eq_zero"
+     ]
+    },
+    {
+     "term": 1592,
+     "names": [
+      "IsLocalMin.deriv_eq_zero"
+     ]
+    },
+    {
+     "term": 1594,
+     "names": [
+      "IsLocalMin.deriv_eq_zero"
+     ]
+    },
+    {
+     "term": 1605,
+     "names": [
+      "IsLocalMin.deriv_eq_zero"
+     ]
+    },
+    {
+     "term": 1628,
+     "names": [
+      "IsLocalMax.deriv_eq_zero"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Mathlib.second",
+   "kind": "library",
+   "title": "Second derivative test",
+   "says": "At a stationary point, the sign of the second derivative decides between a local minimum and a local maximum.",
+   "uses": [
+    {
+     "term": 277,
+     "names": [
+      "isLocalMin_of_deriv_deriv_pos"
+     ]
+    },
+    {
+     "term": 281,
+     "names": [
+      "isLocalMin_of_deriv_deriv_pos"
+     ]
+    },
+    {
+     "term": 355,
+     "names": [
+      "isLocalMax_of_deriv_deriv_neg"
+     ]
+    },
+    {
+     "term": 357,
+     "names": [
+      "isLocalMax_of_deriv_deriv_neg"
+     ]
+    },
+    {
+     "term": 698,
+     "names": [
+      "isLocalMin_of_deriv_deriv_pos"
+     ]
+    },
+    {
+     "term": 699,
+     "names": [
+      "isLocalMin_of_deriv_deriv_pos"
+     ]
+    },
+    {
+     "term": 1320,
+     "names": [
+      "isLocalMin_of_deriv_deriv_pos"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Mathlib.ftc",
+   "kind": "library",
+   "title": "Fundamental theorem of calculus",
+   "says": "The integral of a derivative is the difference of end values, and an integral has the integrand as derivative in its upper end.",
+   "uses": [
+    {
+     "term": 18,
+     "names": [
+      "intervalIntegral.integral_eq_sub_of_hasDerivAt"
+     ]
+    },
+    {
+     "term": 167,
+     "names": [
+      "intervalIntegral.integral_eq_sub_of_hasDerivAt"
+     ]
+    },
+    {
+     "term": 201,
+     "names": [
+      "intervalIntegral.integral_eq_sub_of_hasDerivAt"
+     ]
+    },
+    {
+     "term": 346,
+     "names": [
+      "intervalIntegral.integral_eq_sub_of_hasDerivAt"
+     ]
+    },
+    {
+     "term": 452,
+     "names": [
+      "intervalIntegral.integral_eq_sub_of_hasDerivAt"
+     ]
+    },
+    {
+     "term": 528,
+     "names": [
+      "intervalIntegral.integral_eq_sub_of_hasDerivAt"
+     ]
+    },
+    {
+     "term": 908,
+     "names": [
+      "intervalIntegral.integral_eq_sub_of_hasDerivAt"
+     ]
+    },
+    {
+     "term": 1110,
+     "names": [
+      "intervalIntegral.integral_eq_sub_of_hasDerivAt"
+     ]
+    },
+    {
+     "term": 1391,
+     "names": [
+      "intervalIntegral.integral_eq_sub_of_hasDerivAt"
+     ]
+    },
+    {
+     "term": 1394,
+     "names": [
+      "intervalIntegral.integral_eq_sub_of_hasDerivAt"
+     ]
+    },
+    {
+     "term": 1465,
+     "names": [
+      "intervalIntegral.integral_hasDerivAt_right"
+     ]
+    },
+    {
+     "term": 1471,
+     "names": [
+      "intervalIntegral.integral_hasDerivAt_right"
+     ]
+    },
+    {
+     "term": 1526,
+     "names": [
+      "intervalIntegral.integral_eq_sub_of_hasDerivAt"
+     ]
+    },
+    {
+     "term": 1607,
+     "names": [
+      "intervalIntegral.integral_eq_sub_of_hasDerivAt"
+     ]
+    },
+    {
+     "term": 1616,
+     "names": [
+      "intervalIntegral.integral_hasDerivAt_right"
+     ]
+    },
+    {
+     "term": 1620,
+     "names": [
+      "intervalIntegral.integral_eq_sub_of_hasDerivAt"
+     ]
+    },
+    {
+     "term": 1680,
+     "names": [
+      "intervalIntegral.integral_eq_sub_of_hasDerivAt"
+     ]
+    },
+    {
+     "term": 1719,
+     "names": [
+      "intervalIntegral.integral_hasDerivAt_right"
+     ]
+    },
+    {
+     "term": 1901,
+     "names": [
+      "intervalIntegral.integral_hasDerivAt_right"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Mathlib.underintegral",
+   "kind": "library",
+   "title": "Differentiation under the integral sign",
+   "says": "With an integrable bound on the derivative, the derivative of an integral over a parameter is the integral of the derivative.",
+   "uses": [
+    {
+     "term": 1681,
+     "names": [
+      "intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Mathlib.lhopital",
+   "kind": "library",
+   "title": "L'Hôpital's rule",
+   "says": "A 0/0 limit of a quotient equals the limit of the quotient of derivatives, when that exists.",
+   "uses": [
+    {
+     "term": 401,
+     "names": [
+      "HasDerivAt.lhopital_zero_nhdsNE"
+     ]
+    },
+    {
+     "term": 1102,
+     "names": [
+      "HasDerivAt.lhopital_zero_nhdsNE"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Mathlib.lifting",
+   "kind": "library",
+   "title": "Unique lifting for covering maps",
+   "says": "A continuous map from a simply connected space lifts through a covering map, uniquely once one value is fixed.",
+   "uses": [
+    {
+     "term": 1010,
+     "names": [
+      "IsCoveringMap.eq_of_comp_eq",
+      "IsCoveringMap.existsUnique_continuousMap_lifts"
+     ]
+    }
+   ]
+  }
+ ],
+ "between": [
+  {
+   "from": [
+    1,
+    12
+   ],
+   "to": [
+    0,
+    4
+   ],
+   "place": "Theorem 4.1",
+   "line": 897,
+   "quote": "Let <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>1</mn></mrow></semantics></math></span> and <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>k</mi><mo>&lt;</mo><mn>1</mn></mrow></semantics></math></span> (at <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>k</mi><mo>=</mo><msub><mi>k</mi><mn>0</mn></msub></mrow></semantics></math></span> the two brackets touch at <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>2</mn><mi>n</mi><mi>K</mi></mrow></semantics></math></span> and <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>r</mi><mo>&lt;</mo><mn>1</mn></mrow></semantics></math></span> still holds on both open brackets, [Theorem 4.1])."
+  },
+  {
+   "from": [
+    1,
+    14
+   ],
+   "to": [
+    0,
+    6
+   ],
+   "place": "Theorem 5.1(ii)",
+   "line": 1022,
+   "quote": "By the large-index law [Theorem 5.1(ii)] the offsets <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>σ</mi></mrow></semantics></math></span> of the two conjugate points of cell <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi></mrow></semantics></math></span> converge to <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo>∓</mo><mi>K</mi><mi mathvariant=\"normal\">/</mi><mn>2</mn><mo>−</mo><mi>ψ</mi><mi mathvariant=\"normal\">/</mi><mn>2</mn></mrow></semantics></math></span>, with <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>ψ</mi></mrow></semantics></math></span> taken in <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"false\">(</mo><mo>−</mo><mi>K</mi><mo separator=\"true\">,</mo><mi>K</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span>, uniformly on the set (the remainders of the expansions behind that law are explicit continuous functions of <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"false\">(</mo><mi>σ</mi><mo separator=\"true\">,</mo><mi>k</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span>), so for <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi><mo>≥</mo><msub><mi>n</mi><mn>0</mn></msub></mrow></semantics></math></span> they lie in a compact subset of <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"false\">(</mo><mo>−</mo><mi>K</mi><mo separator=\"true\">,</mo><mn>0</mn><mo stretchy=\"false\">)</mo><mo>∪</mo><mo stretchy=\"false\">(</mo><mn>0</mn><mo separator=\"true\">,</mo><mi>K</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span>, where (…) has the sign of <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo>−</mo><mi mathvariant=\"normal\">sn</mi><mo>⁡</mo><mi>σ</mi><mi mathvariant=\"normal\">cn</mi><mo>⁡</mo><mi>σ</mi></mrow></semantics></math></span> and its remainder is smaller."
+  },
+  {
+   "from": [
+    1,
+    16
+   ],
+   "to": [
+    2,
+    3
+   ],
+   "place": "Proposition 2.1",
+   "line": 1098,
+   "quote": "Let <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>q</mi><mo>=</mo><mo stretchy=\"false\">(</mo><mi>X</mi><mo separator=\"true\">,</mo><mi>θ</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span>, <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>X</mi><mo mathvariant=\"normal\">≠</mo><mn>0</mn></mrow></semantics></math></span>, <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi mathvariant=\"normal\">∣</mi><mi>θ</mi><mi mathvariant=\"normal\">∣</mi><mo>&lt;</mo><mi>π</mi></mrow></semantics></math></span>, be off the seam of the scalar inverse [Proposition 2.1]."
+  },
+  {
+   "from": [
+    1,
+    16
+   ],
+   "to": [
+    2,
+    null
+   ],
+   "place": "",
+   "line": 1104,
+   "quote": "with <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>s</mi><mn>2</mn></msub><mo>=</mo><mo>+</mo><mn>1</mn></mrow></semantics></math></span> are the points <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>z</mi></mrow></semantics></math></span> of its admissible intervals at which the level function <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><semantics><mrow><mi>N</mi><mo stretchy=\"false\">(</mo><mi>z</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mfrac><mrow><msub><mi>A</mi><mi>q</mi></msub><mo>−</mo><msub><mi>Q</mi><mn>0</mn></msub></mrow><mrow><mi>L</mi><mo stretchy=\"false\">(</mo><mi>m</mi><mo stretchy=\"false\">)</mo></mrow></mfrac><mo separator=\"true\">,</mo><mspace width=\"2em\"/><mi>L</mi><mo stretchy=\"false\">(</mo><mi>m</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mn>4</mn><mo fence=\"true\" stretchy=\"true\" minsize=\"1.2em\" maxsize=\"1.2em\">(</mo><mi>K</mi><mo stretchy=\"false\">(</mo><mi>m</mi><mo stretchy=\"false\">)</mo><mo>−</mo><mi>E</mi><mo stretchy=\"false\">(</mo><mi>m</mi><mo stretchy=\"false\">)</mo><mo fence=\"true\" stretchy=\"true\" minsize=\"1.2em\" maxsize=\"1.2em\">)</mo><mo separator=\"true\">,</mo></mrow></semantics></math></span> is a nonnegative integer [cited here]; here <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>A</mi><mi>q</mi></msub><mo>&gt;</mo><mn>0</mn></mrow></semantics></math></span> is the drift of the target along the axis of its elastica, <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>L</mi><mo stretchy=\"false\">(</mo><mi>m</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span> the drift per period, and <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>Q</mi><mn>0</mn></msub><mo>∈</mo><mo stretchy=\"false\">(</mo><mn>0</mn><mo separator=\"true\">,</mo><mi>L</mi><mo stretchy=\"false\">(</mo><mi>m</mi><mo stretchy=\"false\">)</mo><mo stretchy=\"false\">)</mo></mrow></semantics></math></span> the drift of the residual argument <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>δ</mi><mo stretchy=\"false\">(</mo><mi>z</mi><mo stretchy=\"false\">)</mo><mo>∈</mo><mo stretchy=\"false\">(</mo><mn>0</mn><mo separator=\"true\">,</mo><mn>4</mn><mi>K</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span> (Proposition 10.4 gives <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>Q</mi><mn>0</mn></msub></mrow></semantics></math></span> in closed form)."
+  },
+  {
+   "from": [
+    1,
+    16
+   ],
+   "to": [
+    2,
+    4
+   ],
+   "place": "Proposition 2.2",
+   "line": 1112,
+   "quote": "[(i)] the preimage is a conjugate point if and only if <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mi>N</mi><mo mathvariant=\"normal\" lspace=\"0em\" rspace=\"0em\">′</mo></msup><mo stretchy=\"false\">(</mo><mi>z</mi><mo stretchy=\"false\">)</mo><mo>=</mo><mn>0</mn></mrow></semantics></math></span> [Proposition 2.2]; [(ii)] a conjugate preimage on <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msubsup><mi mathvariant=\"normal\">Σ</mi><mi>n</mi><mo>−</mo></msubsup></mrow></semantics></math></span> has <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>N</mi><mo>=</mo><mi>n</mi><mo>−</mo><mn>1</mn></mrow></semantics></math></span> and <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>δ</mi><mo>&gt;</mo><mn>2</mn><mi>K</mi></mrow></semantics></math></span>; one on <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msubsup><mi mathvariant=\"normal\">Σ</mi><mi>n</mi><mo>+</mo></msubsup></mrow></semantics></math></span> has <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>N</mi><mo>=</mo><mi>n</mi></mrow></semantics></math></span> and <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>δ</mi><mo>&lt;</mo><mn>2</mn><mi>K</mi></mrow></semantics></math></span>; [(iii)] <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>q</mi></mrow></semantics></math></span> lies on the image of <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msubsup><mi mathvariant=\"normal\">Σ</mi><mi>n</mi><mo>−</mo></msubsup></mrow></semantics></math></span> if and only if <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>N</mi></mrow></semantics></math></span> has a critical point at level <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></semantics></math></span> with <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>δ</mi><mo>&gt;</mo><mn>2</mn><mi>K</mi></mrow></semantics></math></span>, on the image of <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msubsup><mi mathvariant=\"normal\">Σ</mi><mi>j</mi><mo>+</mo></msubsup></mrow></semantics></math></span> if and only if <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>N</mi></mrow></semantics></math></span> has one at level <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>j</mi></mrow></semantics></math></span> with <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>δ</mi><mo>&lt;</mo><mn>2</mn><mi>K</mi></mrow></semantics></math></span>, and on both if and only if both occur."
+  },
+  {
+   "from": [
+    1,
+    17
+   ],
+   "to": [
+    2,
+    null
+   ],
+   "place": "§2",
+   "line": 1199,
+   "quote": "… the chart is admissible only if <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msubsup><mi>B</mi><mi>q</mi><mn>2</mn></msubsup></mrow></semantics></math></span> lies strictly between <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"false\">(</mo><mn>1</mn><mo>−</mo><mi>cos</mi><mo>⁡</mo><mi>θ</mi><mo stretchy=\"false\">)</mo><mo stretchy=\"false\">(</mo><mn>1</mn><mo>−</mo><mi>cos</mi><mo>⁡</mo><mi>ω</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span> and <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"false\">(</mo><mn>1</mn><mo>+</mo><mi>cos</mi><mo>⁡</mo><mi>θ</mi><mo stretchy=\"false\">)</mo><mo stretchy=\"false\">(</mo><mn>1</mn><mo>+</mo><mi>cos</mi><mo>⁡</mo><mi>ω</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span> (this is <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>m</mi><mo>&lt;</mo><mn>1</mn></mrow></semantics></math></span>; admissibility also requires the sign conditions of [Section 2]), and …"
+  },
+  {
+   "from": [
+    1,
+    30
+   ],
+   "to": [
+    2,
+    6
+   ],
+   "place": "Proposition 2.4",
+   "line": 2502,
+   "quote": "}] Fix <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>q</mi><mo>=</mo><mo stretchy=\"false\">(</mo><mi>X</mi><mo separator=\"true\">,</mo><mi>θ</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span> with <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>X</mi><mo>=</mo><mo stretchy=\"false\">(</mo><mi>x</mi><mo separator=\"true\">,</mo><mi>y</mi><mo stretchy=\"false\">)</mo><mo mathvariant=\"normal\">≠</mo><mn>0</mn></mrow></semantics></math></span>, <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi mathvariant=\"normal\">∣</mi><mi>θ</mi><mi mathvariant=\"normal\">∣</mi><mo>&lt;</mo><mi>π</mi></mrow></semantics></math></span> and <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>x</mi><mi>cos</mi><mo>⁡</mo><mo stretchy=\"false\">(</mo><mi>θ</mi><mi mathvariant=\"normal\">/</mi><mn>2</mn><mo stretchy=\"false\">)</mo><mo>+</mo><mi>y</mi><mi>sin</mi><mo>⁡</mo><mo stretchy=\"false\">(</mo><mi>θ</mi><mi mathvariant=\"normal\">/</mi><mn>2</mn><mo stretchy=\"false\">)</mo><mo mathvariant=\"normal\">≠</mo><mn>0</mn></mrow></semantics></math></span>."
+  },
+  {
+   "from": [
+    1,
+    34
+   ],
+   "to": [
+    2,
+    null
+   ],
+   "place": "§3",
+   "line": 2869,
+   "quote": "Fix a spatial direction <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>a</mi><mn>0</mn></msub></mrow></semantics></math></span> and a heading <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>θ</mi><mo mathvariant=\"normal\">≠</mo><mn>0</mn></mrow></semantics></math></span> with <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>b</mi><mn>0</mn></msub><mo>=</mo><msub><mi>a</mi><mn>0</mn></msub><mo>−</mo><mi>θ</mi></mrow></semantics></math></span>, both in <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mo stretchy=\"false\">(</mo><mo>−</mo><mi>π</mi><mi mathvariant=\"normal\">/</mi><mn>2</mn><mo separator=\"true\">,</mo><mi>π</mi><mi mathvariant=\"normal\">/</mi><mn>2</mn><mo stretchy=\"false\">)</mo></mrow></semantics></math></span> and with <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mrow><mi>sin</mi><mo>⁡</mo></mrow><mn>2</mn></msup><msub><mi>b</mi><mn>0</mn></msub><mo mathvariant=\"normal\">≠</mo><msup><mrow><mi>sin</mi><mo>⁡</mo></mrow><mn>2</mn></msup><msub><mi>a</mi><mn>0</mn></msub></mrow></semantics></math></span>, and let <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>q</mi><mi>R</mi></msub><mo>=</mo><mo stretchy=\"false\">(</mo><mi>R</mi><mtext> </mtext><mi>e</mi><mo stretchy=\"false\">(</mo><msub><mi>a</mi><mn>0</mn></msub><mo stretchy=\"false\">)</mo><mo separator=\"true\">,</mo><mi>θ</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span> with <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>e</mi><mo stretchy=\"false\">(</mo><msub><mi>a</mi><mn>0</mn></msub><mo stretchy=\"false\">)</mo><mo>=</mo><mo stretchy=\"false\">(</mo><mi>sin</mi><mo>⁡</mo><msub><mi>a</mi><mn>0</mn></msub><mo separator=\"true\">,</mo><mo>−</mo><mi>cos</mi><mo>⁡</mo><msub><mi>a</mi><mn>0</mn></msub><mo stretchy=\"false\">)</mo></mrow></semantics></math></span> and <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>L</mi><mo>∗</mo></msub><mo>=</mo><mi>L</mi><mo stretchy=\"false\">(</mo><mi>max</mi><mo>⁡</mo><mo stretchy=\"false\">(</mo><msup><mrow><mi>sin</mi><mo>⁡</mo></mrow><mn>2</mn></msup><msub><mi>a</mi><mn>0</mn></msub><mo separator=\"true\">,</mo><msup><mrow><mi>sin</mi><mo>⁡</mo></mrow><mn>2</mn></msup><msub><mi>b</mi><mn>0</mn></msub><mo stretchy=\"false\">)</mo><mo stretchy=\"false\">)</mo></mrow></semantics></math></span> as in [Section 3]."
+  },
+  {
+   "from": [
+    1,
+    34
+   ],
+   "to": [
+    2,
+    10
+   ],
+   "place": "Theorem 3.3",
+   "line": 2879,
+   "quote": "exactly when <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>M</mi><mo>−</mo></msub><mo stretchy=\"false\">(</mo><mi>R</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span> or <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>M</mi><mo>+</mo></msub><mo stretchy=\"false\">(</mo><mi>R</mi><mo stretchy=\"false\">)</mo></mrow></semantics></math></span> is an integer, on two sheets exactly when both are, and the two sheets through such a point belong to cells whose indices differ by <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>O</mi><mo stretchy=\"false\">(</mo><mn>1</mn><mo stretchy=\"false\">)</mo></mrow></semantics></math></span> uniformly in <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>R</mi></mrow></semantics></math></span>. The first assertion is [Theorem 3.3], and the exclusion of the sign <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>s</mi><mn>2</mn></msub><mo>=</mo><mo>−</mo><mn>1</mn></mrow></semantics></math></span> at large <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>R</mi></mrow></semantics></math></span> is [Section 3]; the rest is Proposition 10.2, the level of a conjugate preimage being <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></semantics></math></span> or <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi></mrow></semantics></math></span> for a sheet of cell <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi></mrow></semantics></math></span>."
+  },
+  {
+   "from": [
+    1,
+    34
+   ],
+   "to": [
+    2,
+    null
+   ],
+   "place": "§3",
+   "line": 2880,
+   "quote": "when both are, and the two sheets through such a point belong to cells whose indices differ by <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>O</mi><mo stretchy=\"false\">(</mo><mn>1</mn><mo stretchy=\"false\">)</mo></mrow></semantics></math></span> uniformly in <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>R</mi></mrow></semantics></math></span>. The first assertion is [Theorem 3.3], and the exclusion of the sign <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>s</mi><mn>2</mn></msub><mo>=</mo><mo>−</mo><mn>1</mn></mrow></semantics></math></span> at large <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>R</mi></mrow></semantics></math></span> is [Section 3]; the rest is Proposition 10.2, the level of a conjugate preimage being <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></semantics></math></span> or <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi></mrow></semantics></math></span> for a sheet of cell <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>n</mi></mrow></semantics></math></span>."
+  },
+  {
+   "from": [
+    2,
+    74
+   ],
+   "to": [
+    0,
+    null
+   ],
+   "place": "",
+   "line": 394,
+   "quote": "The phase circle here is <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>4</mn><mi>K</mi></mrow></semantics></math></span>, even when scalar conjugate-point expressions have a <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mn>2</mn><mi>K</mi></mrow></semantics></math></span> symmetry [cited here]."
+  },
+  {
+   "from": [
+    2,
+    64
+   ],
+   "to": [
+    0,
+    null
+   ],
+   "place": "",
+   "line": 4930,
+   "quote": "Sachkov's reduced Jacobian [(2.10)–(2.14)] (see also [cited here]), whose full-map prefactor is nonzero here, is <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msub><mi>J</mi><mn>2</mn></msub><mo>=</mo><mi>α</mi><msup><mrow><mi mathvariant=\"normal\">sn</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mi>τ</mi><mo>+</mo><mi>β</mi><msup><mrow><mi mathvariant=\"normal\">cn</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mi>τ</mi></mrow></semantics></math></span> with <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>τ</mi><mo>=</mo><mi>ψ</mi><mo>+</mo><mi>p</mi></mrow></semantics></math></span>, <span class=\"katex\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><semantics><mtable rowspacing=\"0.25em\" columnalign=\"right left\" columnspacing=\"0em\"><mtr><mtd><mstyle scriptlevel=\"0\" displaystyle=\"true\"><mi>α</mi></mstyle></mtd><mtd><mstyle scriptlevel=\"0\" displaystyle=\"true\"><mrow><mrow></mrow><mo>=</mo><mo stretchy=\"false\">(</mo><mn>1</mn><mo>−</mo><msup><mi>k</mi><mn>2</mn></msup><mo stretchy=\"false\">)</mo><mi mathvariant=\"normal\">sn</mi><mo>⁡</mo><mi>p</mi><mtext> </mtext><mo stretchy=\"false\">{</mo><mi mathvariant=\"normal\">cn</mi><mo>⁡</mo><mi>p</mi><mi mathvariant=\"normal\">dn</mi><mo>⁡</mo><mi>p</mi><mtext> </mtext><mo stretchy=\"false\">(</mo><mi>p</mi><mo>−</mo><mn>2</mn><mi mathvariant=\"script\">E</mi><mo stretchy=\"false\">(</mo><mi>p</mi><mo stretchy=\"false\">)</mo><mo stretchy=\"false\">)</mo><mo>+</mo><mi mathvariant=\"normal\">sn</mi><mo>⁡</mo><mi>p</mi><mtext> </mtext><mo stretchy=\"false\">(</mo><msup><mrow><mi mathvariant=\"normal\">dn</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mi>p</mi><mo>+</mo><mi mathvariant=\"script\">E</mi><mo stretchy=\"false\">(</mo><mi>p</mi><mo stretchy=\"false\">)</mo><mi>q</mi><mo stretchy=\"false\">)</mo><mo stretchy=\"false\">}</mo><mo separator=\"true\">,</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel=\"0\" displaystyle=\"true\"><mi>β</mi></mstyle></mtd><mtd><mstyle scriptlevel=\"0\" displaystyle=\"true\"><mrow><mrow></mrow><mo>=</mo><msub><mi>f</mi><mn>1</mn></msub><mo stretchy=\"false\">(</mo><mi>p</mi><mo stretchy=\"false\">)</mo><mo stretchy=\"false\">(</mo><mi mathvariant=\"normal\">cn</mi><mo>⁡</mo><mi>p</mi><mtext> </mtext><mi mathvariant=\"script\">E</mi><mo stretchy=\"false\">(</mo><mi>p</mi><mo stretchy=\"false\">)</mo><mo>−</mo><mi mathvariant=\"normal\">dn</mi><mo>⁡</mo><mi>p</mi><mi mathvariant=\"normal\">sn</mi><mo>⁡</mo><mi>p</mi><mo stretchy=\"false\">)</mo><mo separator=\"true\">,</mo></mrow></mstyle></mtd></mtr></mtable></semantics></math></span>"
+  }
+ ],
+ "count": {
+  "citations": 220,
+  "loose": 133,
+  "between": 12
+ }
+}

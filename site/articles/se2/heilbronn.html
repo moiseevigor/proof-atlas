@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en" class="se2_atlas">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sixteen points · Proof Atlas</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<body id="lattice">
+<header><strong>Proof Atlas</strong><a href="./">SE(2) reader</a></header>
+<article>
+<div class="kicker">Discrete geometry &nbsp; / &nbsp; A248866</div>
+<h1>What do sixteen points prove?</h1>
+<p class="question">Can you place 16 points on a 16 × 16 grid so every triangle has area at least 4?</p>
+<p id="witnessScope">Choose a set of points, then let an opponent pick the smallest triangle. A single arrangement that survives every choice proves a lower bound. To prove optimality you would also need to rule out every better arrangement.</p>
+<h2>Check the smallest triangles</h2>
+<p>For vertices P, Q and R, subtract P from the other two. Call the resulting vectors (a, b) and (c, d). The absolute determinant |ad − bc| is twice the triangle’s area. This lets us use integers throughout.</p>
+<p id="loading" role="status">Checking the local evidence edition…</p>
+<section id="plot" hidden>
+<svg id="grid" viewBox="-1 -1 18 18" role="img" aria-label="Witness grid with a minimum-area triangle highlighted"></svg>
+<div>
+<label>Number of points<select id="size"></select></label>
+<p id="minimum"></p>
+<div id="triangle" aria-live="polite"></div>
+<button id="previous">Previous</button> <button id="next">Next minimum</button>
+</div>
+</section>
+<p>At 16 points there are 560 unordered triples. Testing indices i &lt; j &lt; k covers them all. Swapping two vertices reverses the determinant’s sign and leaves its absolute value unchanged. The solution uses this symmetry to pass from the sorted checks to every ordering.</p>
+<h2>What follows from the witness?</h2>
+<p>Write a(n) for the largest achievable minimum <em>twice-area</em> using n points on an n × n grid. The 16-point arrangement has minimum twice-area 8.</p>
+<div id="questions">
+<button data-answer="equal">a(16) = 8</button>
+<button data-answer="exists">Some n ≥ 14 has a(n) ≥ 7</button>
+<button data-answer="all">Every n ≥ 14 has a(n) ≥ 7</button>
+</div>
+<p role="status" id="answer"></p>
+<details id="moves" hidden>
+<summary>What if every one-point move makes the result worse?</summary>
+<p id="movePremise">Keep all but one point fixed. Move that point to any empty cell. If every such move lowers the minimum twice-area, must the starting arrangement be best among all arrangements?</p>
+<div id="moveChoices"><button value="yes">Yes, no move helps</button> <button value="no">No, several points could change</button></div>
+<p id="moveStatus" role="status"></p>
+<div id="moveLab" hidden>
+<label>Arrangement<select id="moveSize"></select></label>
+<p id="moveTotal"></p>
+<div id="moveFigures"></div>
+<label>Move from<select id="moveFrom"></select></label>
+<label>Move to<select id="moveTo"></select></label>
+<button id="bestMove">Show a best single move</button>
+<p id="moveDetail" aria-live="polite"></p>
+<p id="moveScope"></p>
+<details id="moveProof">
+<summary>Inspect the four-point Lean proof</summary>
+<p>Local check · Lean 4.33.1 · propext. Each proof uses the Solution definition of ValidGridConfig. A move onto an occupied cell also fails because points must be distinct.</p>
+<div id="moveSteps"></div><pre id="moveCode"></pre>
+<details id="moveTerms">
+<summary>Where is the one-point restriction?</summary>
+<p>In the premise and the conclusion of <code>every_move_loses</code>, Lean stores two uses of <code>#2</code> as the same node. Do they refer to the same input?</p>
+<div id="moveQuiz"><button value="same">Same input</button> <button value="different">Different inputs</button></div>
+<p id="moveReply" role="status"></p>
+<div id="moveInspector" hidden>
+<p id="moveExample"></p>
+<label>Inspect a compiled declaration<select id="moveDeclaration"></select></label>
+<div id="moveRoutes"></div>
+<p id="moveReading" role="status"></p>
+<button id="moveReturn">Return to this move ↑</button>
+<div id="moveTree"></div>
+<div id="moveReview"></div>
+</div>
+</details>
+<a href="lean/GridMove.lean" target="_blank" rel="noopener">Full local source ↗</a>
+</details>
+</div>
+</details>
+<h2>Two files, the same statement</h2>
+<p>The challenge deliberately leaves five proofs blank. The solution supplies them. The public theorem names and exported statement expressions agree, so checking those alone would miss the difference.</p>
+<details id="proofs" hidden>
+<summary>Compare Lean evidence</summary>
+<label>Statement<select id="claim"></select></label>
+<label>Edition<select id="edition"><option value="5">Solution</option><option value="0">Challenge</option></select></label>
+<div id="status" role="status"></div>
+<p id="interpretation"></p>
+<div id="lemmaInputs" class="inspection"></div>
+<div id="calls"></div>
+<div id="tree"></div>
+<div id="treeReview"></div>
+<button id="back">Return to the witness ↑</button>
+</details>
+<details id="definitions" hidden>
+<summary>Can a proof pass with the wrong definition?</summary>
+<p>Imagine placing all 16 points on the diagonal, one at each (i, i). A synthetic Lean proof uses these points to establish the same printed statement as the solution.</p>
+<code>∃ f : Fin 16 → Fin 16 × Fin 16, ValidGridConfig 16 f 8</code>
+<p>Lean reports no axioms for this proof. Does the diagonal meet the original area requirement?</p>
+<div id="choices"><button value="yes">Yes, the statement matches</button> <button value="no">No, test three points</button></div>
+<div id="explanation" hidden>
+<p id="decision" role="status"></p>
+<p id="diagonalScope">The first three points are (0, 0), (1, 1) and (2, 2). Their doubled area is |1 × 2 − 2 × 1| = 0. Both original editions reject the diagonal. This rules out one arrangement. The solution above uses different points.</p>
+<p>The challenge and solution agree on the compiled types and bodies of <code>twiceArea</code> and <code>ValidGridConfig</code>. Only our synthetic example changes the comparison. The points still have to be distinct.</p>
+<label>Inspect ValidGridConfig in Lean<select id="definitionEdition"><option>Solution</option><option>Challenge</option><option value="Control">Synthetic example</option></select></label>
+<p id="comparison" aria-live="polite"></p>
+<div id="definitionTree"></div>
+<div id="definitionTreeReview"></div>
+<button id="returnGrid">Compare the 16-point witness ↑</button>
+</div>
+</details>
+<p><a href="review-comparison.html?project=heilbronn">Compare two Heilbronn review files →</a></p>
+<div id="reviewList"></div>
+<p role="status" id="reviewIssue"></p>
+<p id="definitionError" hidden>Definition comparison unavailable. Its evidence could not be matched.</p>
+<p class="scope">Editorial explanation · Independent human review pending. The displayed proof terms come from Lean 4.33.1. A separate build on the project’s Lean 4.35.0 produced the same axiom lists. The grid calculation is separate from Lean.</p>
+<p class="scope"><a id="origin" href="https://github.com/axiom-archivist/heilbronn-a248866/tree/eaa393dc97a658d22fb8de4216242ff934373289">Pinned source</a> · <a href="heilbronn-license.txt">Yassir Essai · MIT license</a></p>
+</article>
+<script type="module" src="heilbronn.js"></script>
+</body></html>

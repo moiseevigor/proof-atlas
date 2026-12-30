@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" class="se2_atlas">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src data:; form-action 'none'; object-src 'none'; base-uri 'none'">
+<title>Compare guide reviews · Proof Atlas</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<body id="compareReviews">
+<header><strong>Proof Atlas</strong><a href="./">SE(2) reader</a></header>
+<article>
+<div class="kicker">SE(2) &nbsp; / &nbsp; Proof guides</div>
+<h1>Where do the reviews differ?</h1>
+<p>Choose two files from <b>Reviews → Proof guide reviews → Export guide reviews</b>. Notes stay on this page. Nothing is uploaded or added to your saved reviews.</p>
+<div class="columns">
+<label>File A<input type="file" accept=".json" disabled></label>
+<label>File B<input type="file" accept=".json" disabled></label>
+</div>
+<button id="clear">Clear files</button>
+<button id="example" disabled>Try a synthetic example</button>
+<p role="status" id="progress">Checking the guide index…</p>
+<div id="report"></div>
+</article>
+<script type="module" src="compare-reviews.js"></script>
+</body></html>

@@ -1,0 +1,109 @@
+{
+  "packets": {
+    "229": "5e244998133d065e1fefcc4950e146fd5227a7cd9c7f4a112fc032dcc4ef022e",
+    "232": "8843e7d2086a879cb0ae2d71237341eb3aab9c74d6e6c24bae40c8877c6d6932",
+    "235": "2d55fcee4c570869eacb882d5c131deb173cfd82c941af68aa2b561943627f7b"
+  },
+  "variables": "kscdhCDpe",
+  "terms": 103,
+  "stages": [
+    {
+      "name": "hd",
+      "terms": 138
+    },
+    {
+      "name": "hD",
+      "terms": 141
+    },
+    {
+      "name": "hc",
+      "terms": 127
+    },
+    {
+      "name": "hC",
+      "terms": 0
+    }
+  ],
+  "examples": {
+    "hc": {
+      "point": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "residual": -2,
+      "errors": {
+        "hd": 0,
+        "hD": 0,
+        "hc": -1,
+        "hC": 0
+      }
+    },
+    "hd": {
+      "point": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "residual": -2,
+      "errors": {
+        "hd": -1,
+        "hD": 0,
+        "hc": 0,
+        "hC": 0
+      }
+    },
+    "hC": {
+      "point": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "residual": -2,
+      "errors": {
+        "hd": 0,
+        "hD": 0,
+        "hc": 0,
+        "hC": -1
+      }
+    },
+    "hD": {
+      "point": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "residual": -2,
+      "errors": {
+        "hd": 0,
+        "hD": -1,
+        "hc": 0,
+        "hC": 0
+      }
+    }
+  }
+}

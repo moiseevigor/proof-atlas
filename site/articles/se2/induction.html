@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" class="se2_atlas">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><title>Two proofs of addition · Proof Atlas</title><link rel="stylesheet" href="style.css">
+<body id="atlasReader" class="clock midpoint">
+<header><strong>Proof Atlas</strong><a href="./">SE(2) reader</a>
+<nav id="modes" aria-label="Reading mode"><button data-mode="article">Article</button><button data-mode="lean">Article + Lean</button></nav>
+</header>
+<main data-mode="article" data-panel="article">
+<nav id="panels" aria-label="Visible panel"><button data-panel="article">Text</button><button data-panel="evidence">Evidence</button></nav>
+<section id="reading" class="flow">
+<div id="reader"><article class="paperInner">
+<div class="kicker">Reading Lean &nbsp; / &nbsp; Induction</div>
+<h1>Which proof uses the hypothesis?</h1>
+<p class="question">Both proofs contain the same induction operator. Does that tell us how they work?</p>
+<div class="prose">
+<p>Adding zero leaves a natural number unchanged. In Lean, the definition of addition looks at the <em>second</em> number. Write S for the successor, so S(2) is 3. There are two rules.</p>
+<p class="formulaLine">a + 0 = a<br>a + S(b) = S(a + b)</p>
+<figure><figcaption>Which equality follows immediately by a rule above, even when n is unknown?</figcaption>
+<div id="choices"><button>0 + n = n</button><button>n + 0 = n</button><button>Both</button></div>
+<div id="residual" role="status"></div></figure>
+<h2>Zero on the left</h2>
+<p>Our claim at stage n is 0 + n = n. At zero the first rule settles it. For the next stage we must show 0 + S(n) = S(n). The second rule gives us the first equality below.</p>
+<p class="formulaLine">0 + S(n) = S(0 + n) = S(n)</p>
+<p>The second equality uses the previous stage. If 0 + n equals n, applying S to both sides preserves that equality. This is the role of the induction hypothesis.</p>
+<button data-case="0" data-port="4">Find that use in Lean</button>
+<h2>Zero on the right</h2>
+<p>We can deliberately use induction again. The successor step now asks for S(n) + 0 = S(n). The first rule finishes the step immediately. The proof receives the previous equality and ignores it. In fact the same rule proves the whole claim directly.</p>
+<button data-case="1" data-port="4">Inspect the unused hypothesis</button>
+<h2>Three meanings of n</h2>
+<p>The theorem starts with an arbitrary number. Induction takes a family of claims, called the motive, with its own variable n. Inside the step, n instead names the predecessor. Follow the arrows in Lean to see where each variable is introduced.</p>
+<div id="equations"><button data-case="0" data-port="3">Original input</button><button data-case="0" data-port="0">Family variable</button><button data-case="0" data-port="2">Predecessor</button></div>
+<details><summary>What happens if we swap the claims?</summary>
+<p>Lean rejected three edits to the left proof. Replacing just the family leaves the old step proving the wrong equality. Replacing just the step also fails. Replacing the complete proof with the right proof still fails against the original statement. Both statements are true, but their proofs cannot be exchanged directly.</p>
+</details>
+<p>These are teaching examples checked with Lean 4.33.1. The explanation awaits independent review.</p>
+<p id="issue" role="alert"></p>
+</div></article></div></section>
+<aside id="evidence" aria-label="Proof occurrences">
+<div id="step"><div class="kicker">Lean 4.33.1 · Nat.rec</div><h2 id="name"></h2>
+<button id="back">Show in text</button> <button id="swap">Compare</button></div>
+<div id="content">
+<label>Part of the induction proof<select id="pick"></select></label>
+<p id="premise"></p><p id="position" role="status"></p><div id="uses"></div>
+<div id="tree"></div>
+<details><summary>What was checked?</summary><p id="edition"></p><p>The kernel checked both complete proofs and the types of the four arguments. The navigator counts references by following each path in the term. The text interprets those references.</p></details>
+</div></aside></main>
+<script type="module" src="induction.js"></script></html>

@@ -21,3 +21,7 @@ with TemporaryDirectory() as work:
 shutil.copytree("site/demo", site / "demo", dirs_exist_ok=True)
 home = site / "index.html"
 home.write_text(home.read_text().replace("<!-- compiled proof map -->", proof_map(site)))
+
+# The paired editions ship with their own pinned reader and Lean evidence.
+for edition in ("se2",):
+    shutil.copytree(Path("site/articles") / edition, site / edition, dirs_exist_ok=True)

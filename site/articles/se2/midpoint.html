@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en" class="se2_atlas">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="katex.min.css"><title>Four equations · Proof Atlas</title><link rel="stylesheet" href="style.css">
+<body id="atlasReader" class="clock midpoint">
+
+<header><strong>Proof Atlas</strong><a href="./">SE(2) reader</a>
+<nav id="modes" aria-label="Reading mode"><button data-mode="article">Article</button><button data-mode="lean">Article + Lean</button><button data-mode="geometry">Article + Lean + Geometry</button></nav>
+</header>
+<main data-mode="article" data-panel="article">
+<nav id="panels" aria-label="Visible panel"><button data-panel="article">Text</button><button data-panel="evidence">Evidence</button><button data-panel="map">Geometry</button></nav>
+<section id="left">
+<div id="space"><div class="over"><span class="eyebrow">Binders and uses · Drag to rotate</span><button id="expand" title="Expand or return">⛶</button></div>
+<canvas id="graph" tabindex="0" aria-label="3D proof pyramid. Drag to rotate, scroll to zoom, shift-drag to pan. Arrow keys rotate."></canvas>
+<div id="tip"></div><div class="control"><button id="spin" aria-label="Rotate automatically">▷</button><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="reset">Reset</button><button id="edges" hidden>Lean links</button></div>
+</div><div id="outline"></div></section>
+<section id="reading" class="flow">
+<div id="reader"><article class="paperInner">
+<div class="kicker">SE(2) &nbsp; / &nbsp; Midpoint identity</div>
+<h1>Why four equations matter</h1>
+<p class="question">A hypothesis appears just once. Could we leave it out?</p>
+<div class="prose">
+<p>The midpoint proof contains 462,476,271 occurrences when all shared expressions are expanded. Each of four hypotheses appears exactly once in the body after the initial parameters. To decide whether the claim needs them, we can do a much smaller calculation.</p>
+<h2>1. Replace four squares</h2>
+<p>Take nine real numbers <span id="variables">k, s, c, d, h, C, D, p, e</span>. Lowercase and uppercase letters are different variables. Assume these four equations.</p>
+<div id="equations">
+<button data-slot="9">d² + k²s² = 1</button><button data-slot="10">D² + k²h² = 1</button>
+<button data-slot="11">c² + s² = 1</button><button data-slot="12">C² + h² = 1</button>
+</div>
+<p>Write N for the midpoint numerator, J for the midpoint polynomial called midpointJ, and <span data-def="q">q = 1 − k²s²h²</span>. We want to prove</p>
+<p class="equation">N + 4Jq³ = 0.</p>
+<details><summary>Check the definitions of N and J</summary>
+<p>These grouped products give the same polynomials as the two archived definitions. Set <span data-def="X">X = Cc</span>, <span data-def="Y">Y = Ddhs</span>, <span data-def="U">U = Cchk²s</span>, <span data-def="W">W = Dd</span>, <span data-def="A">A = CDs</span>, <span data-def="B">B = cdh</span> and <span data-def="R">R = cdh²k²s</span>. Write M for the difference</p>
+<p class="formulaLine" data-def="M">M = (X + Y)(B + A)(W − U) − (X − Y)(B − A)(W + U).</p>
+<p class="formulaLine" data-def="N">N = −2(1 − k²)q⁴<br>+ (X² − Y²)[2(U² + W² − k²q²) + 4(eq − R)(R + (p − e)q)]<br>+ 2(B² − A²)(W² − U²)<br>+ M[4(eq − R) − 2pq].</p>
+<p class="formulaLine" data-def="J">J = C²(ce − ds)(c(e − p) − ds)<br>+ h²s(1 − k²)[cd(p − 2e) + s(d² + e(p − e))].</p>
+<p>Here eq means e times q. All letters denote real numbers.</p>
+</details>
+<p>Expand N and J. Wherever d² occurs, substitute 1 − k²s². Do the same for D², c² and C², collecting like terms after each step. Each replacement removes a square without introducing another of these four squares. No division by q is needed.</p>
+<figure id="reduction"><figcaption>Nonzero terms after each substitution</figcaption><div id="bars"></div></figure>
+<p>The expression grows before the terms cancel. This is a separate calculation with exact integer coefficients. The archived proof uses a linear combination of the four equations.</p>
+<h2>2. Remove one assumption</h2>
+<p>Set k = s = h = p = e = 0. The left side becomes</p>
+<p class="equation">2(c²d²C²D² − 1).</p>
+<details><summary>Why does only this product remain?</summary>
+<p>Now q = 1 and J = 0. In N the first term is −2. The second becomes 2X²W² with X = Cc and W = Dd. Both remaining terms vanish because A, B and M are zero.</p></details>
+<p>Each hypothesis now says that one square equals one. Choose a hypothesis to drop. Set its variable to zero and the other three to one.</p>
+<figure id="example">
+<figcaption>Which equation can we drop?</figcaption>
+<div id="choices"><button data-drop="hd">d² = 1</button><button data-drop="hD">D² = 1</button><button data-drop="hc">c² = 1</button><button data-drop="hC">C² = 1</button></div>
+<p id="residual" role="status"></p><button id="inspectUse">Find this hypothesis in Lean</button>
+</figure>
+<p>All four deletions fail. This shows each assumption is needed if we keep only the other three in this real polynomial statement. The example uses k = 0. It says nothing about necessity on a smaller geometric domain.</p>
+<details><summary>Could we cancel q³ in the general statement?</summary>
+<p>No. Try k = s = h = 1 and c = d = C = D = p = e = 0. All four equations hold, yet q = 0. A formula obtained by dividing by q requires an extra hypothesis.</p></details>
+<h2>3. Inspect the evidence</h2>
+<p>The 13 opening binders introduce nine numbers and four hypotheses. A variable can occur in many places even though the archive stores its expression once. Choose a name to find an exact use and trace it back to its binder.</p>
+<button id="many">Find the last use of s</button>
+<details><summary>What does the count include?</summary>
+<p>We count ordered syntax positions in the proof value, including implicit arguments. For individual names we start after all 13 opening binders, excluding occurrences in their declared types. Positions are numbered from one in preorder, visiting each function before its argument. Counts describe syntax. The counterexamples establish the need for the assumptions.</p>
+<p>Working edition 26 · Lean 4.33.1 · The packet records a passed kernel check. This viewer checks its digest, sizes and binding routes. Independent review of the prose is pending.</p>
+</details>
+<details id="bridge"><summary>How does the long calculation prove the short equation?</summary>
+<p>The final step uses the identity function. It simply returns its input. Why is that enough?</p>
+<p>The input proves a polynomial equality in which the expressions for N and J have been written out. The expected result names them <b>midpointNumerator</b> and <b>midpointJ</b>. In a local Lean 4.33.1 replay the kernel accepted the expanded proof at the named target and checked each of the two differing expressions separately.</p>
+<p>The calculation proves the expanded equality. Recognizing the definitions explains only the final change of notation. The grouped formulas in this article still require their own algebraic checks.</p>
+<p>Compare the two branches. The target contains the first three uses of s. The calculation contains the rest and all four equation proofs. Open a branch summary to follow an input.</p>
+<p><small>Type roots 501 and 263 · working edition 26</small></p>
+<button id="expanded" disabled>Inspect the expanded proof</button>
+<button id="named" disabled>Inspect the named target</button>
+<div id="bridgeTree"></div>
+</details>
+<p id="issue" role="alert"></p>
+</div></article></div></section>
+<aside id="evidence" aria-label="Proof occurrences">
+<div id="step"><div class="kicker">Archived proof · working 26</div><h2 id="name"></h2>
+<button id="returnBranch" hidden>← Return to branch</button> <button id="back">Show in text</button> · <button id="binder">Go to binder</button></div>
+<div id="content">
+<p id="premise"></p><label>Parameter or hypothesis<select id="pick"></select></label>
+<form id="findUse"><label for="rank">Use number</label><div><input id="rank" type="number" step="1" min="1" required><span id="total"></span><button>Find</button></div></form>
+<p id="position" role="status"></p><div id="tree"></div>
+<details><summary>Edition and exact path to the use</summary><code id="route"></code><code id="hash"></code></details>
+</div></aside></main>
+<script type="module" src="midpoint.js"></script></html>

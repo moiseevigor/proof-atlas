@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" class="se2_atlas">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; form-action 'none'; object-src 'none'; base-uri 'none'">
+<title>Which assumption? · Proof Atlas</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+<body id="scope">
+<header><strong>Proof Atlas</strong><a href="./">SE(2) reader</a></header>
+<article class="paperInner">
+<div class="kicker">JacobiCore.E_pos · Scope exercise</div>
+<h1>What makes E positive?</h1>
+<section class="prose" id="argument" tabindex="-1">
+<p>Take Jacobi data <i>J</i>. Write E for ε(K). We know K &gt; 0, ε is strictly increasing and ε(0) = 0.</p>
+<p><b>Claim.</b> For every such J, we have 0 &lt; E.</p>
+<p><b>Proof.</b> Apply strict increase to 0 &lt; K. Call the resulting proof of ε(0) &lt; ε(K) <i>this</i>. Rewrite ε(0) as zero to obtain 0 &lt; E.</p>
+</section>
+<button id="resumeScope" hidden>Resume at the selected proof position ↓</button>
+<details id="rules"><summary>How to read a Lean address</summary>
+<p>Start at root.type for the statement or root.value for the proof. Neither takes a slot. Read the remaining fields from left to right.</p>
+<p>The statement starts with a quantifier over J. The proof starts with a function taking J. Its body introduces the local definition <i>this</i>. The value of that definition builds the inequality. The body uses it in the rewrite. The remaining fn and arg fields follow applications.</p>
+<table><thead><tr><th>Expression</th><th>0</th><th>1</th><th>2</th></tr></thead>
+<tbody><tr><td>Function or quantifier</td><td>domain</td><td>body</td><td>—</td></tr>
+<tr><td>Local definition</td><td>type</td><td>value</td><td>body</td></tr>
+<tr><td>Application</td><td>fn</td><td>arg</td><td>—</td></tr></tbody></table>
+<p>A binder introduces a name in its body. A variable index counts outward from the nearest binder in scope, starting at zero. A node number identifies stored syntax.</p>
+<p>Example with one outer function and no local definitions. The address root.value.body.fn.arg has slots 1 0 1. Index zero selects root.value, and its scope starts at root.value.body.</p>
+</details>
+<p id="status" role="status">Checking the archived proof and type records…</p>
+<div id="start" hidden>
+<p>Compare three pairs. For each, decide whether the two uses refer to the same binder. Identify each location and explain its role. Leave uncertain fields blank. All three answers lock before feedback appears.</p>
+<p>Practice only. Each pair is timed from opening. Answers stay in this tab until you download them. Reloading clears your work. Omit personal information.</p>
+<button class="primary" id="begin">Start the first pair</button><p><a id="otherExercise" href="?reconstruct=1">Find the uses without supplied addresses →</a></p>
+</div>
+<section id="work"></section>
+</article>
+<script type="module" src="scope.js"></script>
+</body></html>
