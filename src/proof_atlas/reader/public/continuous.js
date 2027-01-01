@@ -51,6 +51,9 @@ export function leanMarkup(source,numbered=false){
 // Share the verified manuscript markup with Compare. Cache by book identity
 // and edition key, never by a declaration name or by displayed text.
 const fragments=new WeakMap()
+// Passages fetched at once. The article is shown when all have arrived, so three
+// at a time made a long article wait for dozens of round trips.
+const READERS=16
 export function checkedFragment(book,claim,key){
  if(!fragments.has(book))fragments.set(book,new Map())
  const cache=fragments.get(book)
@@ -532,7 +535,7 @@ export function compareArticle(book,index,title,selected,id,terms,open,initial='
   }
  }
  filter()
- Promise.all([read(),read(),read()]).then(()=>{
+ Promise.all(Array.from({length:READERS},read)).then(()=>{
   if(!dialog.open)return
   filter()
   if(!query.value&&selected>0&&rows[selected]){
@@ -1632,7 +1635,7 @@ export async function pairedReader(books,terms,config,args,loadFacts){
    },j===selected)
   }
  }
- await Promise.all([read(),read(),read()])
+ await Promise.all(Array.from({length:READERS},read))
  const item=rows[selected]
  if(!item)return
  const initial=html&&args.claim==null&&args.node==null&&args.id==null&&args.fragment==null
